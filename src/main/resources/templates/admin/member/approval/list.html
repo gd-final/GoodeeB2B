@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{fragments/mypage-sidebar :: mypageSidebar})}">
+<head>
+    <title>회원가입 승인</title>
+
+    <th:block th:fragment="extraHead">
+        <link rel="stylesheet" href="/css/admin-common.css"/>
+        <link rel="stylesheet" href="/css/approval/approval-list.css"/>
+        <link rel="stylesheet" href="/css/fragments/mypage-sidebar.css"/>
+        <link rel="stylesheet" href="/css/fragments/pagination.css"/>
+
+        <script th:inline="javascript">
+            /*<![CDATA[*/
+            const __flashMessage = /*[[${flashMessage}]]*/ null;
+            const __flashType = /*[[${flashType}]]*/ 'success';
+            if (__flashMessage) {
+                sessionStorage.setItem('flashMessage', __flashMessage);
+                sessionStorage.setItem('flashType', __flashType);
+            }
+            /*]]>*/
+        </script>
+
+        <script src="/js/admin-common.js"></script>
+        <script src="/js/approval/approval-list.js"></script>
+        <script src="/js/fragments/mypage-sidebar.js"></script>
+    </th:block>
+</head>
+<body>
+<main>
+
+    <section class="mypage-content">
+        <div class="page-hd">
+            <div>
+                <h2 class="page-hd__title">회원가입 승인</h2>
+                <p class="page-hd__sub">이메일 인증을 마친 가입 신청을 검토하고 승인 또는 반려 처리합니다.</p>
+            </div>
+        </div>
+
+        <!-- KPI -->
+        <div class="kpi-grid kpi-grid--3 mb-16">
+            <button type="button" class="kpi-card kpi-card--blue kpi-card-button" onclick="fetchFilter(0, '')">
+                <div class="kpi-card__icon"><i class="fas fa-users"></i></div>
+                <div class="kpi-card__body">
+                    <p class="kpi-card__label">전체</p>
+                    <p class="kpi-card__value" th:text="${statusCounts['total'] ?: 0}">0</p>
+                </div>
+            </button>
+            <button type="button" class="kpi-card kpi-card--purple kpi-card-button"
+                    onclick="fetchFilter(0, 'PENDING_APPROVAL')">
+                <div class="kpi-card__icon"><i class="fas fa-clock"></i></div>
+                <div class="kpi-card__body">
+                    <p class="kpi-card__label">승인 대기</p>
+                    <p class="kpi-card__value" th:text="${statusCounts['PENDING_APPROVAL'] ?: 0}">0</p>
+                </div>
+            </button>
+            <button type="button" class="kpi-card kpi-card--red kpi-card-button"
+                    onclick="fetchFilter(0, 'REJECTED')">
+                <div class="kpi-card__icon"><i class="fas fa-ban"></i></div>
+                <div class="kpi-card__body">
+                    <p class="kpi-card__label">반려</p>
+                    <p class="kpi-card__value" th:text="${statusCounts['REJECTED'] ?: 0}">0</p>
+                </div>
+            </button>
+        </div>
+
+        <!-- 필터 -->
+        <div class="panel" style="padding: 20px;">
+            <div class="approval-search-form">
+                <!-- 검색타입 + 검색어 -->
+                <div class="approval-search-box">
+                    <select id="searchType">
+                        <option value="name" th:selected="${searchDto.name != null}">회원명</option>
+                        <option value="bizName" th:selected="${searchDto.bizName != null}">사업자명</option>
+                        <option value="bizNo" th:selected="${searchDto.bizNo != null}">사업자번호</option>
+                    </select>
+                    <div class="search-input-area">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" id="keyword" placeholder="검색어 입력"
+                               th:value="${searchDto.name != null ? searchDto.name : (searchDto.bizName != null ? searchDto.bizName : searchDto.bizNo)}"
+                               onclick="this.value=''"/>
+                    </div>
+                </div>
+
+                <!-- 버튼 -->
+                <div class="approval-search-buttons">
+                    <button class="approval-search-btn approval-search-btn--primary" type="button" onclick="fetchFilter(0)">
+                        <i class="fas fa-search"></i> 검색
+                    </button>
+                    <button class="approval-reset-btn" type="button" onclick="resetFilter()">
+                        <i class="fas fa-rotate-left"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- 테이블 -->
+        <div class="panel mt-16">
+            <div class="table-toolbar">
+                <div class="table-toolbar__left">
+                    <span class="table-toolbar__count">
+                        총 <strong th:text="${members.totalElements}">0</strong>건
+                    </span>
+                </div>
+            </div>
+
+            <div class="data-table-wrap">
+                <table class="data-table" id="approvalTable">
+                    <thead>
+                    <tr>
+                        <th>회원명</th>
+                        <th>이메일</th>
+                        <th>사업자명</th>
+                        <th>사업자번호</th>
+                        <th>신청일</th>
+                        <th>상태</th>
+                        <th>관리</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${members.isEmpty()}">
+                        <td colspan="7" class="empty-row">해당 조건의 가입 신청이 없습니다.</td>
+                    </tr>
+                    <tr th:each="m : ${members.content}" class="approval-row">
+                        <td>
+                            <a th:href="@{/admin/member/approval/{id}(id=${m.id})}"
+                               class="member-name"
+                               th:text="${m.name}">홍길동</a>
+                        </td>
+                        <td th:text="${m.email ?: '-'}">user@example.com</td>
+                        <td th:text="${m.bizName ?: '-'}">회사명</td>
+                        <td th:text="${m.bizNo ?: '-'}">000-00-00000</td>
+                        <td th:text="${m.created != null ? #temporals.format(m.created, 'yyyy-MM-dd') : '-'}">
+                            2026-04-01
+                        </td>
+                        <td>
+                            <span th:class="${m.status?.name() == 'PENDING_APPROVAL'} ? 'status-pending' : 'status-soldout'"
+                                  th:text="${m.status?.name() == 'PENDING_APPROVAL'} ? '승인 대기' : '반려'">
+                                상태
+                            </span>
+                        </td>
+                        <td>
+                            <div class="tbl-actions">
+                                <a th:href="@{/admin/member/approval/{id}(id=${m.id})}"
+                                   class="btn-ghost btn-sm">상세</a>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 페이지네이션 -->
+            <div th:replace="~{pagination/pagination :: pagination}"></div>
+        </div>
+
+        <!-- 토스트 -->
+        <div class="preg-toast" id="listToast" role="alert" aria-live="polite" aria-atomic="true">
+            <i class="fas fa-check-circle"></i>
+            <span class="preg-toast__msg" id="listToastMsg"></span>
+        </div>
+
+    </section>
+
+
+
+</main>
+</body>
+</html>

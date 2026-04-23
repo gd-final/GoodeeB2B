@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+  <title>가입 거부 안내 - Goodee B2B</title>
+  <th:block th:fragment="extraHead">
+    <link rel="stylesheet" th:href="@{/css/auth/rejected.css}">
+    <script th:src="@{/js/auth/rejected.js}" defer></script>
+  </th:block>
+</head>
+<body>
+
+  <!-- MAIN -->
+  <main class="page-wrap">
+    <div class="rejected-card">
+
+      <!-- 배너 -->
+      <div class="rejected-card__banner">
+        <div class="rejected-card__icon-wrap" aria-hidden="true">
+          <i class="fas fa-user-times"></i>
+        </div>
+        <h1 class="rejected-card__banner-title">
+          <!--
+            Thymeleaf: th:text="${memberName + '님의 회원가입이'}"
+          -->
+          <th:block th:if="${memberName}" th:text="${memberName + '님의 회원가입이'}"></th:block>
+          <th:block th:unless="${memberName}">회원가입이</th:block><br>
+          거부되었습니다
+        </h1>
+        <p class="rejected-card__banner-sub">
+          아래 거부 사유를 확인하시고, 추가 문의는 관리자에게 연락해 주세요.
+        </p>
+      </div>
+
+      <!-- 본문 -->
+      <div class="rejected-card__body">
+
+        <!-- 거부 사유 -->
+        <div class="rejected-reason" role="note" aria-label="거부 사유">
+          <p class="rejected-reason__label">
+            <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+            거부 사유
+          </p>
+          <!--
+            Thymeleaf: th:text="${rejectionReason}"
+            사유가 없을 경우 rejected.js가 fallback 문구로 대체합니다.
+          -->
+          <p class="rejected-reason__text" id="rejectedReason" th:text="${rejectionReason}">
+            제출하신 사업자등록증의 내용이 불명확하여 확인이 어렵습니다.
+          </p>
+        </div>
+
+        <!-- 안내 목록 -->
+        <div class="rejected-info" role="note" aria-label="다음 단계 안내">
+          <div class="rejected-info__row">
+            <span class="rejected-info__dot rejected-info__dot--blue" aria-hidden="true">
+              <i class="fas fa-redo"></i>
+            </span>
+            <p class="rejected-info__text">
+              <strong>서류 보완 후 재가입이 가능합니다</strong>
+              거부 사유를 확인하고 서류를 보완한 뒤 다시 가입 신청을 해주세요.
+            </p>
+          </div>
+          <div class="rejected-info__row">
+            <span class="rejected-info__dot rejected-info__dot--red" aria-hidden="true">
+              <i class="fas fa-headset"></i>
+            </span>
+            <p class="rejected-info__text">
+              <strong>추가 문의는 고객센터로 연락해 주세요</strong>
+              거부 사유에 대해 이의가 있으시면 관리자에게 직접 문의하실 수 있습니다.
+            </p>
+          </div>
+        </div>
+
+        <!-- 관리자에게 문의하기 버튼 -->
+        <!--
+          href는 프로젝트에 맞게 수정하세요.
+          예시: /cs, /cs/inquiry, mailto:admin@goodee.co.kr 등
+          Thymeleaf: th:href="@{/cs/inquiry}"
+        -->
+        <a
+          href="/cs/inquiry"
+          th:href="@{/cs/inquiry}"
+          class="btn-contact"
+          aria-label="관리자에게 문의하기"
+        >
+          <i class="fas fa-headset" aria-hidden="true"></i>
+          관리자에게 문의하기
+        </a>
+
+        <!-- 재가입 보조 버튼 -->
+        <a
+          href="/auth/register"
+          th:href="@{/auth/register}"
+          class="btn-reregister"
+          aria-label="재가입 신청"
+        >
+          <i class="fas fa-user-plus" aria-hidden="true"></i>
+          재가입 신청하기
+        </a>
+
+      </div>
+
+      <!-- 카드 하단 -->
+      <div class="rejected-card__footer">
+        <span class="rejected-card__footer-text">다른 계정으로 로그인하시겠어요?</span>
+        <nav class="rejected-card__footer-links" aria-label="보조 메뉴">
+          <a th:href="@{/cs}">고객센터</a>
+          <a href="/auth/login"  th:href="@{/auth/login}">로그인</a>
+          <form th:action="@{/auth/logout}" method="post" style="display:inline;">
+            <button type="submit" class="gh__util-btn">
+              <span>로그아웃</span>
+            </button>
+          </form>
+        </nav>
+      </div>
+
+    </div>
+  </main>
+
+</body>
+</html>

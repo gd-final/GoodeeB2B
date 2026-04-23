@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>관리자 대시보드 — Goodee B2B</title>
+  <link rel="stylesheet" href="admin-dashboard.css" th:href="@{/css/admin-dashboard.css}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     GLOBAL HEADER
+     th:replace="fragments/layout :: header"
+     ════════════════════════════════════════ -->
+<header class="gh">
+  <div class="gh__wrap">
+    <a href="/" th:href="@{/}" class="gh__brand" aria-label="Goodee B2B 홈">
+      <svg class="gh__brand-icon" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <rect width="28" height="28" rx="6" fill="#1c3d5a"/>
+        <rect x="6"  y="6"  width="7" height="7" rx="1" fill="#fff" opacity="0.9"/>
+        <rect x="15" y="6"  width="7" height="7" rx="1" fill="#fff" opacity="0.6"/>
+        <rect x="6"  y="15" width="7" height="7" rx="1" fill="#fff" opacity="0.6"/>
+        <rect x="15" y="15" width="7" height="7" rx="1" fill="#4da6e8" opacity="0.9"/>
+      </svg>
+      <span class="gh__brand-name">Goodee <strong>B2B</strong></span>
+    </a>
+    <form class="gh__search" action="/search" th:action="@{/search}" method="get" role="search">
+      <div class="gh__search-box">
+        <button type="submit" class="gh__search-submit" aria-label="검색">
+          <i class="fas fa-search" aria-hidden="true"></i>
+        </button>
+        <input type="search" name="q" class="gh__search-input"
+               placeholder="품목명, 카테고리, 품번으로 검색" aria-label="상품 검색" autocomplete="off">
+        <div class="gh__search-divider" aria-hidden="true"></div>
+        <select name="searchType" class="gh__search-select" aria-label="검색 기준 선택">
+          <option value="">전체</option>
+          <option value="product">상품명</option>
+          <option value="tag">태그</option>
+        </select>
+      </div>
+      <div class="gh-search-layer" id="ghSearchLayer" aria-hidden="true">
+        <section class="gh-search-layer__section" aria-labelledby="ghRecentTitle">
+          <div class="gh-search-layer__head">
+            <strong class="gh-search-layer__title" id="ghRecentTitle">최근 검색어</strong>
+            <button type="button" class="gh-search-layer__clear" id="ghRecentClearBtn">전체 삭제</button>
+          </div>
+          <ul class="gh-search-layer__recent-list" id="ghRecentList" role="list"></ul>
+          <p class="gh-search-layer__empty" id="ghRecentEmpty" hidden>최근 검색어가 없습니다.</p>
+        </section>
+        <section class="gh-search-layer__section" aria-labelledby="ghPopularTitle">
+          <div class="gh-search-layer__head">
+            <strong class="gh-search-layer__title" id="ghPopularTitle">실시간 인기 검색어</strong>
+            <button type="button" class="gh-search-layer__more" id="ghPopularToggleBtn" aria-expanded="false">더보기</button>
+          </div>
+          <ol class="gh-search-layer__popular-list" id="ghPopularList"></ol>
+        </section>
+      </div>
+    </form>
+    <div class="gh-hot" id="ghHotWidget">
+      <button type="button" class="gh-hot__trigger" id="ghHotTriggerBtn"
+              aria-label="주간 인기 검색어 전체 보기" aria-expanded="false" aria-controls="ghHotPanel">
+        <span class="gh-hot__slot" id="ghHotCurrent" aria-live="polite">
+          <span class="gh-hot__label">주간 인기 검색어</span>
+          <span class="gh-hot__item">
+            <span class="gh-hot__rank">1위</span>
+            <span class="gh-hot__keyword">A4 복사용지</span>
+          </span>
+        </span>
+        <span class="gh-hot__toggle-mark" aria-hidden="true">
+          <i class="fas fa-chevron-down" aria-hidden="true"></i>
+        </span>
+      </button>
+      <div class="gh-hot__panel" id="ghHotPanel" aria-hidden="true">
+        <div class="gh-hot__panel-head">
+          <strong class="gh-hot__panel-title">주간 인기 검색어</strong>
+          <button type="button" class="gh-hot__close" id="ghHotCloseBtn" aria-label="주간 인기 검색어 닫기">
+            <i class="fas fa-times" aria-hidden="true"></i>
+          </button>
+        </div>
+        <ol class="gh-hot__list" id="ghHotList"></ol>
+      </div>
+    </div>
+    <nav class="gh__util" aria-label="유틸 메뉴">
+      <a href="/login"       th:href="@{/login}"       class="gh__util-btn"><i class="fas fa-user" aria-hidden="true"></i><span>로그인</span></a>
+      <a href="/mypage" th:href="@{/templates/mypage}" class="gh__util-btn"><i class="fas fa-th-large" aria-hidden="true"></i><span>마이페이지</span></a>
+      <a href="/order/track" th:href="@{/order/track}" class="gh__util-btn"><i class="fas fa-shipping-fast" aria-hidden="true"></i><span>배송조회</span></a>
+      <a href="/cart"        th:href="@{/cart}"        class="gh__util-btn gh__util-btn--cart" aria-label="장바구니">
+        <i class="fas fa-shopping-cart" aria-hidden="true"></i><span>장바구니</span>
+        <em class="gh__cart-badge" th:text="${cartCount}">0</em>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<!-- ════════════════════════════════════════
+     CATEGORY STRIP (GNB)
+     th:replace="fragments/layout :: catStrip"
+     ════════════════════════════════════════ -->
+<div class="cat-strip" role="navigation" aria-label="카테고리 탐색">
+  <div class="cat-strip__scroll">
+    <div class="cat-all" id="v3CatAll">
+      <button class="cat-all__btn" aria-expanded="false" aria-controls="v3CatPanel" aria-label="전체 카테고리">
+        <i class="fas fa-grip-horizontal" aria-hidden="true"></i><span>전체</span>
+      </button>
+      <div class="cat-all__panel" id="v3CatPanel" aria-hidden="true">
+        <a href="/category/office"   class="cat-panel-row"><i class="fas fa-pencil-alt"></i><span>사무용품</span></a>
+        <a href="/category/daily"    class="cat-panel-row"><i class="fas fa-home"></i><span>생활용품</span></a>
+        <a href="/category/kitchen"  class="cat-panel-row"><i class="fas fa-utensils"></i><span>주방용품</span></a>
+        <a href="/category/digital"  class="cat-panel-row"><i class="fas fa-laptop"></i><span>디지털/가전</span></a>
+        <a href="/category/package"  class="cat-panel-row"><i class="fas fa-box"></i><span>포장/배송</span></a>
+        <a href="/category/promo"    class="cat-panel-row"><i class="fas fa-gift"></i><span>판촉물</span></a>
+        <a href="/category/season"   class="cat-panel-row"><i class="fas fa-snowflake"></i><span>시즌상품</span></a>
+        <a href="/category/cleaning" class="cat-panel-row"><i class="fas fa-broom"></i><span>청소/위생</span></a>
+      </div>
+    </div>
+    <ul class="cat-chips" role="list">
+      <li><a href="/category/office"   class="cat-chip"><i class="fas fa-pencil-alt"></i> 사무용품</a></li>
+      <li><a href="/category/daily"    class="cat-chip"><i class="fas fa-home"></i> 생활용품</a></li>
+      <li><a href="/category/kitchen"  class="cat-chip"><i class="fas fa-utensils"></i> 주방용품</a></li>
+      <li><a href="/category/digital"  class="cat-chip"><i class="fas fa-laptop"></i> 디지털/가전</a></li>
+      <li><a href="/category/package"  class="cat-chip"><i class="fas fa-box"></i> 포장/배송</a></li>
+      <li><a href="/category/promo"    class="cat-chip"><i class="fas fa-gift"></i> 판촉물</a></li>
+      <li><a href="/category/season"   class="cat-chip"><i class="fas fa-snowflake"></i> 시즌상품</a></li>
+      <li><a href="/category/cleaning" class="cat-chip"><i class="fas fa-broom"></i> 청소/위생</a></li>
+    </ul>
+    <a href="/bulk-order" th:href="@{/bulk-order}" class="cat-strip__cta">
+      <i class="fas fa-file-invoice-dollar" aria-hidden="true"></i> 대량견적
+    </a>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAGE CONTENT
+     ════════════════════════════════════════ -->
+<main class="page-content">
+
+  <!-- 브레드크럼 -->
+  <nav class="breadcrumb" aria-label="현재 위치">
+    <ol class="breadcrumb__list">
+      <li><a href="/" th:href="@{/}">홈</a></li>
+      <li><a href="/mypage" th:href="@{/templates/mypage}">마이페이지</a></li>
+      <li aria-current="page">관리자 대시보드</li>
+    </ol>
+  </nav>
+
+  <!-- 페이지 타이틀 -->
+  <div class="page-title-row">
+    <h1 class="page-title">마이페이지</h1>
+    <p class="page-title-sub">주문·배송·상품 관리를 한 곳에서 확인하세요.</p>
+  </div>
+
+  <!-- ── 메인 레이아웃: 사이드바 + 콘텐츠 ── -->
+  <div class="mypage-layout">
+
+    <!-- ════════════════════════════════
+         LEFT SIDEBAR — 마이페이지 메뉴
+         ════════════════════════════════ -->
+    <aside class="mypage-nav" aria-label="마이페이지 메뉴">
+
+      <!-- 회원 요약 -->
+      <div class="mypage-nav__profile">
+        <div class="mypage-nav__avatar" aria-hidden="true">
+          <i class="fas fa-user-tie"></i>
+        </div>
+        <div class="mypage-nav__user">
+          <strong th:text="${member.companyName}">㈜한국무역상사</strong>
+          <span th:text="${member.name}">김담당</span>
+        </div>
+      </div>
+
+      <!-- 메뉴 그룹 -->
+      <nav class="mypage-nav__menu" aria-label="마이페이지 세부 메뉴">
+
+        <!-- 그룹 1: 개인정보 수정 -->
+        <div class="nav-group is-open" id="navGroup1">
+          <button type="button" class="nav-group__toggle" aria-expanded="true" aria-controls="navGroup1Body">
+            <span class="nav-group__icon"><i class="fas fa-user-cog" aria-hidden="true"></i></span>
+            <span class="nav-group__label">개인정보 수정</span>
+            <i class="fas fa-chevron-down nav-group__arrow" aria-hidden="true"></i>
+          </button>
+          <ul class="nav-group__body" id="navGroup1Body" role="list">
+            <li><a href="/mypage/profile" th:href="@{/templates/mypage/profile}" class="nav-group__item">회원정보</a></li>
+            <li><a href="/mypage/password" th:href="@{/templates/mypage/password}" class="nav-group__item">비밀번호 변경</a></li>
+          </ul>
+        </div>
+
+        <!-- 그룹 2: 주문/견적 -->
+        <div class="nav-group is-open" id="navGroup2">
+          <button type="button" class="nav-group__toggle" aria-expanded="true" aria-controls="navGroup2Body">
+            <span class="nav-group__icon"><i class="fas fa-file-invoice" aria-hidden="true"></i></span>
+            <span class="nav-group__label">주문/견적</span>
+            <i class="fas fa-chevron-down nav-group__arrow" aria-hidden="true"></i>
+          </button>
+          <ul class="nav-group__body" id="navGroup2Body" role="list">
+            <li><a href="/mypage/quotes" th:href="@{/templates/mypage/quotes}" class="nav-group__item">견적서 상세</a></li>
+            <li><a href="/mypage/orders" th:href="@{/templates/mypage/orders}" class="nav-group__item">주문서 상세</a></li>
+          </ul>
+        </div>
+
+        <!-- 그룹 3: 상품 -->
+        <div class="nav-group is-open" id="navGroup3">
+          <button type="button" class="nav-group__toggle" aria-expanded="true" aria-controls="navGroup3Body">
+            <span class="nav-group__icon"><i class="fas fa-box-open" aria-hidden="true"></i></span>
+            <span class="nav-group__label">상품</span>
+            <i class="fas fa-chevron-down nav-group__arrow" aria-hidden="true"></i>
+          </button>
+          <ul class="nav-group__body" id="navGroup3Body" role="list">
+            <li><a href="/cart"            th:href="@{/cart}"                        class="nav-group__item">장바구니 목록</a></li>
+            <li><a href="/mypage/wishlist" th:href="@{/templates/mypage/wishlist}" class="nav-group__item">찜 목록</a></li>
+            <li><a href="/admin/product-register" th:href="@{/admin/product-register}" class="nav-group__item">상품 등록</a></li>
+          </ul>
+        </div>
+
+        <!-- 그룹 5: 관리자 (현재 활성) -->
+        <div class="nav-group is-open" id="navGroup5">
+          <button type="button" class="nav-group__toggle" aria-expanded="true" aria-controls="navGroup5Body">
+            <span class="nav-group__icon"><i class="fas fa-tachometer-alt" aria-hidden="true"></i></span>
+            <span class="nav-group__label">관리자</span>
+            <i class="fas fa-chevron-down nav-group__arrow" aria-hidden="true"></i>
+          </button>
+          <ul class="nav-group__body" id="navGroup5Body" role="list">
+            <li><a href="admin-dashboard.html" class="nav-group__item is-active" aria-current="page">관리자 대시보드</a></li>
+          </ul>
+        </div>
+
+        <!-- 회원 관리 -->
+        <div class="nav-group" id="navGroupMember">
+          <button type="button" class="nav-group__toggle" aria-expanded="false" aria-controls="navGroupMemberBody">
+            <span class="nav-group__icon"><i class="fas fa-users" aria-hidden="true"></i></span>
+            <span class="nav-group__label">회원 관리</span>
+            <i class="fas fa-chevron-down nav-group__arrow" aria-hidden="true"></i>
+          </button>
+          <ul class="nav-group__body" id="navGroupMemberBody" role="list">
+            <li><a href="admin-member-list.html" class="nav-group__item">회원 목록</a></li>
+            <li><a href="admin-member-approval.html" class="nav-group__item">회원가입 승인</a></li>
+            <li><a href="admin-seller-approval.html" class="nav-group__item">판매자 승인</a></li>
+          </ul>
+        </div>
+
+        <!-- 상품 관리 -->
+        <div class="nav-group" id="navGroupProduct">
+          <button type="button" class="nav-group__toggle" aria-expanded="false" aria-controls="navGroupProductBody">
+            <span class="nav-group__icon"><i class="fas fa-box-open" aria-hidden="true"></i></span>
+            <span class="nav-group__label">상품 관리</span>
+            <i class="fas fa-chevron-down nav-group__arrow" aria-hidden="true"></i>
+          </button>
+          <ul class="nav-group__body" id="navGroupProductBody" role="list">
+            <li><a href="admin-product-list.html" class="nav-group__item">상품 목록</a></li>
+            <li><a href="product-register.html" class="nav-group__item">상품 등록</a></li>
+          </ul>
+        </div>
+
+        <!-- 배송 관리 -->
+        <div class="nav-group" id="navGroupDelivery">
+          <button type="button" class="nav-group__toggle" aria-expanded="false" aria-controls="navGroupDeliveryBody">
+            <span class="nav-group__icon"><i class="fas fa-truck" aria-hidden="true"></i></span>
+            <span class="nav-group__label">배송 관리</span>
+            <i class="fas fa-chevron-down nav-group__arrow" aria-hidden="true"></i>
+          </button>
+          <ul class="nav-group__body" id="navGroupDeliveryBody" role="list">
+            <li><a href="admin-delivery-list.html" class="nav-group__item">배송 목록</a></li>
+            <li><a href="admin-return-detail.html" class="nav-group__item">반품 관리</a></li>
+          </ul>
+        </div>
+
+        <!-- 정산 관리 -->
+        <div class="nav-group" id="navGroupSettle">
+          <button type="button" class="nav-group__toggle" aria-expanded="false" aria-controls="navGroupSettleBody">
+            <span class="nav-group__icon"><i class="fas fa-won-sign" aria-hidden="true"></i></span>
+            <span class="nav-group__label">정산 관리</span>
+            <i class="fas fa-chevron-down nav-group__arrow" aria-hidden="true"></i>
+          </button>
+          <ul class="nav-group__body" id="navGroupSettleBody" role="list">
+            <li><a href="admin-settlement-list.html" class="nav-group__item">정산 내역</a></li>
+            <li><a href="admin-stats.html" class="nav-group__item">통계 대시보드</a></li>
+          </ul>
+        </div>
+
+        <!-- 보안 설정 -->
+        <div class="nav-group" id="navGroupSec">
+          <button type="button" class="nav-group__toggle" aria-expanded="false" aria-controls="navGroupSecBody">
+            <span class="nav-group__icon"><i class="fas fa-shield-alt" aria-hidden="true"></i></span>
+            <span class="nav-group__label">보안 설정</span>
+            <i class="fas fa-chevron-down nav-group__arrow" aria-hidden="true"></i>
+          </button>
+          <ul class="nav-group__body" id="navGroupSecBody" role="list">
+            <li><a href="root-account.html" class="nav-group__item">루트 계정 관리</a></li>
+            <li><a href="root-security.html" class="nav-group__item">IP 화이트리스트</a></li>
+          </ul>
+        </div>
+
+        <!-- 판매자 -->
+        <div class="nav-group" id="navGroupSeller">
+          <button type="button" class="nav-group__toggle" aria-expanded="false" aria-controls="navGroupSellerBody">
+            <span class="nav-group__icon"><i class="fas fa-store" aria-hidden="true"></i></span>
+            <span class="nav-group__label">판매자</span>
+            <i class="fas fa-chevron-down nav-group__arrow" aria-hidden="true"></i>
+          </button>
+          <ul class="nav-group__body" id="navGroupSellerBody" role="list">
+            <li><a href="seller-register.html" class="nav-group__item">판매자 등록 신청</a></li>
+            <li><a href="seller-order-list.html" class="nav-group__item">주문 관리</a></li>
+            <li><a href="seller-settlement-list.html" class="nav-group__item">정산 관리</a></li>
+            <li><a href="seller-stats.html" class="nav-group__item">통계 대시보드</a></li>
+          </ul>
+        </div>
+
+        <!-- 그룹 4: 배송 -->
+        <div class="nav-group" id="navGroup4">
+          <button type="button" class="nav-group__toggle" aria-expanded="false" aria-controls="navGroup4Body">
+            <span class="nav-group__icon"><i class="fas fa-shipping-fast" aria-hidden="true"></i></span>
+            <span class="nav-group__label">배송</span>
+            <i class="fas fa-chevron-down nav-group__arrow" aria-hidden="true"></i>
+          </button>
+          <ul class="nav-group__body" id="navGroup4Body" role="list">
+            <li><a href="/delivery" th:href="@{/delivery}" class="nav-group__item">배송 조회</a></li>
+          </ul>
+        </div>
+
+      </nav>
+    </aside>
+
+    <!-- ════════════════════════════════
+         MAIN CONTENT — 관리자 대시보드
+         ════════════════════════════════ -->
+    <div class="dash-area">
+
+      <!-- 대시보드 헤더 -->
+      <div class="dash-header">
+        <div class="dash-header__left">
+          <h2 class="dash-header__title">관리자 대시보드</h2>
+          <span class="dash-header__date" id="dashDate">2026년 3월 20일 기준</span>
+        </div>
+        <div class="dash-header__actions">
+          <button type="button" class="btn-ghost" id="dashRefreshBtn">
+            <i class="fas fa-sync-alt" aria-hidden="true"></i> 새로고침
+          </button>
+          <button type="button" class="btn-primary" id="dashExportBtn">
+            <i class="fas fa-download" aria-hidden="true"></i> 리포트 다운로드
+          </button>
+        </div>
+      </div>
+
+      <!-- ── 핵심 KPI 카드 ── -->
+      <div class="dash-kpi-grid" th:object="${dashStats}">
+
+        <!-- 총 회원수 -->
+        <div class="dash-kpi-card dash-kpi-card--blue">
+          <div class="dash-kpi-card__icon"><i class="fas fa-users" aria-hidden="true"></i></div>
+          <div class="dash-kpi-card__body">
+            <p class="dash-kpi-card__label">총 회원수</p>
+            <p class="dash-kpi-card__value" th:text="${#numbers.formatInteger(dashStats.totalMembers, 3, 'COMMA')}">4,821</p>
+            <p class="dash-kpi-card__trend dash-kpi-card__trend--up">
+              <i class="fas fa-arrow-up" aria-hidden="true"></i>
+              <span th:text="'+' + dashStats.newMembersThisMonth + '명 (이번 달)'">+138명 (이번 달)</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- 총 상품수 -->
+        <div class="dash-kpi-card dash-kpi-card--teal">
+          <div class="dash-kpi-card__icon"><i class="fas fa-boxes" aria-hidden="true"></i></div>
+          <div class="dash-kpi-card__body">
+            <p class="dash-kpi-card__label">등록 상품수</p>
+            <p class="dash-kpi-card__value" th:text="${#numbers.formatInteger(dashStats.totalProducts, 3, 'COMMA')}">12,304</p>
+            <p class="dash-kpi-card__trend dash-kpi-card__trend--up">
+              <i class="fas fa-arrow-up" aria-hidden="true"></i>
+              <span th:text="'+' + dashStats.newProductsThisMonth + '개 (이번 달)'">+47개 (이번 달)</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- 이번 달 매출 -->
+        <div class="dash-kpi-card dash-kpi-card--ink">
+          <div class="dash-kpi-card__icon"><i class="fas fa-won-sign" aria-hidden="true"></i></div>
+          <div class="dash-kpi-card__body">
+            <p class="dash-kpi-card__label">이번 달 매출</p>
+            <p class="dash-kpi-card__value" th:text="'₩' + ${#numbers.formatInteger(dashStats.salesThisMonth, 3, 'COMMA')}">₩284,730,000</p>
+            <p class="dash-kpi-card__trend dash-kpi-card__trend--up">
+              <i class="fas fa-arrow-up" aria-hidden="true"></i>
+              <span th:text="dashStats.salesGrowthRate + '% (전월 대비)'">+12.4% (전월 대비)</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- 배달 현황 -->
+        <div class="dash-kpi-card dash-kpi-card--sky">
+          <div class="dash-kpi-card__icon"><i class="fas fa-truck" aria-hidden="true"></i></div>
+          <div class="dash-kpi-card__body">
+            <p class="dash-kpi-card__label">배송 진행 중</p>
+            <p class="dash-kpi-card__value" th:text="${#numbers.formatInteger(dashStats.activeDeliveries, 3, 'COMMA')}">1,053</p>
+            <p class="dash-kpi-card__trend dash-kpi-card__trend--neutral">
+              <i class="fas fa-clock" aria-hidden="true"></i>
+              <span th:text="dashStats.deliveryOnTimeRate + '% 정시 출고율'">96.2% 정시 출고율</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- 승인 대기 -->
+        <div class="dash-kpi-card dash-kpi-card--amber">
+          <div class="dash-kpi-card__icon"><i class="fas fa-hourglass-half" aria-hidden="true"></i></div>
+          <div class="dash-kpi-card__body">
+            <p class="dash-kpi-card__label">승인 대기</p>
+            <p class="dash-kpi-card__value" th:text="${dashStats.pendingApprovals}">23</p>
+            <p class="dash-kpi-card__trend dash-kpi-card__trend--warn">
+              <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+              <span th:text="dashStats.pendingApprovals + '건 처리 필요'">23건 처리 필요</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- 미처리 문의 -->
+        <div class="dash-kpi-card dash-kpi-card--red">
+          <div class="dash-kpi-card__icon"><i class="fas fa-comment-exclamation" aria-hidden="true"></i></div>
+          <div class="dash-kpi-card__body">
+            <p class="dash-kpi-card__label">미처리 문의</p>
+            <p class="dash-kpi-card__value" th:text="${dashStats.unansweredInquiries}">8</p>
+            <p class="dash-kpi-card__trend dash-kpi-card__trend--warn">
+              <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+              <span th:text="'평균 응답 대기 ' + dashStats.avgResponseHours + '시간'">평균 응답 대기 4.2시간</span>
+            </p>
+          </div>
+        </div>
+
+      </div><!-- /.dash-kpi-grid -->
+
+      <!-- ── 2열 섹션: 배송 현황 차트 + 승인 대기 목록 ── -->
+      <div class="dash-row">
+
+        <!-- 배송 현황 (도넛형 시각화) -->
+        <div class="panel dash-delivery-panel">
+          <div class="panel__header">
+            <h3 class="panel__title">배송 현황</h3>
+            <span class="dash-period-badge">실시간</span>
+          </div>
+
+          <div class="dash-delivery-stats">
+            <div class="dash-donut" aria-label="배송 현황 비율 차트">
+              <svg viewBox="0 0 120 120" class="dash-donut__svg">
+                <!-- 배송 완료 57% -->
+                <circle class="dash-donut__track" cx="60" cy="60" r="48"/>
+                <circle class="dash-donut__seg dash-donut__seg--done"  cx="60" cy="60" r="48" stroke-dasharray="171.7 130.3"/>
+                <circle class="dash-donut__seg dash-donut__seg--ship"  cx="60" cy="60" r="48" stroke-dasharray="60.3 241.7" stroke-dashoffset="-171.7"/>
+                <circle class="dash-donut__seg dash-donut__seg--prep"  cx="60" cy="60" r="48" stroke-dasharray="40.2 261.8" stroke-dashoffset="-232.0"/>
+                <circle class="dash-donut__seg dash-donut__seg--wait"  cx="60" cy="60" r="48" stroke-dasharray="30.1 271.9" stroke-dashoffset="-272.2"/>
+              </svg>
+              <div class="dash-donut__center">
+                <span class="dash-donut__total" th:text="${#numbers.formatInteger(dashStats.totalOrdersThisMonth, 3, 'COMMA')}">3,814</span>
+                <span class="dash-donut__label">총 주문</span>
+              </div>
+            </div>
+
+            <ul class="dash-delivery-legend" role="list">
+              <li class="dash-delivery-legend__item">
+                <span class="dash-delivery-legend__dot dash-delivery-legend__dot--done"></span>
+                <span class="dash-delivery-legend__name">배송 완료</span>
+                <strong class="dash-delivery-legend__count" th:text="${dashStats.deliveredCount}">2,173</strong>
+                <span class="dash-delivery-legend__pct">57%</span>
+              </li>
+              <li class="dash-delivery-legend__item">
+                <span class="dash-delivery-legend__dot dash-delivery-legend__dot--ship"></span>
+                <span class="dash-delivery-legend__name">배송 중</span>
+                <strong class="dash-delivery-legend__count" th:text="${dashStats.shippingCount}">763</strong>
+                <span class="dash-delivery-legend__pct">20%</span>
+              </li>
+              <li class="dash-delivery-legend__item">
+                <span class="dash-delivery-legend__dot dash-delivery-legend__dot--prep"></span>
+                <span class="dash-delivery-legend__name">출고 준비</span>
+                <strong class="dash-delivery-legend__count" th:text="${dashStats.prepCount}">511</strong>
+                <span class="dash-delivery-legend__pct">13%</span>
+              </li>
+              <li class="dash-delivery-legend__item">
+                <span class="dash-delivery-legend__dot dash-delivery-legend__dot--wait"></span>
+                <span class="dash-delivery-legend__name">입금 대기</span>
+                <strong class="dash-delivery-legend__count" th:text="${dashStats.waitingCount}">367</strong>
+                <span class="dash-delivery-legend__pct">10%</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 승인 대기 목록 -->
+        <div class="panel dash-approval-panel">
+          <div class="panel__header">
+            <h3 class="panel__title">승인 대기</h3>
+            <a href="/admin/approvals" th:href="@{/admin/approvals}" class="dash-link-more">전체 보기 <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+          </div>
+
+          <ul class="dash-approval-list" th:unless="${#lists.isEmpty(pendingApprovals)}" role="list">
+            <!-- th:each="item : ${pendingApprovals}" -->
+            <li class="dash-approval-item">
+              <div class="dash-approval-item__info">
+                <span class="badge badge--amber">기업 회원가입</span>
+                <strong class="dash-approval-item__name">㈜동아물류</strong>
+                <span class="dash-approval-item__meta">사업자 123-45-67890 · 신청일 2026-03-19</span>
+              </div>
+              <div class="dash-approval-item__actions">
+                <button type="button" class="btn-primary dash-approval-item__btn dash-approval-item__btn--approve" data-id="1">승인</button>
+                <button type="button" class="btn-danger dash-approval-item__btn dash-approval-item__btn--reject" data-id="1">반려</button>
+              </div>
+            </li>
+            <li class="dash-approval-item">
+              <div class="dash-approval-item__info">
+                <span class="badge badge--blue">상품 등록</span>
+                <strong class="dash-approval-item__name">A4 복사용지 프리미엄 100g</strong>
+                <span class="dash-approval-item__meta">등록자: 홍길동 · 신청일 2026-03-19</span>
+              </div>
+              <div class="dash-approval-item__actions">
+                <button type="button" class="btn-primary dash-approval-item__btn dash-approval-item__btn--approve" data-id="2">승인</button>
+                <button type="button" class="btn-danger dash-approval-item__btn dash-approval-item__btn--reject" data-id="2">반려</button>
+              </div>
+            </li>
+            <li class="dash-approval-item">
+              <div class="dash-approval-item__info">
+                <span class="badge badge--amber">기업 회원가입</span>
+                <strong class="dash-approval-item__name">㈜서울패키징</strong>
+                <span class="dash-approval-item__meta">사업자 234-56-78901 · 신청일 2026-03-18</span>
+              </div>
+              <div class="dash-approval-item__actions">
+                <button type="button" class="btn-primary dash-approval-item__btn dash-approval-item__btn--approve" data-id="3">승인</button>
+                <button type="button" class="btn-danger dash-approval-item__btn dash-approval-item__btn--reject" data-id="3">반려</button>
+              </div>
+            </li>
+            <li class="dash-approval-item">
+              <div class="dash-approval-item__info">
+                <span class="badge badge--blue">상품 등록</span>
+                <strong class="dash-approval-item__name">위생장갑 라텍스 (100매×12박스)</strong>
+                <span class="dash-approval-item__meta">등록자: 이민준 · 신청일 2026-03-18</span>
+              </div>
+              <div class="dash-approval-item__actions">
+                <button type="button" class="btn-primary dash-approval-item__btn dash-approval-item__btn--approve" data-id="4">승인</button>
+                <button type="button" class="btn-danger dash-approval-item__btn dash-approval-item__btn--reject" data-id="4">반려</button>
+              </div>
+            </li>
+            <li class="dash-approval-item">
+              <div class="dash-approval-item__info">
+                <span class="badge badge--gray">입점 신청</span>
+                <strong class="dash-approval-item__name">㈜클린라이프</strong>
+                <span class="dash-approval-item__meta">카테고리: 청소/위생 · 신청일 2026-03-17</span>
+              </div>
+              <div class="dash-approval-item__actions">
+                <button type="button" class="btn-primary dash-approval-item__btn dash-approval-item__btn--approve" data-id="5">승인</button>
+                <button type="button" class="btn-danger dash-approval-item__btn dash-approval-item__btn--reject" data-id="5">반려</button>
+              </div>
+            </li>
+          </ul>
+
+          <!-- 빈 상태 -->
+          <div class="dash-empty" th:if="${#lists.isEmpty(pendingApprovals)}">
+            <i class="fas fa-check-circle dash-empty__icon dash-empty__icon--ok" aria-hidden="true"></i>
+            <p>승인 대기 항목이 없습니다.</p>
+          </div>
+        </div>
+
+      </div><!-- /.dash-row -->
+
+      <!-- ── 매출 추이 바 차트 ── -->
+      <div class="panel dash-sales-panel">
+        <div class="panel__header">
+          <h3 class="panel__title">월별 매출 추이</h3>
+          <div class="dash-chart-tabs" role="tablist">
+            <button type="button" class="dash-chart-tab is-active" role="tab" aria-selected="true"  data-period="6m">6개월</button>
+            <button type="button" class="dash-chart-tab"           role="tab" aria-selected="false" data-period="12m">12개월</button>
+          </div>
+        </div>
+
+        <div class="dash-bar-chart" id="dashSalesChart" aria-label="월별 매출 막대 차트">
+          <!-- JS로 렌더링 -->
+        </div>
+        <div class="dash-bar-chart__x-labels" id="dashSalesXLabels"></div>
+      </div>
+
+      <!-- ── 최근 주문 테이블 ── -->
+      <div class="panel dash-orders-panel">
+        <div class="panel__header">
+          <h3 class="panel__title">최근 주문</h3>
+          <a href="/admin/orders" th:href="@{/admin/orders}" class="dash-link-more">전체 보기 <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+        </div>
+
+        <!-- 필터 바 -->
+        <div class="dash-orders-filter">
+          <div class="field">
+            <select class="field__select dash-orders-filter__select" id="orderStatusFilter" aria-label="주문 상태 필터">
+              <option value="">전체 상태</option>
+              <option value="wait">입금 대기</option>
+              <option value="prep">출고 준비</option>
+              <option value="ship">배송 중</option>
+              <option value="done">배송 완료</option>
+              <option value="cancel">취소</option>
+            </select>
+          </div>
+          <div class="field">
+            <select class="field__select dash-orders-filter__select" id="orderCategoryFilter" aria-label="카테고리 필터">
+              <option value="">전체 카테고리</option>
+              <option value="office">사무용품</option>
+              <option value="package">포장/배송</option>
+              <option value="cleaning">청소/위생</option>
+              <option value="digital">디지털/가전</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 테이블 -->
+        <div class="dash-orders-table-wrap">
+          <table class="dash-orders-table" th:unless="${#lists.isEmpty(recentOrders)}">
+            <thead>
+              <tr>
+                <th scope="col">주문번호</th>
+                <th scope="col">주문자 (회사)</th>
+                <th scope="col">상품</th>
+                <th scope="col">카테고리</th>
+                <th scope="col">금액</th>
+                <th scope="col">상태</th>
+                <th scope="col">주문일</th>
+                <th scope="col">관리</th>
+              </tr>
+            </thead>
+            <tbody id="dashOrdersTbody">
+              <!-- th:each="order : ${recentOrders}" -->
+              <tr>
+                <td class="dash-orders-table__num"><a href="/admin/orders/20260001">#20260001</a></td>
+                <td><span class="dash-orders-table__company">㈜한국무역상사</span><br><span class="dash-orders-table__buyer">김담당</span></td>
+                <td class="dash-orders-table__product">A4 복사용지 80g (500매×5권) 외 2건</td>
+                <td><span class="badge badge--blue">사무용품</span></td>
+                <td class="dash-orders-table__price">₩271,600</td>
+                <td><span class="badge badge--teal">배송 완료</span></td>
+                <td class="dash-orders-table__date">2026-03-20</td>
+                <td><button type="button" class="btn-ghost dash-orders-table__btn">상세</button></td>
+              </tr>
+              <tr>
+                <td class="dash-orders-table__num"><a href="/admin/orders/20260002">#20260002</a></td>
+                <td><span class="dash-orders-table__company">㈜대한포장</span><br><span class="dash-orders-table__buyer">이부장</span></td>
+                <td class="dash-orders-table__product">택배 박스 대 (400×300×200, 100개)</td>
+                <td><span class="badge badge--gray">포장/배송</span></td>
+                <td class="dash-orders-table__price">₩204,000</td>
+                <td><span class="badge badge--blue">배송 중</span></td>
+                <td class="dash-orders-table__date">2026-03-20</td>
+                <td><button type="button" class="btn-ghost dash-orders-table__btn">상세</button></td>
+              </tr>
+              <tr>
+                <td class="dash-orders-table__num"><a href="/admin/orders/20260003">#20260003</a></td>
+                <td><span class="dash-orders-table__company">㈜서울유통</span><br><span class="dash-orders-table__buyer">박과장</span></td>
+                <td class="dash-orders-table__product">손 소독제 500ml (24개입 박스) 외 1건</td>
+                <td><span class="badge badge--green">청소/위생</span></td>
+                <td class="dash-orders-table__price">₩124,500</td>
+                <td><span class="badge badge--amber">출고 준비</span></td>
+                <td class="dash-orders-table__date">2026-03-19</td>
+                <td><button type="button" class="btn-ghost dash-orders-table__btn">상세</button></td>
+              </tr>
+              <tr>
+                <td class="dash-orders-table__num"><a href="/admin/orders/20260004">#20260004</a></td>
+                <td><span class="dash-orders-table__company">㈜동아물류</span><br><span class="dash-orders-table__buyer">최차장</span></td>
+                <td class="dash-orders-table__product">에어캡 롤 (400mm×50m, 3롤)</td>
+                <td><span class="badge badge--gray">포장/배송</span></td>
+                <td class="dash-orders-table__price">₩89,700</td>
+                <td><span class="badge badge--gray">입금 대기</span></td>
+                <td class="dash-orders-table__date">2026-03-19</td>
+                <td><button type="button" class="btn-ghost dash-orders-table__btn">상세</button></td>
+              </tr>
+              <tr>
+                <td class="dash-orders-table__num"><a href="/admin/orders/20260005">#20260005</a></td>
+                <td><span class="dash-orders-table__company">㈜미래전자</span><br><span class="dash-orders-table__buyer">정대리</span></td>
+                <td class="dash-orders-table__product">멀티탭 6구 3m (접지형)</td>
+                <td><span class="badge badge--amber">디지털/가전</span></td>
+                <td class="dash-orders-table__price">₩67,200</td>
+                <td><span class="badge badge--teal">배송 완료</span></td>
+                <td class="dash-orders-table__date">2026-03-18</td>
+                <td><button type="button" class="btn-ghost dash-orders-table__btn">상세</button></td>
+              </tr>
+              <tr>
+                <td class="dash-orders-table__num"><a href="/admin/orders/20260006">#20260006</a></td>
+                <td><span class="dash-orders-table__company">㈜한솔무역</span><br><span class="dash-orders-table__buyer">강사원</span></td>
+                <td class="dash-orders-table__product">포스트잇 76×76mm (100매×12패드)</td>
+                <td><span class="badge badge--blue">사무용품</span></td>
+                <td class="dash-orders-table__price">₩75,600</td>
+                <td><span class="badge badge--red">취소</span></td>
+                <td class="dash-orders-table__date">2026-03-18</td>
+                <td><button type="button" class="btn-ghost dash-orders-table__btn">상세</button></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- 빈 상태 -->
+          <div class="dash-empty" th:if="${#lists.isEmpty(recentOrders)}">
+            <i class="fas fa-inbox dash-empty__icon" aria-hidden="true"></i>
+            <p>최근 주문 내역이 없습니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 하단 퀵 액션 ── -->
+      <div class="dash-quick-actions">
+        <h3 class="dash-quick-actions__title">빠른 관리 메뉴</h3>
+        <div class="dash-quick-actions__grid">
+          <a href="/admin/product-register" th:href="@{/admin/product-register}" class="dash-quick-action-card">
+            <i class="fas fa-plus-circle dash-quick-action-card__icon" aria-hidden="true"></i>
+            <span class="dash-quick-action-card__label">상품 등록</span>
+          </a>
+          <a href="/admin/members" th:href="@{/admin/members}" class="dash-quick-action-card">
+            <i class="fas fa-user-check dash-quick-action-card__icon" aria-hidden="true"></i>
+            <span class="dash-quick-action-card__label">회원 관리</span>
+          </a>
+          <a href="/admin/approvals" th:href="@{/admin/approvals}" class="dash-quick-action-card">
+            <i class="fas fa-tasks dash-quick-action-card__icon" aria-hidden="true"></i>
+            <span class="dash-quick-action-card__label">승인 처리</span>
+          </a>
+          <a href="/admin/orders" th:href="@{/admin/orders}" class="dash-quick-action-card">
+            <i class="fas fa-clipboard-list dash-quick-action-card__icon" aria-hidden="true"></i>
+            <span class="dash-quick-action-card__label">주문 관리</span>
+          </a>
+          <a href="/admin/coupons" th:href="@{/admin/coupons}" class="dash-quick-action-card">
+            <i class="fas fa-tags dash-quick-action-card__icon" aria-hidden="true"></i>
+            <span class="dash-quick-action-card__label">쿠폰 관리</span>
+          </a>
+          <a href="/admin/notice" th:href="@{/admin/notice}" class="dash-quick-action-card">
+            <i class="fas fa-bullhorn dash-quick-action-card__icon" aria-hidden="true"></i>
+            <span class="dash-quick-action-card__label">공지 등록</span>
+          </a>
+        </div>
+      </div>
+
+    </div><!-- /.dash-area -->
+
+  </div><!-- /.mypage-layout -->
+
+</main>
+
+<!-- 고정 퀵메뉴 -->
+<div class="quick-side" aria-label="고정 퀵메뉴">
+  <a href="/cs" th:href="@{/cs}" class="quick-side__item" aria-label="고객센터 바로가기">
+    <i class="fas fa-headset" aria-hidden="true"></i>
+    <span class="quick-side__text"><strong>고객센터</strong><em>바로가기</em></span>
+  </a>
+  <a href="/cs-inquiry" th:href="@{/cs-inquiry}" class="quick-side__item" aria-label="1대1 문의">
+    <i class="fas fa-comment-dots" aria-hidden="true"></i>
+    <span class="quick-side__text"><strong>1:1 문의</strong><em>빠른 접수</em></span>
+  </a>
+  <a href="#" class="quick-side__recent" aria-label="최근 본 상품">
+    <span class="quick-side__recent-stack" aria-hidden="true">
+      <span class="quick-side__recent-thumb quick-side__recent-thumb--1"><i class="fas fa-box" aria-hidden="true"></i></span>
+      <span class="quick-side__recent-thumb quick-side__recent-thumb--2"><i class="fas fa-tag" aria-hidden="true"></i></span>
+      <span class="quick-side__recent-thumb quick-side__recent-thumb--3"><i class="fas fa-cube" aria-hidden="true"></i></span>
+    </span>
+    <span class="quick-side__recent-label">최근본상품</span>
+  </a>
+  <button type="button" class="quick-side__top" id="quickTopBtn" aria-label="최상단으로 이동">
+    <i class="fas fa-arrow-up" aria-hidden="true"></i>
+    <span>최상단</span>
+  </button>
+</div>
+
+<!-- ════════════════════════════════════════
+     GLOBAL FOOTER
+     th:replace="fragments/layout :: footer"
+     ════════════════════════════════════════ -->
+<footer class="gf">
+  <div class="gf__inner">
+    <div class="gf__top">
+      <div class="gf__brand">
+        <div class="gf__logo-mark" aria-hidden="true">GB</div>
+        <div>
+          <p class="gf__brand-name">Goodee B2B</p>
+          <p class="gf__brand-sub">BtoB 기업 공급 플랫폼</p>
+        </div>
+      </div>
+      <nav class="gf__policy" aria-label="정책 메뉴">
+        <a href="/terms">이용약관</a>
+        <a href="/privacy" class="gf__policy--em">개인정보처리방침</a>
+        <a href="/guide">이용안내</a>
+        <a href="/partnership">제휴·입점</a>
+      </nav>
+    </div>
+    <div class="gf__info">
+      <p>
+        <strong>주식회사 트레이드허브</strong> &nbsp;|&nbsp;
+        대표이사: 홍길동 &nbsp;|&nbsp;
+        사업자등록번호: 123-45-67890 &nbsp;|&nbsp;
+        통신판매업: 제2024-서울강남-0001호
+      </p>
+      <p>
+        주소: 서울특별시 강남구 테헤란로 123, 트레이드허브빌딩 7층 &nbsp;|&nbsp;
+        대표번호: <a href="tel:15880000">1588-0000</a> &nbsp;|&nbsp;
+        이메일: <a href="mailto:biz@tradehub.co.kr">biz@tradehub.co.kr</a> &nbsp;|&nbsp;
+        운영: 평일 09:00–18:00
+      </p>
+    </div>
+    <p class="gf__copy">© 2024 Goodee B2B. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- 승인/반려 토스트 -->
+<div class="dash-toast" id="dashToast" role="alert" aria-live="polite" aria-atomic="true">
+  <i class="fas fa-check-circle" aria-hidden="true"></i>
+  <span class="dash-toast__msg" id="dashToastMsg">처리되었습니다.</span>
+</div>
+
+<script src="admin-dashboard.js" th:src="@{/js/admin-dashboard.js}"></script>
+</body>
+</html>

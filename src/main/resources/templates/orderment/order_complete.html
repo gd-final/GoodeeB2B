@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+    <title>주문완료 - TradeHub Supply</title>
+    <th:block th:fragment="extraHead">
+    <link href="../../css/orderment/order.css" rel="stylesheet" th:href="@{/css/orderment/order.css}">
+    <link href="../../css/orderment/orderComplite.css" rel="stylesheet" th:href="@{/css/orderment/orderComplite.css}">
+    <script defer src="../../js/cs/v3-common.js" th:src="@{/js/cs/v3-common.js}"></script>
+    <script defer src="../../js/delivery/admin-common.js" th:src="@{/js/delivery/admin-common.js}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const toastKey = 'order-complete-toast-' + window.location.pathname;
+
+            if (sessionStorage.getItem(toastKey)) {
+                return;
+            }
+
+            sessionStorage.setItem(toastKey, 'shown');
+
+            if (typeof showToast === 'function') {
+                showToast('\uACB0\uC81C\uAC00 \uC644\uB8CC\uB418\uC5C8\uC2B5\uB2C8\uB2E4.', 'success');
+            }
+        });
+    </script>
+    </th:block>
+</head>
+<body>
+<main class="page-content order-complete-page">
+    <div class="page-container">
+    <nav aria-label="현재 위치" class="breadcrumb">
+        <ol class="breadcrumb__list">
+            <li><a href="/" th:href="@{/}">홈</a></li>
+            <li><a href="/mypage/orders" th:href="@{/mypage/orders}">주문목록</a></li>
+            <li aria-current="page">주문완료</li>
+        </ol>
+    </nav>
+
+    <div class="page-title-row">
+        <h1 class="page-title">주문완료</h1>
+        <p class="page-title-sub">결제가 정상적으로 완료되었습니다. 아래에서 주문 상품과 결제 정보를 바로 확인할 수 있습니다.</p>
+    </div>
+
+    <section class="order-complite-top panel">
+        <div class="order-complite-top__icon" aria-hidden="true">
+            <i class="fas fa-check"></i>
+        </div>
+        <div class="order-complite-top__content">
+            <span class="badge badge--blue">결제완료</span>
+            <strong class="order-complite-top__title">주문이 정상적으로 접수되었습니다</strong>
+            <p class="order-complite-top__text">
+                주문번호 <strong th:text="${order.orderId}">1</strong> 건이 결제 확인되어 준비 단계로 접수되었습니다.
+            </p>
+        </div>
+        <div class="order-complite-top__price">
+            <span>총 결제금액</span>
+            <strong th:text="${#numbers.formatInteger(order.finalTotalPrice, 0, 'COMMA') + '원'}">0원</strong>
+        </div>
+    </section>
+
+    <section class="panel order-complite-board">
+        <div class="panel__header">
+            <h2 class="panel__title">주문 상품 정보</h2>
+        </div>
+
+        <div class="order-items">
+            <article class="order-item">
+                <div class="order-item__thumb order-item__thumb--office">
+                    <img th:if="${order.productImage != null and !#strings.isEmpty(order.productImage)}"
+                         th:src="${#strings.startsWith(order.productImage, 'http') or #strings.startsWith(order.productImage, '/upload/') ? order.productImage : '/upload/' + order.productImage}"
+                         th:alt="${order.productDisplayName ?: order.productName}"
+                         loading="lazy">
+                    <i th:unless="${order.productImage != null and !#strings.isEmpty(order.productImage)}"
+                       class="fas fa-file-alt"
+                       aria-hidden="true"></i>
+                </div>
+
+
+                <div class="order-item__body">
+                    <div class="order-item__top">
+                        <span class="badge badge--blue">상품선택</span>
+                    </div>
+
+                    <strong class="order-item__name" th:text="${order.productName}">상품 제목</strong>
+                    <p class="order-item__desc" th:text="${'주문번호 : ' + order.orderId}">주문번호</p>
+                    <p class="order-item__desc" th:text="${'옵션정보 : ' + order.optionSummary}">옵션정보</p>
+                </div>
+
+                <div class="order-item__qty" th:text="${order.quantity + ' 개'}">수량</div>
+                <div class="order-item__price"
+                     th:text="${#numbers.formatInteger(order.finalTotalPrice, 0, 'COMMA') + '원'}">금액</div>
+            </article>
+        </div>
+
+        <div class="order-complite-summary">
+            <div class="order-complite-summary__row">
+                <span>주문자</span>
+                <strong th:text="${order.buyerName}">홍길동</strong>
+            </div>
+            <div class="order-complite-summary__row">
+                <span>주문상태</span>
+                <strong th:switch="${order.orderStatus}">
+                    <span th:case="'ORDER_APPROVED'">주문승인</span>
+                </strong>
+
+            </div>
+            <div class="order-complite-summary__row">
+                <span>주문금액</span>
+                <strong th:text="${#numbers.formatInteger(order.totalPrice, 0, 'COMMA') + '원'}">0원</strong>
+            </div>
+            <div class="order-complite-summary__row">
+                <span>최종 결제금액</span>
+                <strong th:text="${#numbers.formatInteger(order.finalTotalPrice, 0, 'COMMA') + '원'}">0원</strong>
+            </div>
+        </div>
+
+        <div class="order-complite-actions">
+            <a class="btn-primary" th:href="@{/mypage/order/myOrders}">주문목록으로 가기</a>
+        </div>
+    </section>
+    </div>
+</main>
+
+</body>
+</html>

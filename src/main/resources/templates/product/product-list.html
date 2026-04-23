@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+    <title>상품 목록 — Goodee B2B</title>
+
+    <th:block th:fragment="extraHead">
+        <meta name="_csrf"        th:content="${_csrf.token}"/>
+        <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+        <link rel="stylesheet" th:href="@{/css/product/product-list.css}">
+        <script th:src="@{/js/product/product-list.js}" defer></script>
+    </th:block>
+</head>
+<body>
+<main class="page-content">
+
+    <nav class="breadcrumb" aria-label="현재 위치">
+        <ol class="breadcrumb__list">
+            <li>
+                <a href="/" th:href="@{/}">
+                    <i class="fas fa-home" aria-hidden="true"></i>
+                    <span>홈</span>
+                </a>
+            </li>
+            <li><span>상품 목록</span></li>
+        </ol>
+    </nav>
+
+    <div class="page-title-row">
+        <div>
+            <h1 class="page-title">상품 목록</h1>
+            <p class="page-title-sub">
+                총 <strong id="productCount" th:text="${#numbers.formatInteger(page.totalElements, 3, 'COMMA')}">0</strong>개 상품
+            </p>
+        </div>
+    </div>
+
+    <div class="pl-layout">
+
+        <!-- LEFT: 필터 사이드바 -->
+        <aside class="pl-filter" aria-label="필터">
+            <div class="pl-filter__header">
+                <strong class="pl-filter__title"><i class="fas fa-sliders-h" aria-hidden="true"></i> 필터</strong>
+                <button class="pl-filter__reset" id="filterResetBtn" type="button">초기화</button>
+            </div>
+
+            <div class="pl-filter__section">
+                <h3 class="pl-filter__section-title">카테고리</h3>
+                <ul class="pl-filter__list" id="categoryFilter" role="list">
+                    <li>
+                        <label class="pl-filter__item">
+                            <input type="radio" name="category" value=""
+                                   th:checked="${searchDto.categoryCode == null or searchDto.categoryCode == ''}"> 전체
+                        </label>
+                    </li>
+                    <li th:each="cat : ${categories}">
+                        <label class="pl-filter__item">
+                            <input type="radio" name="category"
+                                   th:value="${cat.categoryCode}"
+                                   th:attr="data-name=${cat.categoryName}"
+                                   th:checked="${searchDto.categoryCode == cat.categoryCode}">
+                            <span th:text="${cat.categoryName}"></span>
+                        </label>
+                    </li>
+                </ul>
+            </div>
+
+            <label class="pl-filter__item pl-filter__item--imported" for="importedOnly">
+                <input type="checkbox"
+                       id="importedOnly"
+                       value="IMPORTED"
+                       th:checked="${searchDto.nation != null and searchDto.nation != ''}">
+                수입상품만 보기
+            </label>
+
+            <div class="pl-filter__section">
+                <h3 class="pl-filter__section-title">가격</h3>
+                <p id="priceRangeError" style="display:none; margin:0 0 6px; color:#c62828; font-size:12px; font-weight:700;">
+                    최대 금액이 최소 금액보다 높아야합니다.
+                </p>
+                <div class="pl-filter__price-btns" role="group" aria-label="가격 범위 선택">
+                    <button type="button" class="pl-filter__price-btn is-active" data-min="0" data-max="0">전체</button>
+                    <button type="button" class="pl-filter__price-btn" data-min="0" data-max="10000">~1만원</button>
+                    <button type="button" class="pl-filter__price-btn" data-min="10000" data-max="50000">1~5만원</button>
+                    <button type="button" class="pl-filter__price-btn" data-min="50000" data-max="200000">5~20만원</button>
+                    <button type="button" class="pl-filter__price-btn" data-min="200000" data-max="0">20만원~</button>
+                </div>
+
+                <div class="pl-filter__price-range">
+                    <div class="field">
+                        <label class="field__label" for="priceMin">최소 금액</label>
+                        <input type="number" id="priceMin" class="field__input" placeholder="0" min="0" step="1000"
+                               th:value="${searchDto.priceMin}">
+                    </div>
+                    <span class="pl-filter__price-dash" aria-hidden="true">~</span>
+                    <div class="field">
+                        <label class="field__label" for="priceMax">최대 금액</label>
+                        <input type="number" id="priceMax" class="field__input" placeholder="제한 없음" min="0" step="1000"
+                               th:value="${searchDto.priceMax}">
+                    </div>
+                </div>
+                <button type="button" class="btn-secondary pl-filter__price-apply-btn" id="priceApplyBtn">가격 검색</button>
+            </div>
+
+            <div class="pl-filter__section">
+                <h3 class="pl-filter__section-title">최소 주문 수량</h3>
+                <ul class="pl-filter__list" id="moqFilter" role="list">
+                    <li>
+                        <label class="pl-filter__item">
+                            <input type="radio" name="moqPreset" value=""
+                                   th:checked="${searchDto.moq == null}"> 전체
+                        </label>
+                    </li>
+                    <li>
+                        <label class="pl-filter__item">
+                            <input type="radio" name="moqPreset" value="10"
+                                   th:checked="${searchDto.moq == 10}"> 10개 이하
+                        </label>
+                    </li>
+                    <li>
+                        <label class="pl-filter__item">
+                            <input type="radio" name="moqPreset" value="30"
+                                   th:checked="${searchDto.moq == 30}"> 30개 이하
+                        </label>
+                    </li>
+                    <li>
+                        <label class="pl-filter__item">
+                            <input type="radio" name="moqPreset" value="50"
+                                   th:checked="${searchDto.moq == 50}"> 50개 이하
+                        </label>
+                    </li>
+                    <li>
+                        <label class="pl-filter__item">
+                            <input type="radio" name="moqPreset" value="100"
+                                   th:checked="${searchDto.moq == 100}"> 100개 이하
+                        </label>
+                    </li>
+                </ul>
+            </div>
+
+            <button type="button" class="btn-primary pl-filter__apply-btn" id="filterApplyBtn">필터 적용</button>
+        </aside>
+
+        <!-- RIGHT: 상품 목록 -->
+        <div class="pl-main">
+
+            <div class="pl-toolbar">
+                <div class="pl-toolbar__left">
+                    <p class="pl-toolbar__count">
+                        <span>총 개수:</span>
+                        <em id="toolbarCount" th:text="${#numbers.formatInteger(page.totalElements, 3, 'COMMA')}">0</em>
+                    </p>
+                    <div class="pl-active-filters" id="activeFilters" role="list" aria-label="적용된 필터"></div>
+                </div>
+                <div class="pl-toolbar__right">
+                    <select class="pl-sort-select field__select" id="sortSelect" aria-label="정렬 기준">
+                        <option value="recommend" th:selected="${searchDto.sort == null or searchDto.sort == '' or searchDto.sort == 'recommend'}">추천순</option>
+                        <option value="popular" th:selected="${searchDto.sort == 'popular'}">인기순</option>
+                        <option value="latest" th:selected="${searchDto.sort == 'latest'}">최신순</option>
+                        <option value="price_asc" th:selected="${searchDto.sort == 'price_asc'}">낮은 가격순</option>
+                        <option value="price_desc" th:selected="${searchDto.sort == 'price_desc'}">높은 가격순</option>
+                    </select>
+                    <div class="pl-view-toggle" role="group" aria-label="목록 보기 방식">
+                        <button type="button" class="pl-view-btn is-active" data-view="grid" aria-label="그리드 보기" aria-pressed="true">
+                            <i class="fas fa-th" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="pl-view-btn" data-view="list" aria-label="리스트 보기" aria-pressed="false">
+                            <i class="fas fa-list" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pl-grid" id="productGrid" data-view="grid">
+
+                <div class="pl-empty" th:if="${page.isEmpty()}" role="status">
+                    <i class="fas fa-box-open pl-empty__icon" aria-hidden="true"></i>
+                    <p class="pl-empty__title">검색 결과가 없습니다</p>
+                    <p class="pl-empty__desc">필터 조건을 변경하거나 다른 키워드로 검색해 보세요.</p>
+                </div>
+
+                <!-- 상품 카드: 이미지(65%) + 정보(35%), 찜버튼 이미지 우상단 -->
+                <article class="pl-card" th:each="product : ${page.content}" th:data-id="${product.id}">
+                    <a th:href="@{/products/{productId}(productId=${product.id})}" class="pl-card__img-wrap" tabindex="-1" aria-hidden="true">
+                        <div class="pl-card__thumb">
+                            <img th:if="${product.mainImg != null and !#strings.isEmpty(product.mainImg)}"
+                                 th:src="@{|/upload/${product.mainImg}|}"
+                                 th:alt="${product.name}"
+                                 style="width:100%;height:100%;object-fit:cover;display:block;"
+                                 loading="lazy">
+                            <i th:unless="${product.mainImg != null and !#strings.isEmpty(product.mainImg)}"
+                               class="fas fa-box-open" aria-hidden="true"></i>
+                        </div>
+                        <!-- 찜 버튼: 이미지 우상단 (클릭 처리는 JS 위임으로만) -->
+                        <button type="button"
+                                class="pl-card__wish-btn"
+                                th:classappend="${product.wished} ? ' is-active'"
+                                aria-label="관심 상품 등록">
+                            <i th:class="${product.wished} ? 'fas fa-heart' : 'far fa-heart'" aria-hidden="true"></i>
+                        </button>
+                    </a>
+                    <div class="pl-card__body">
+                        <span class="pl-card__cat" th:text="${product.categoryName}">카테고리</span>
+                        <h3 class="pl-card__name">
+                            <a th:href="@{/products/{productId}(productId=${product.id})}"
+                               th:text="${product.name}">상품명</a>
+                        </h3>
+                        <div class="pl-card__price-row">
+                            <th:block th:if="${product.discountRate != null and product.discountRate > 0}">
+                                <span class="pl-card__price-label" th:text="${'회원할인가 ' + product.discountRate + '%'}">회원 할인가</span>
+                                <strong class="pl-card__price" th:text="'₩' + ${#numbers.formatInteger(product.finalPrice, 3, 'COMMA')}">₩0</strong>
+                                <del class="pl-card__price-original" th:text="'₩' + ${#numbers.formatInteger(product.price, 3, 'COMMA')}">₩0</del>
+                            </th:block>
+                            <th:block th:if="${product.discountRate == null or product.discountRate == 0}">
+                                <span class="pl-card__price-label">판매가</span>
+                                <strong class="pl-card__price" th:text="'₩' + ${#numbers.formatInteger(product.price, 3, 'COMMA')}">₩0</strong>
+                            </th:block>
+                        </div>
+                    </div>
+                    <!-- pl-card__foot 제거됨 -->
+                </article>
+            </div>
+
+            <nav id="productPagination" class="pl-pagination" aria-label="페이지 탐색"
+                 th:if="${page.totalPages > 1}"
+                 th:with="start=${T(java.lang.Math).floor(page.number / 5) * 5},
+                    last=${start + 4 < page.totalPages ? start + 4 : page.totalPages - 1}">
+                <button type="button" class="pl-page-btn"
+                        th:disabled="${page.first}"
+                        th:attr="data-page=${page.number - 1}"
+                        aria-label="이전 페이지">
+                    <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                </button>
+                <div class="pl-pagination__pages">
+                    <th:block th:each="pageNumber : ${#numbers.sequence(start, last)}">
+                        <button type="button" class="pl-page-btn"
+                                th:classappend="${pageNumber == page.number} ? 'is-active'"
+                                th:attr="data-page=${pageNumber}"
+                                th:text="${pageNumber + 1}">1</button>
+                    </th:block>
+                </div>
+                <button type="button" class="pl-page-btn"
+                        th:disabled="${page.last}"
+                        th:attr="data-page=${page.number + 1}"
+                        aria-label="다음 페이지">
+                    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                </button>
+            </nav>
+
+        </div>
+    </div>
+
+    <div class="pl-filter-overlay" id="filterOverlay" aria-hidden="true"></div>
+
+    <div class="pl-toast" id="cartToast" role="alert" aria-live="polite" aria-atomic="true">
+        <i class="fas fa-check-circle" aria-hidden="true"></i>
+        <span class="pl-toast__msg"></span>
+    </div>
+
+    <!-- 관심상품 그룹 선택 모달 -->
+    <div id="wishFolderModal" class="wish-modal">
+        <div class="wish-modal__dialog">
+            <div class="wish-modal__head">
+                <span id="wishModalTitle">관심상품 그룹 선택</span>
+                <button type="button" class="wish-modal__close" id="wishModalCloseBtn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="wishFolderList" class="wish-modal__list"></div>
+            <button type="button" class="wish-folder-new-btn" id="wishFolderNewBtn">
+                <i class="fas fa-plus"></i>
+                <span>새 그룹 만들기</span>
+            </button>
+            <div class="wish-folder-create" id="wishFolderCreate" style="display:none;">
+                <input type="text" id="wishFolderNameInput"
+                       class="wish-folder-create__input"
+                       placeholder="그룹 이름 입력"
+                       maxlength="100"/>
+                <div class="wish-folder-create__btns">
+                    <button type="button" class="btn-primary" id="wishFolderCreateConfirm">확인</button>
+                    <button type="button" class="btn-ghost"   id="wishFolderCreateCancel">취소</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <input type="hidden" id="hiddenKeyword" th:value="${searchDto.keyword}">
+    <input type="hidden" id="hiddenKeywordType" th:value="${searchDto.keywordType}">
+    <input type="hidden" id="hiddenCategoryCode" th:value="${searchDto.categoryCode}">
+    <input type="hidden" id="hiddenNation" th:value="${searchDto.nation}">
+    <input type="hidden" id="hiddenMoq" th:value="${searchDto.moq}">
+    <input type="hidden" id="hiddenSort" th:value="${searchDto.sort}">
+    <input type="hidden" id="hiddenPageSize" th:value="${page.size}">
+</main>
+
+
+
+
+</body>
+</html>
+

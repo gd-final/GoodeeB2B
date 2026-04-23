@@ -1,0 +1,335 @@
+﻿<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+    <title>관심상품 - Goodee B2B</title>
+    <th:block th:fragment="extraHead">
+        <link rel="stylesheet" th:href="@{/css/wishlist/wishlist.css}">
+        <link rel="stylesheet" th:href="@{/css/fragments/mypage-sidebar.css}">
+        <script th:src="@{/js/fragments/mypage-sidebar.js}" defer></script>
+        <script src="/js/wishlist/wishlist.js" th:src="@{/js/wishlist/wishlist.js}" defer></script>
+    </th:block>
+</head>
+<body>
+
+<main class="page-content interest-page">
+
+    <nav class="breadcrumb" aria-label="현재 위치">
+        <ol class="breadcrumb__list">
+            <li><a href="/" th:href="@{/}">홈</a></li>
+            <li><a href="/mypage" th:href="@{/mypage}">마이페이지</a></li>
+            <li aria-current="page">관심상품</li>
+        </ol>
+    </nav>
+
+    <div class="mp-layout">
+        <aside th:replace="~{fragments/mypage-sidebar :: mypageSidebar}"></aside>
+
+        <section class="interest-section"
+                 id="wishlistPageRoot"
+                 aria-label="관심상품 그룹 관리"
+                 th:attr="
+               data-api-folders=@{/api/wishlists/folders},
+               data-api-items=@{/api/wishlists/items},
+               data-api-move=@{/api/wishlists/move},
+               data-api-item-prefix=@{/api/wishlists},
+               data-api-folder-prefix=@{/api/wishlists/folders},
+               data-selected-folder-id=${selectedFolderId}">
+
+            <div class="page-title-row">
+                <h1 class="page-title">관심상품</h1>
+                <p class="page-title-sub">그룹 단위로 상품을 분류해 빠르게 비교하고 관리하세요.</p>
+            </div>
+
+            <div class="interest-layout">
+
+                <section class="interest-product-panel" aria-labelledby="interestSelectedGroupName">
+                    <header class="interest-product-panel__head">
+                        <div class="interest-product-panel__heading">
+                            <h2 class="interest-product-panel__title" id="interestSelectedGroupName">
+                                <th:block th:each="folder : ${wishlistFolders}">
+                  <span th:if="${folder.folderId == selectedFolderId}"
+                        th:text="${folder.folderName}">그룹명</span>
+                                </th:block>
+                            </h2>
+
+                            <p class="interest-product-panel__meta">
+                                총
+                                <strong id="interestSelectedCount">
+                                    <th:block th:each="folder : ${wishlistFolders}">
+                    <span th:if="${folder.folderId == selectedFolderId}"
+                          th:text="${folder.count}">0</span>
+                                    </th:block>
+                                </strong>개
+                            </p>
+                        </div>
+
+                        <div class="interest-action-mode interest-action-mode--normal" id="interestActionNormal">
+                            <button type="button"
+                                    class="interest-tool-btn"
+                                    id="interestBatchMoveBtn"
+                                    data-role="start-selection"
+                                    th:disabled="${#lists.isEmpty(wishlistItems)}">그룹 이동</button>
+                            <button type="button"
+                                    class="interest-tool-btn interest-tool-btn--danger"
+                                    id="interestDeleteAllBtn"
+                                    data-role="delete-all"
+                                    th:disabled="${#lists.isEmpty(wishlistItems)}">전체 삭제</button>
+                        </div>
+
+                        <div class="interest-action-mode interest-action-mode--selection" id="interestActionSelection" hidden>
+                            <p class="interest-selection-count">선택 <strong id="interestSelectionCount">0</strong>개</p>
+                            <button type="button" class="interest-tool-btn" id="interestCancelSelectionBtn" data-role="cancel-selection">선택 취소</button>
+                            <button type="button" class="interest-tool-btn interest-tool-btn--primary" id="interestOpenMoveModalBtn" data-role="open-move-modal" disabled>선택한 상품 이동</button>
+                        </div>
+                    </header>
+
+                    <div class="interest-product-grid"
+                         id="interestProductGrid"
+                         data-role="wishlist-item-container"
+                         th:hidden="${#lists.isEmpty(wishlistItems)}">
+                        <article class="pl-card wishlist-card"
+                                 th:each="item : ${wishlistItems}"
+                                 th:attr="
+                       data-wishlist-id=${item.wishlistId},
+                       data-product-id=${item.productId},
+                       data-product-name=${item.productName},
+                       data-category-name=${item.categoryName},
+                       data-price=${item.price},
+                       data-main-img=${item.mainImg != null and !#strings.isEmpty(item.mainImg) ? '/upload/' + item.mainImg : ''},
+                       data-moq=${item.moq},
+                       data-tag=${item.tag},
+                       data-product-link=@{/products/{productId}(productId=${item.productId})}">
+
+                            <a class="pl-card__img-wrap"
+                               th:href="@{/products/{productId}(productId=${item.productId})}"
+                               tabindex="-1"
+                               aria-hidden="true"
+                               aria-label="상품 상세 보기">
+                                <div class="pl-card__thumb">
+                                    <img th:if="${item.mainImg != null and !#strings.isEmpty(item.mainImg)}"
+                                         th:src="@{|/upload/${item.mainImg}|}"
+                                         th:alt="${item.productName}"
+                                         loading="lazy">
+                                    <i class="fas fa-box-open" aria-hidden="true"
+                                       th:unless="${item.mainImg != null and !#strings.isEmpty(item.mainImg)}"></i>
+                                </div>
+                                <button type="button"
+                                        class="pl-card__wish-btn is-active"
+                                        data-role="item-delete"
+                                        th:attr="data-wishlist-id=${item.wishlistId}"
+                                        aria-label="관심상품 삭제">
+                                    <i class="fas fa-heart" aria-hidden="true"></i>
+                                </button>
+                            </a>
+
+                            <div class="pl-card__body">
+                                <span class="pl-card__cat"
+                                      th:text="${item.categoryName != null and !#strings.isEmpty(item.categoryName) ? item.categoryName : '미분류'}">카테고리</span>
+                                <h3 class="pl-card__name">
+                                    <a th:href="@{/products/{productId}(productId=${item.productId})}"
+                                       th:title="${item.productName}"
+                                       th:text="${item.productName != null and #strings.length(item.productName) > 35 ? #strings.substring(item.productName, 0, 35) + '...' : item.productName}">상품명</a>
+                                </h3>
+                                <div class="pl-card__price-row">
+                                    <span class="pl-card__price-label">판매가</span>
+                                    <strong class="pl-card__price"
+                                            th:text="${item.price != null ? '₩' + #numbers.formatInteger(item.price, 0, 'COMMA') : '-'}">₩0</strong>
+                                </div>
+                            </div>
+
+                            <label class="interest-card__check is-hidden">
+                                <input type="checkbox"
+                                       class="interest-card__check-input"
+                                       data-role="item-select"
+                                       th:value="${item.wishlistId}">
+                                <span>선택</span>
+                            </label>
+                        </article>
+                    </div>
+
+                    <div class="interest-empty"
+                         id="interestEmptyState"
+                         th:hidden="${!#lists.isEmpty(wishlistItems)}">
+                        <i class="fas fa-box-open" aria-hidden="true"></i>
+                        <p class="interest-empty__title">선택한 그룹에 등록된 상품이 없습니다.</p>
+                        <p class="interest-empty__desc">다른 그룹을 선택하거나 상품을 추가해 주세요.</p>
+                    </div>
+                </section>
+
+                <aside class="interest-group-panel" aria-labelledby="interestGroupTitle">
+                    <div class="interest-group-panel__head">
+                        <h2 class="interest-panel-title" id="interestGroupTitle">그룹</h2>
+                        <button type="button" class="interest-group-add-btn" id="interestGroupAddBtn" data-role="create-folder">+ 그룹 추가</button>
+                    </div>
+
+                    <ul class="interest-group-list" id="interestGroupList" data-role="folder-list" role="list">
+                        <li th:if="${#lists.isEmpty(wishlistFolders)}">
+                            <p class="interest-empty__desc">그룹이 없습니다. 그룹을 추가해 주세요.</p>
+                        </li>
+
+                        <li th:each="folder : ${wishlistFolders}"
+                            th:attr="
+                  data-folder-id=${folder.folderId},
+                  data-folder-name=${folder.folderName},
+                  data-folder-count=${folder.count},
+                  data-default-folder=${folder.defaultFolder}">
+                            <div class="interest-group-row">
+                                <button type="button"
+                                        class="interest-group-item"
+                                        th:classappend="${folder.folderId == selectedFolderId} ? ' is-active' : ''"
+                                        data-role="folder-select"
+                                        th:attr="
+                          data-folder-id=${folder.folderId},
+                          aria-pressed=${folder.folderId == selectedFolderId}">
+                                    <span class="interest-group-item__name" th:text="${folder.folderName}">기본 그룹</span>
+                                    <span class="interest-group-item__count" th:text="${folder.count}">0</span>
+                                </button>
+
+                                <button type="button"
+                                        class="interest-group-more-btn"
+                                        data-role="folder-menu-toggle"
+                                        th:attr="
+                          data-folder-id=${folder.folderId},
+                          aria-expanded=false"
+                                        aria-label="그룹 메뉴">
+                                    <i class="fas fa-ellipsis-v" aria-hidden="true"></i>
+                                </button>
+                            </div>
+
+                            <div class="interest-group-menu" role="menu" hidden>
+                                <button type="button"
+                                        class="interest-group-menu__action"
+                                        data-role="folder-rename"
+                                        th:attr="data-folder-id=${folder.folderId}">그룹명 바꾸기</button>
+
+                                <button type="button"
+                                        class="interest-group-menu__action interest-group-menu__action--danger"
+                                        data-role="folder-delete"
+                                        th:if="${!folder.defaultFolder}"
+                                        th:attr="data-folder-id=${folder.folderId}">그룹 삭제</button>
+                            </div>
+                        </li>
+                    </ul>
+                </aside>
+            </div>
+
+            <p class="interest-modal__error" id="interestInlineMessage" hidden></p>
+        </section>
+    </div>
+
+    <div class="interest-modal" id="interestMoveModal" hidden>
+        <button type="button" class="interest-modal__backdrop" data-modal-close aria-label="모달 닫기"></button>
+        <section class="interest-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="interestMoveModalTitle">
+            <header class="interest-modal__head">
+                <h3 class="interest-modal__title" id="interestMoveModalTitle">그룹 이동</h3>
+                <button type="button" class="interest-modal__close" id="interestMoveModalCloseBtn" aria-label="모달 닫기">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </header>
+            <div class="interest-modal__body">
+                <p class="interest-modal__desc">선택한 상품 <strong id="interestMoveCount">0</strong>개를 그룹 이동합니다.</p>
+                <ul class="interest-modal__group-list" id="interestMoveGroupList" data-role="move-folder-list" role="list"></ul>
+            </div>
+            <footer class="interest-modal__foot">
+                <button type="button" class="interest-tool-btn" id="interestMoveModalCancelBtn">취소</button>
+                <button type="button" class="interest-tool-btn interest-tool-btn--primary" id="interestMoveModalSubmitBtn" data-role="submit-move" disabled>이동</button>
+            </footer>
+        </section>
+    </div>
+
+    <div class="interest-modal" id="interestDeleteModal" hidden>
+        <button type="button" class="interest-modal__backdrop" data-delete-modal-close aria-label="모달 닫기"></button>
+        <section class="interest-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="interestDeleteModalTitle">
+            <header class="interest-modal__head">
+                <h3 class="interest-modal__title" id="interestDeleteModalTitle">전체 삭제</h3>
+                <button type="button" class="interest-modal__close" id="interestDeleteModalCloseBtn" aria-label="모달 닫기">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </header>
+            <div class="interest-modal__body">
+                <p class="interest-modal__desc">현재 그룹의 관심상품을 모두 삭제하시겠습니까?</p>
+            </div>
+            <footer class="interest-modal__foot">
+                <button type="button" class="interest-tool-btn" id="interestDeleteModalCancelBtn">취소</button>
+                <button type="button" class="interest-tool-btn interest-tool-btn--danger" id="interestDeleteModalSubmitBtn" data-role="submit-delete-all">전체 삭제</button>
+            </footer>
+        </section>
+    </div>
+
+    <div class="interest-modal" id="interestGroupCreateModal" hidden>
+        <button type="button" class="interest-modal__backdrop" data-group-create-modal-close aria-label="모달 닫기"></button>
+        <section class="interest-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="interestGroupCreateModalTitle">
+            <header class="interest-modal__head">
+                <h3 class="interest-modal__title" id="interestGroupCreateModalTitle">새 그룹 만들기</h3>
+                <button type="button" class="interest-modal__close" id="interestGroupCreateModalCloseBtn" aria-label="모달 닫기">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </header>
+            <div class="interest-modal__body">
+                <p class="interest-modal__desc">새 그룹명을 입력해 주세요. (최대 50자)</p>
+                <label class="interest-modal__field" for="interestGroupCreateInput">
+                    <span class="interest-modal__label">그룹명</span>
+                    <input type="text" class="interest-modal__input" id="interestGroupCreateInput" maxlength="50" autocomplete="off">
+                </label>
+                <p class="interest-modal__error" id="interestGroupCreateError" hidden></p>
+            </div>
+            <footer class="interest-modal__foot">
+                <button type="button" class="interest-tool-btn" id="interestGroupCreateModalCancelBtn">취소</button>
+                <button type="button" class="interest-tool-btn interest-tool-btn--primary" id="interestGroupCreateModalSubmitBtn" data-role="submit-create-group">생성</button>
+            </footer>
+        </section>
+    </div>
+
+    <div class="interest-modal" id="interestGroupRenameModal" hidden>
+        <button type="button" class="interest-modal__backdrop" data-group-rename-modal-close aria-label="모달 닫기"></button>
+        <section class="interest-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="interestGroupRenameModalTitle">
+            <header class="interest-modal__head">
+                <h3 class="interest-modal__title" id="interestGroupRenameModalTitle">그룹명 바꾸기</h3>
+                <button type="button" class="interest-modal__close" id="interestGroupRenameModalCloseBtn" aria-label="모달 닫기">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </header>
+            <div class="interest-modal__body">
+                <p class="interest-modal__desc">변경할 그룹명을 입력해 주세요. (최대 50자)</p>
+                <label class="interest-modal__field" for="interestGroupRenameInput">
+                    <span class="interest-modal__label">그룹명</span>
+                    <input type="text" class="interest-modal__input" id="interestGroupRenameInput" maxlength="50" autocomplete="off">
+                </label>
+                <p class="interest-modal__error" id="interestGroupRenameError" hidden></p>
+            </div>
+            <footer class="interest-modal__foot">
+                <button type="button" class="interest-tool-btn" id="interestGroupRenameModalCancelBtn">취소</button>
+                <button type="button" class="interest-tool-btn interest-tool-btn--primary" id="interestGroupRenameModalSubmitBtn" data-role="submit-rename-folder">변경</button>
+            </footer>
+        </section>
+    </div>
+
+    <div class="interest-modal" id="interestGroupDeleteModal" hidden>
+        <button type="button" class="interest-modal__backdrop" data-group-delete-modal-close aria-label="모달 닫기"></button>
+        <section class="interest-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="interestGroupDeleteModalTitle">
+            <header class="interest-modal__head">
+                <h3 class="interest-modal__title" id="interestGroupDeleteModalTitle">그룹 삭제</h3>
+                <button type="button" class="interest-modal__close" id="interestGroupDeleteModalCloseBtn" aria-label="모달 닫기">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </header>
+            <div class="interest-modal__body">
+                <p class="interest-modal__desc"><strong id="interestGroupDeleteTargetName">그룹</strong>을 삭제하시겠습니까?</p>
+                <p class="interest-modal__desc">이 그룹에 속한 관심상품 <strong id="interestGroupDeleteCount">0</strong>개도 함께 삭제됩니다.</p>
+            </div>
+            <footer class="interest-modal__foot">
+                <button type="button" class="interest-tool-btn" id="interestGroupDeleteModalCancelBtn">취소</button>
+                <button type="button" class="interest-tool-btn interest-tool-btn--danger" id="interestGroupDeleteModalSubmitBtn" data-role="submit-delete-folder">삭제</button>
+            </footer>
+        </section>
+    </div>
+
+    <div class="interest-toast" id="interestToast" role="alert" aria-live="polite" aria-atomic="true">
+        <i class="fas fa-check-circle" aria-hidden="true"></i>
+        <span class="interest-toast__msg"></span>
+    </div>
+</main>
+
+</body>
+</html>

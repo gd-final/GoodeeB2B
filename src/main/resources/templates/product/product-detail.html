@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+    <title th:text="${product.name + ' | Goodee B2B'}">상품 상세 | Goodee B2B</title>
+
+    <th:block th:fragment="extraHead">
+        <meta name="_csrf"        th:content="${_csrf.token}"/>
+        <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+        <link rel="stylesheet" th:href="@{/css/product/product-detail.css}">
+        <link rel="stylesheet" th:href="@{/css/quote-modal/quote-modal.css}">
+        <link rel="stylesheet" th:href="@{/css/estimate/quote-shared.css}">
+        <script th:inline="javascript">
+            window.__PRODUCT_DETAIL__ = {
+                quantityPriceTiers: /*[[${product.quantityPriceTiers}]]*/ [],
+                wished:             /*[[${product.wished}]]*/ false,
+                optionGroups:       /*[[${product.optionGroups}]]*/ [],
+                optionCombinations: /*[[${product.optionCombinations}]]*/ []
+            };
+        </script>
+        <script th:src="@{/js/product/product-detail.js}" defer></script>
+    </th:block>
+</head>
+<body>
+<main class="page-content"
+      th:attr="data-product-id=${product.id},
+               data-base-price=${product.price},
+               data-discounted-price=${product.discountedPrice},
+               data-discount-rate=${product.discountRate},
+               data-moq=${product.moq},
+               data-category-id=${product.categoryId},
+               data-is-option=${product.isOption}">
+
+    <nav class="breadcrumb" aria-label="현재 위치">
+        <ol class="breadcrumb__list">
+            <li><a th:href="@{/}">홈</a></li>
+            <li th:if="${product.categoryId != null}">
+                <a th:href="@{/products(categoryCode=${product.categoryCode})}"
+                   th:text="${product.categoryName}">카테고리</a>
+            </li>
+            <li th:unless="${product.categoryId != null}"><span>카테고리</span></li>
+            <li aria-current="page" th:text="${product.name}">상품명</li>
+        </ol>
+    </nav>
+
+    <div class="pd-main">
+        <div class="pd-gallery">
+            <div class="pd-gallery__main" id="galleryMain">
+                <th:block th:if="${product.mainImgs != null and !#lists.isEmpty(product.mainImgs)}">
+                    <img id="galleryMainImg"
+                         class="pd-gallery__img"
+                         th:src="@{|/upload${product.mainImgs[0].filePath}|}"
+                         th:alt="${product.name}"
+                         data-has-image="true">
+                </th:block>
+
+                <th:block th:if="${product.mainImgs == null or #lists.isEmpty(product.mainImgs)}">
+                    <div class="pd-gallery__thumb pd-gallery__thumb--office"
+                         id="galleryPlaceholder" aria-hidden="true">
+                        <i class="fas fa-box" aria-hidden="true"></i>
+                    </div>
+                </th:block>
+
+                <button type="button" class="pd-wish-btn" id="wishBtn"
+                        th:data-id="${product.id}"
+                        th:data-wished="${product.wished}"
+                        th:attr="aria-label=${product.wished ? '관심 상품 해제' : '관심 상품 등록'},
+                                 aria-pressed=${product.wished}">
+                    <i th:class="${product.wished} ? 'fas fa-heart' : 'far fa-heart'" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div class="pd-gallery__thumbs"
+                 id="galleryThumbs"
+                 role="list"
+                 aria-label="상품 이미지 목록"
+                 th:if="${product.mainImgs != null and #lists.size(product.mainImgs) > 1}">
+                <button type="button"
+                        class="pd-gallery__thumb-btn"
+                        th:classappend="${stat.index == 0} ? ' is-active'"
+                        th:each="img, stat : ${product.mainImgs}"
+                        th:attr="data-image-src=${'/upload' + img.filePath},
+                                 aria-label=${'썸네일 ' + (stat.index + 1)}">
+                    <img class="pd-gallery__thumb-img"
+                         th:src="@{|/upload${img.filePath}|}"
+                         th:alt="${product.name + ' 썸네일 ' + (stat.index + 1)}">
+                </button>
+            </div>
+        </div>
+
+        <div class="pd-info">
+            <div class="pd-info__header">
+                <div class="pd-info__meta">
+                    <span class="pd-info__cat" th:text="${product.categoryName}">카테고리</span>
+                </div>
+                <div class="pd-info__title-row">
+                    <h1 class="pd-info__name" th:text="${product.name}">상품명</h1>
+                    <span class="pd-info__badge"
+                          th:if="${product.nation != null and product.nation != 'KR'}">
+                        <span class="pd-info__badge-icon" aria-hidden="true">✈️</span>
+                        <span class="pd-info__badge-text">수입상품</span>
+                    </span>
+                </div>
+                <div class="pd-price-summary" th:attr="data-original-price=${product.price}">
+                    <p class="pd-price-summary__original">
+                        정가
+                        <s id="heroOriginalPrice"
+                           th:text="'₩' + ${#numbers.formatInteger(product.price, 3, 'COMMA')}">₩0</s>
+                    </p>
+                    <div class="pd-price-summary__sale">
+                        <span class="pd-price-summary__label"
+                              th:text="${'회원할인가' + ((product.discountRate != null and product.discountRate > 0) ? ' ' + product.discountRate + '%' : '')}">회원할인가</span>
+                        <strong id="heroMemberPrice"
+                                th:with="displayPrice=${product.discountedPrice != null ? product.discountedPrice : product.price}"
+                                th:text="'₩' + ${#numbers.formatInteger(displayPrice, 3, 'COMMA')}">₩0</strong>
+                        <span class="pd-price-summary__unit"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pd-price-table-wrap">
+                <div class="pd-price-table-meta">
+                    <h3 class="pd-section-title">수량별 구매단가</h3>
+                    <span class="pd-price-table-unit">단위:원(부가세별도)</span>
+                </div>
+                <div class="pd-price-table-scroll">
+                    <table class="pd-price-table" aria-label="수량별 구매단가">
+                        <thead id="pdTierHead">
+                        <tr>
+                            <th class="pd-price-table__row-label" scope="col">수량</th>
+                            <th scope="col"
+                                th:with="moqVal=${product.moq != null ? product.moq : 1}"
+                                th:text="${moqVal + '개 이상'}">1개 이상</th>
+                        </tr>
+                        </thead>
+                        <tbody id="pdTierBody">
+                        <tr>
+                            <td class="pd-price-table__row-label">정상가</td>
+                            <td class="pd-price-table__price"
+                                th:text="${#numbers.formatInteger(product.price, 3, 'COMMA')}">0</td>
+                        </tr>
+                        <tr class="is-active">
+                            <td class="pd-price-table__row-label pd-price-table__row-label--member">
+                                <span class="pd-price-badge"
+                                      th:text="${'할인가' + ((product.discountRate != null and product.discountRate > 0) ? ' ' + product.discountRate + '%' : '')}">할인가</span>
+                            </td>
+                            <td class="pd-price-table__price pd-price-table__price--member"
+                                th:with="displayPrice=${product.discountedPrice != null ? product.discountedPrice : product.price}"
+                                th:text="${#numbers.formatInteger(displayPrice, 3, 'COMMA')}">0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="pd-options">
+                <div class="pd-option-row">
+                    <span class="pd-option-label">구매 수량</span>
+                    <div class="pd-qty-control" role="group" aria-label="구매 수량 조절">
+                        <!--
+                          isOption==true  : readonly + buttons disabled (JS가 처리)
+                          isOption==false : 일반 입력 (moq 하한)
+                        -->
+                        <button type="button" class="pd-qty-btn" id="qtyMinus"
+                                aria-label="수량 줄이기" disabled>
+                            <i class="fas fa-minus" aria-hidden="true"></i>
+                        </button>
+                        <input type="number" class="pd-qty-input" id="qtyInput"
+                               th:value="${product.moq != null ? product.moq : 1}"
+                               th:min="${product.moq != null ? product.moq : 1}"
+                               value="1" min="1" step="1"
+                               aria-label="구매 수량 입력">
+                        <button type="button" class="pd-qty-btn" id="qtyPlus"
+                                aria-label="수량 늘리기">
+                            <i class="fas fa-plus" aria-hidden="true"></i>
+                        </button>
+                        <span class="pd-qty-unit">/ 개</span>
+                    </div>
+                    <span class="pd-moq-notice"
+                          th:if="${product.moq != null and product.moq > 1}">
+                            &#8251; 본 상품은
+                            <strong th:text="${product.moq}">1</strong>개 이상부터 주문 가능합니다.
+                    </span>
+                </div>
+
+                <div id="optionSelectsWrap" th:if="${product.isOption == true}"></div>
+
+                <!-- 계산식 영역: JS가 pdCalcFormula 내부를 채움 -->
+                <div class="pd-calc">
+                    <div id="pdCalcFormula">
+                        <!-- SSR 초기 플레이스홀더 (JS 로드 전 표시) -->
+                        <div class="pd-calc__row">
+                            <span>구매단가</span>
+                            <strong id="unitPriceDisplay">₩0 <small>/개</small></strong>
+                        </div>
+                        <div class="pd-calc__row">
+                            <span>구매금액 (VAT 별도)</span>
+                            <strong id="subtotalDisplay">₩0</strong>
+                        </div>
+                    </div>
+                    <div class="pd-calc__divider" aria-hidden="true"></div>
+                    <div class="pd-calc__row pd-calc__row--total">
+                        <span>총 구매금액 <em class="pd-calc__vat">(부가세 포함)</em></span>
+                        <strong class="pd-calc__total-price" id="totalDisplay">₩0</strong>
+                    </div>
+                </div>
+
+                <div class="pd-delivery-info" role="note">
+                    <i class="fas fa-truck" aria-hidden="true"></i>
+                    <div>
+                        <strong>평균 제작·납품 기간</strong>
+                        <p>주문 확정 후 <b>영업일 기준 1~3일 내 출고</b>.
+                            대량 주문(100개 이상) 시 영업일 기준 2~3일 소요.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pd-cta">
+                <button type="button" class="btn-primary pd-cta__cart" id="addCartBtn">
+                    <i class="fas fa-cart-plus" aria-hidden="true"></i> 장바구니 담기
+                </button>
+                <button type="button" class="btn-ghost pd-cta__quote-write" id="quoteBtn">
+                    <i class="fas fa-file-invoice" aria-hidden="true"></i> 견적서 작성
+                </button>
+            </div>
+
+            <ul class="pd-quick-info" aria-label="서비스 안내">
+                <li><i class="fas fa-shield-alt" aria-hidden="true"></i> 세금계산서 즉시 발행</li>
+                <li><i class="fas fa-undo-alt" aria-hidden="true"></i> 불량 상품 100% 교환/환불</li>
+                <li><i class="fas fa-headset" aria-hidden="true"></i> 전담 영업 담당자 배정</li>
+                <li><i class="fas fa-file-contract" aria-hidden="true"></i> 월 납품 계약 가능</li>
+            </ul>
+        </div>
+    </div>
+
+    <section class="pd-related" aria-labelledby="relatedTitle"
+             th:if="${product.similarProducts != null and !#lists.isEmpty(product.similarProducts)}">
+        <div class="pd-related__header">
+            <h2 class="pd-related__title" id="relatedTitle">이 상품과 유사한 인기상품</h2>
+        </div>
+
+        <div class="pd-carousel" id="relatedCarousel">
+            <button type="button" class="pd-carousel__btn pd-carousel__btn--prev"
+                    id="carouselPrev" aria-label="이전 상품" disabled>
+                <i class="fas fa-chevron-left" aria-hidden="true"></i>
+            </button>
+
+            <div class="pd-carousel__track-wrap" aria-label="유사 상품 목록">
+                <ul class="pd-carousel__track" id="carouselTrack" role="list">
+                    <li class="pd-rel-card" th:each="rel : ${product.similarProducts}">
+                        <a th:href="@{/products/{id}(id=${rel.id})}" class="pd-rel-card__img-wrap">
+                            <img th:if="${rel.mainImg != null and !#strings.isEmpty(rel.mainImg)}"
+                                 class="pd-rel-card__img"
+                                 th:src="@{'/upload/' + ${rel.mainImg}}"
+                                 th:alt="${rel.name}"
+                                 loading="lazy">
+
+                            <div th:unless="${rel.mainImg != null and !#strings.isEmpty(rel.mainImg)}"
+                                 class="pd-rel-card__thumb pd-rel-card__thumb--office">
+                                <i class="fas fa-box" aria-hidden="true"></i>
+                            </div>
+                        </a>
+                        <button type="button"
+                                class="pd-rel-card__wish-btn"
+                                th:classappend="${rel.wished} ? ' is-active'"
+                                th:attr="data-id=${rel.id},
+                                         aria-label=${rel.wished ? '관심 상품 해제' : '관심 상품 등록'}">
+                            <i th:class="${rel.wished} ? 'fas fa-heart' : 'far fa-heart'" aria-hidden="true"></i>
+                        </button>
+
+                        <div class="pd-rel-card__body">
+                            <span class="pd-rel-card__cat" th:text="${rel.categoryName}">카테고리</span>
+
+                            <h3 class="pd-rel-card__name">
+                                <a th:href="@{/product/{id}(id=${rel.id})}" th:text="${rel.name}">상품명</a>
+                            </h3>
+
+                            <div class="pd-rel-card__price-box">
+                                <p class="pd-rel-card__price-original"
+                                   th:text="'₩' + ${#numbers.formatInteger(rel.price, 3, 'COMMA')}">₩0</p>
+
+                                <p class="pd-rel-card__price-sale">
+                                <span class="pd-rel-card__price-label"
+                                      th:text="${'회원할인가' + ((rel.discountRate != null and rel.discountRate > 0) ? ' ' + rel.discountRate + '%' : '')}">
+                                    회원할인가
+                                </span>
+                                    <strong th:with="displayPrice=${rel.finalPrice != null ? rel.finalPrice : rel.price}"
+                                            th:text="'₩' + ${#numbers.formatInteger(displayPrice, 3, 'COMMA')}">₩0</strong>
+                                    <span class="pd-rel-card__price-unit"></span>
+                                </p>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <button type="button" class="pd-carousel__btn pd-carousel__btn--next"
+                    id="carouselNext" aria-label="다음 상품">
+                <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            </button>
+        </div>
+    </section>
+
+    <section class="pd-detail-images" aria-label="상품 상세 이미지">
+        <div class="pd-detail-images__header">
+        </div>
+        <div class="pd-detail-images__body" id="detailImagesBody">
+
+            <th:block th:if="${product.detailImgs != null and !#lists.isEmpty(product.detailImgs)}">
+                <div class="pd-img-block" th:each="img : ${product.detailImgs}">
+                    <img th:src="@{|/upload${img.filePath}|}"
+                         th:alt="${product.name}"
+                         loading="lazy">
+                </div>
+            </th:block>
+
+            <th:block th:if="${product.detailImgs == null or #lists.isEmpty(product.detailImgs)}">
+                <div class="pd-img-block pd-img-block--placeholder"><span class="pd-img-block__label">이미지 영역</span></div>
+                <div class="pd-img-block pd-img-block--placeholder"><span class="pd-img-block__label">이미지 영역</span></div>
+                <div class="pd-img-block pd-img-block--placeholder"><span class="pd-img-block__label">이미지 영역</span></div>
+                <div class="pd-img-block pd-img-block--placeholder"><span class="pd-img-block__label">이미지 영역</span></div>
+            </th:block>
+
+        </div>
+    </section>
+
+    <div id="wishFolderModal" class="wish-modal">
+        <div class="wish-modal__dialog">
+            <div class="wish-modal__head">
+                <span id="wishModalTitle">관심상품 그룹 선택</span>
+                <button type="button" class="wish-modal__close" id="wishModalCloseBtn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="wishFolderList" class="wish-modal__list"></div>
+            <button type="button" class="wish-folder-new-btn" id="wishFolderNewBtn">
+                <i class="fas fa-plus"></i>
+                <span>새 그룹 만들기</span>
+            </button>
+            <div class="wish-folder-create" id="wishFolderCreate" style="display:none;">
+                <input type="text" id="wishFolderNameInput"
+                       class="wish-folder-create__input"
+                       placeholder="그룹 이름 입력"
+                       maxlength="100"/>
+                <div class="wish-folder-create__btns">
+                    <button type="button" class="btn-primary" id="wishFolderCreateConfirm">확인</button>
+                    <button type="button" class="btn-ghost" id="wishFolderCreateCancel">취소</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="pd-toast" id="pdToast" role="alert" aria-live="polite" aria-atomic="true">
+        <i class="fas fa-check-circle" aria-hidden="true"></i>
+        <span class="pd-toast__msg">장바구니에 담았습니다.</span>
+        <a th:href="@{/mypage/cart}" class="pd-toast__link">바로 보기</a>
+    </div>
+
+    <div id="quoteModal" class="estimate-detail-modal">
+        <div class="estimate-detail-modal__dialog">
+
+            <!-- 헤더 -->
+            <div class="estimate-detail-modal-header">
+                <span class="estimate-detail-modal-header__title">온라인 견적서</span>
+                <button type="button" class="estimate-detail-modal-header__close" id="quoteModalClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- 컨텐츠 -->
+            <div class="estimate-detail-container">
+
+                <!-- 견적서 타이틀 -->
+                <div class="estimate-title">
+                    <div class="estimate-title__spacer"></div>
+                    <h2 class="estimate-title__text">견적서</h2>
+                    <div class="estimate-title__brand">
+                        <i class="fas fa-building estimate-title__brand-icon"></i>
+                        <span class="estimate-title__brand-name">Goodee B2B</span>
+                    </div>
+                </div>
+
+                <!-- 의뢰인 + 공급자 테이블 -->
+                <div class="requester-wrapper">
+
+                    <!-- 왼쪽: 의뢰인 정보 -->
+                    <div class="requester-table">
+                        <p class="requester-table__intro">이하와 같이 견적합니다.</p>
+                        <table>
+                            <tbody>
+                            <tr>
+                                <th>기업명</th>
+                                <td><input type="text" class="est-input" id="qmCompany" placeholder="기업명을 입력해주세요."  th:value="${modal != null ? modal.bizName : ''}"></td>
+                            </tr>
+                            <tr>
+                                <th>담당자명</th>
+                                <td><input type="text" class="est-input" id="qmContact" placeholder="담당자명을 입력해주세요." th:value="${modal != null ? modal.name : ''}"></td>
+                            </tr>
+                            <tr>
+                                <th>이메일</th>
+                                <td><input type="email" class="est-input" id="qmEmail" placeholder="이메일을 입력해주세요." th:value="${modal != null ? modal.email : ''}"></td>
+                            </tr>
+                            <tr>
+                                <th>연락처</th>
+                                <td>
+                                    <div class="est-tel-row"
+                                         th:with="telParts=${modal != null && modal.bizTel != null ? #strings.arraySplit(modal.bizTel, '-') : null}">
+                                        <input type="text" class="est-input est-input--tel" id="qmTel1" placeholder="010" maxlength="4" th:value="${telParts != null && telParts.length > 0 ? telParts[0] : ''}">
+                                        <span>-</span>
+                                        <input type="text" class="est-input est-input--tel" id="qmTel2" placeholder="0000" maxlength="4" th:value="${telParts != null && telParts.length > 1 ? telParts[1] : ''}">
+                                        <span>-</span>
+                                        <input type="text" class="est-input est-input--tel" id="qmTel3" placeholder="0000" maxlength="4" th:value="${telParts != null && telParts.length > 2 ? telParts[2] : ''}">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>견적일자</th>
+                                <td><span id="qmDate"></span></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 오른쪽: 공급자 정보 -->
+                    <div class="requester-company-table">
+                        <div class="requester-company-table__stamp">인<br>감</div>
+                        <table>
+                            <tbody>
+                            <tr><th>사업자명</th><td>(주)구디비투비</td></tr>
+                            <tr><th>대표자명</th><td>최지윤</td></tr>
+                            <tr><th>업태</th><td>서비스</td></tr>
+                            <tr><th>종목</th><td>소프트웨어 개발, 통신판매업 외</td></tr>
+                            <tr><th>소재지</th><td>서울시 금천구 가산디지털2로 95 3층 305호 (08505)</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div><!-- /requester-wrapper -->
+
+                <!-- 사용 예정일 -->
+                <div class="event-date-wrapper">
+                    <p class="event-date-wrapper__label">
+                      <span class="label-main">
+                        정확한 가격 견적을 위해 사용 예정일을 선택해주세요
+                        <span class="est-required">(필수)</span>
+
+                        <span class="tooltip-wrap">
+                          <i class="fas fa-info-circle tooltip-icon"></i>
+                          <span class="tooltip-box">
+                            <strong>안내</strong>
+                            사용 예정일은 당일 제외 후 평일 3일이 지난 다음 영업일부터 선택 가능하며, 주말은 선택할 수 없습니다.<br>
+                            견적에 대한 안내가 필요할 경우 고객센터 및 1대1 채팅을 통해 문의 바랍니다.
+                          </span>
+                        </span>
+                      </span>
+
+                        <span class="label-sub">견적 열람기간은 발행일로부터 7일입니다.</span>
+                    </p>
+                    <div class="event-date-wrapper__input">
+                        <i class="fas fa-calendar-alt"></i>
+                        <input type="date" id="qmDeliveryDate">
+                    </div>
+                </div>
+
+                <!-- 최종 견적금액 -->
+                <div class="estimate-text-group">
+                    <span class="estimate-text-group__label">최종 견적금액</span>
+                    <strong class="estimate-text-group__value" id="qmTotalVal">₩0</strong>
+                    <span class="estimate-text-group__note">(공급가액 부가세 포함)</span>
+                </div>
+
+                <!-- 품목 테이블 -->
+                <table class="estimate-product-table">
+                    <thead>
+                    <tr>
+                        <th>품명</th>
+                        <th>수량</th>
+                        <th>단가</th>
+                        <th>공급가액</th>
+                        <th>부가세</th>
+                        <th>합계금액 (부가세포함)</th>
+                    </tr>
+                    </thead>
+                    <tbody id="qmTableBody"></tbody>
+                    <tfoot>
+                    <tr>
+                        <td colspan="3">합계</td>
+                        <td id="qmFootSupply">0원</td>
+                        <td id="qmFootVat">0원</td>
+                        <td class="tfoot-total" id="qmFootTotal">0원</td>
+                    </tr>
+                    </tfoot>
+                </table>
+
+
+                <!-- 요청사항 -->
+                <div class="estimate-request-wrapper">
+                    <p class="estimate-request-wrapper__label">요구사항</p>
+                    <textarea class="estimate-request-textarea" id="qmRequest"
+                              placeholder="요구사항을 입력해주세요. (예: 인쇄 방식, 패키징 요청 등)"></textarea>
+                </div>
+
+
+                <!-- 안내사항 -->
+                <div class="notify-header">
+                    <p class="notify-title">Goodee B2B 판촉 구매안내</p>
+                    <div class="notify-option">
+                        <span class="notify-option__text">분할 배송 여부</span>
+                        <span class="notify-option__required">(선택)</span>
+                        <span class="tooltip-wrap notify-option__tooltip">
+                            <i class="fas fa-info-circle tooltip-icon"></i>
+                            <span class="tooltip-box tooltip-box--sm tooltip-box--right">
+                                <strong>분할 배송 안내</strong>
+                                분할 배송을 요청하시면 배송 일정이 나뉘거나 추가 비용이 발생할 수 있으며,
+                                최종 배송 조건은 판매자 견적서 승인 확정 후 고객님께 안내드립니다.
+                            </span>
+                        </span>
+                        <label class="notify-option__check" for="multiDelivery">
+                            <input type="checkbox" id="multiDelivery" name="multiDelivery">
+                            <span>신청</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="notification-box-container">
+                    <ul>
+                        <li>
+                            본 견적은
+                            <span class="discount-rate" th:text="${product.discountRate} + '%'">0</span>
+                            할인율이 반영된 견적입니다.
+                        </li>
+                        <li>견적의 세부 사항에 대한 문의는 고객센터 문의, 1대1 채팅을 이용해주세요.</li>
+                        <li>기본 배송 외에 추가 요청이 포함된 경우, 추가 비용이 발생하며 견적 금액에 반영될 수 있습니다.</li>
+                        <li>본 견적서는 입력하신 내용을 기준으로 작성된 미리보기입니다. 최종 금액은 접수 시 확인 후 확정됩니다.</li>
+                    </ul>
+                </div>
+
+            </div><!-- /estimate-detail-container -->
+
+            <!-- 푸터 버튼 -->
+            <div class="button-group">
+                <button type="button" class="btn-est btn-est--ghost" id="qmPdfBtn">
+                    <i class="fas fa-file-pdf"></i> PDF 다운로드
+                </button>
+                <button type="button" class="btn-est btn-est--primary" id="qmOrderBtn">
+                    견적서 접수
+                </button>
+            </div>
+
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+  <title>이메일 인증 필요 - Goodee B2B</title>
+  <th:block th:fragment="extraHead">
+    <link rel="stylesheet" th:href="@{/css/auth/resend-email.css}">
+    <script th:src="@{/js/auth/resend-email.js}" defer></script>
+  </th:block>
+</head>
+<body>
+  <main class="page-wrap">
+    <div class="verify-card">
+
+      <!-- 상단 배너 -->
+      <div class="verify-card__banner">
+        <div class="verify-card__icon-wrap" aria-hidden="true">
+          <i class="fas fa-envelope-open-text"></i>
+        </div>
+        <h1 class="verify-card__banner-title">
+          이메일 인증이<br>아직 완료되지 않았어요
+        </h1>
+        <p class="verify-card__banner-sub">
+          가입 시 등록한 이메일 주소로 인증 메일을 발송했습니다.<br>
+          메일을 확인하고 인증 링크를 클릭해 주세요.
+        </p>
+      </div>
+
+      <!-- 본문 -->
+      <div class="verify-card__body">
+
+        <!-- 발송 대상 이메일 표시 -->
+        <div class="verify-email-display">
+          <i class="fas fa-envelope" aria-hidden="true"></i>
+          <!--
+            Thymeleaf에서 로그인한 유저의 이메일을 주입합니다.
+            예시: th:text="${#authentication.principal.email}"
+                  또는 model에 담아서 th:text="${userEmail}"
+          -->
+          <span id="resendUserEmail" th:text="${memberName}">hong@example.com</span>
+        </div>
+
+        <!-- 안내 목록 -->
+        <div class="verify-info" role="note" aria-label="이메일 인증 안내">
+          <div class="verify-info__row">
+            <span class="verify-info__dot verify-info__dot--blue" aria-hidden="true">
+              <i class="fas fa-inbox"></i>
+            </span>
+            <p class="verify-info__text">
+              <strong>메일함을 확인해 주세요</strong>
+              스팸함이나 프로모션 탭에 분류되어 있을 수 있습니다.
+            </p>
+          </div>
+          <div class="verify-info__row">
+            <span class="verify-info__dot verify-info__dot--amber" aria-hidden="true">
+              <i class="fas fa-clock"></i>
+            </span>
+            <p class="verify-info__text">
+              <strong>인증 링크 유효 시간은 24시간입니다</strong>
+              시간이 지났거나 메일을 찾을 수 없다면 아래 버튼으로 재발송하세요.
+            </p>
+          </div>
+        </div>
+
+        <!-- 재발송 버튼 -->
+        <button
+          type="button"
+          class="btn-resend"
+          id="resendBtn"
+          aria-label="인증 이메일 재발송"
+        >
+          <span class="btn-resend__spinner" aria-hidden="true"></span>
+          <span class="btn-resend__label">
+            <i class="fas fa-paper-plane" aria-hidden="true"></i>
+            인증 메일 재발송
+          </span>
+        </button>
+
+        <!-- 쿨다운 카운터 -->
+        <p class="verify-cooldown" id="resendCooldownMsg" aria-live="polite">
+          <strong id="resendCooldownSec">60</strong>초 후 다시 요청할 수 있습니다
+        </p>
+
+        <!-- 성공 알림 -->
+        <div class="verify-success" id="resendSuccessMsg" role="alert" aria-live="assertive">
+          <span class="verify-success__icon" aria-hidden="true">
+            <i class="fas fa-check"></i>
+          </span>
+          <div class="verify-success__text">
+            <strong>인증 메일을 재발송했습니다</strong>
+            <p>
+              잠시 후 <span id="resendSuccessEmail"></span>로 발송된 메일을 확인해 주세요.<br>
+              메일이 오지 않으면 스팸함도 확인해 보세요.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 카드 하단 -->
+      <div class="verify-card__footer">
+        <span class="verify-card__footer-text">다른 계정으로 로그인하시겠어요?</span>
+        <nav class="verify-card__footer-links" aria-label="보조 메뉴">
+          <a href="/cs"         th:href="@{/cs}">고객센터</a>
+          <form th:action="@{/auth/logout}" method="post" style="display:inline;">
+            <button type="submit" class="gh__util-btn">
+              <span>로그아웃</span>
+            </button>
+          </form>
+        </nav>
+      </div>
+
+    </div>
+  </main>
+
+
+</body>
+</html>

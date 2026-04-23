@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+    <title>공지사항 - TradeHub Supply</title>
+
+    <th:block th:fragment="extraHead">
+        <!-- 경로 변경 시 수정: css 폴더 이동/이름 변경 시 아래 href 경로를 함께 수정하세요. -->
+        <link href="../../css/cs/cs-common.css" rel="stylesheet" th:href="@{/css/cs/cs-common.css}">
+        <link href="../../css/cs/notice/notice.css" rel="stylesheet" th:href="@{/css/cs/notice/notice.css}">
+        <script defer src="../../js/cs/v3-common.js" th:src="@{/js/cs/v3-common.js}"></script>
+        <script defer src="../../js/cs/notice/notice.js" th:src="@{/js/cs/notice/notice.js}"></script>
+    </th:block>
+</head>
+<body>
+<!-- 공통 헤더 -->
+<!-- th:replace="fragments/layout :: header" -->
+<!-- 경로 변경 시 수정: fragments 폴더/파일명 변경 시 th:replace 경로를 함께 수정하세요. -->
+<main class="page-content">
+    <nav aria-label="현재 위치" class="breadcrumb">
+        <ol class="breadcrumb__list">
+            <li><a href="/test" th:href="@{/test}">홈</a></li>
+            <li><a href="/cs/guid" th:href="@{/cs}">고객센터</a></li>
+            <li aria-current="page">공지사항</li>
+        </ol>
+    </nav>
+
+    <div class="page-title-row cs-list-title-row">
+        <div class="cs-list-title-row__text">
+            <h1 class="page-title">공지사항</h1>
+            <p class="page-title-sub">운영 정책, 배송 일정, 시스템 점검, 결제 및 증빙 관련 변경 사항을 게시판 형식으로 확인할 수 있습니다.</p>
+        </div>
+        <a class="btn-secondary cs-list-title-row__action" href="/cs" th:href="@{/cs}">
+            목록으로 가기
+        </a>
+    </div>
+
+    <section class="notice-filter panel">
+        <div aria-label="공지 태그" class="notice-filter__tabs" role="tablist">
+            <button class="notice-filter__tab" data-notice-tag="all"
+                    th:classappend="${selectedTag == 'all'} ? 'is-active'">
+                전체
+            </button>
+            <button class="notice-filter__tab" data-notice-tag="PRODUCT"
+                    th:classappend="${selectedTag == 'PRODUCT'} ? 'is-active'">
+                상품
+            </button>
+            <button class="notice-filter__tab" data-notice-tag="SERVICE"
+                    th:classappend="${selectedTag == 'SERVICE'} ? 'is-active'">
+                서비스
+            </button>
+            <button class="notice-filter__tab" data-notice-tag="DELIVERY"
+                    th:classappend="${selectedTag == 'DELIVERY'} ? 'is-active'">
+                배송
+            </button>
+        </div>
+    </section>
+
+    <section class="panel notice-board">
+        <div class="panel__header">
+            <h2 class="panel__title">공지</h2>
+        </div>
+
+        <div class="notice-table">
+            <div class="notice-table__head">
+                <div class="notice-table__row notice-table__row--head">
+                    <div class="notice-table__cell notice-table__cell--no">no</div>
+                    <div class="notice-table__cell notice-table__cell--tag">태그</div>
+                    <div class="notice-table__cell notice-table__cell--title">제목</div>
+                    <div class="notice-table__cell notice-table__cell--date">등록일</div>
+                </div>
+            </div>
+            <div class="notice-table__body" id="noticeBody">
+                <div class="guid-list" th:if="${!#lists.isEmpty(noticeList)}">
+
+                    <div th:class="'notice-table__row ' + (${notice.isImportant} ? 'is-pinned' : '')"
+                         th:each="notice, stat : ${noticeList}"
+                         th:data-id="${notice.noticeId}">
+
+                        <div class="notice-table__cell"
+                             th:text="${notice.isImportant ? 'TOP' : totalCount - (currentPage * 10) - stat.index}">
+                        </div>
+
+                        <div class="notice-table__cell"
+                             th:text="${notice.tag.label}">
+                        </div>
+
+                        <div class="notice-table__cell notice-table__cell--title">
+                            <span th:text="${notice.isImportant ? '[중요] ' + notice.title : notice.title}"> </span>
+                        </div>
+
+                        <div class="notice-table__cell"
+                             th:text="${#temporals.format(notice.createdAt, 'yyyy-MM-dd')}">
+                        </div>
+
+                    </div>
+
+                </div>
+                <div class="notice-empty" data-notice-empty id="noticeEmpty" th:if="${#lists.isEmpty(noticeList)}">
+                    <i aria-hidden="true" class="fas fa-bullhorn"></i>
+                    <strong>선택한 태그에 해당하는 공지사항이 없습니다.</strong>
+                    <p>다른 태그를 선택하거나 검색 조건을 변경해 주세요.</p>
+                </div>
+            </div>
+            <form class="notice-search" method="get" role="search" th:action="@{/cs/notice}">
+                <input data-notice-search-tag name="tag" th:value="${selectedTag}" type="hidden">
+                <div class="field notice-search__field notice-search__field--type">
+                    <label class="field__label" for="noticeSearchType">검색 조건</label>
+                    <select class="field__select" data-notice-search-type id="noticeSearchType" name="searchType">
+                        <option th:selected="${searchType == null or searchType == 'all'}" value="all">제목 + 내용</option>
+                        <option th:selected="${searchType == 'title'}" value="title">제목</option>
+                        <option th:selected="${searchType == 'content'}" value="content">내용</option>
+                    </select>
+                </div>
+                <div class="field notice-search__field notice-search__field--keyword">
+                    <label class="field__label" for="noticeKeyword">검색어</label>
+                    <input aria-label="공지사항 검색어 입력" class="field__input" data-notice-search-input id="noticeKeyword"
+                           name="keyword"
+                           placeholder="공지사항 검색어를 입력하세요" th:value="${keyword}" type="search">
+                </div>
+                <div class="notice-search__actions">
+                    <button class="btn-primary" type="submit">검색</button>
+                    <div sec:authorize="hasAnyAuthority('ADMIN','MEMBER_APPROVAL','ORDER_MANAGER','PRODUCT_MANAGER','MASTER')">
+                        <a class="notice-search__write-btn" href="./cs/notice/notice_write.html"
+                           th:href="@{/cs/admin/notice/write}">
+                            <span class="btn-secondary guid-card__cta">공지 등록하기</span>
+                        </a>
+                    </div>
+                </div>
+            </form>
+
+            <nav aria-label="페이지네이션" class="notice-pagination" th:if="${!#lists.isEmpty(pageNumbers)}">
+                <a aria-label="이전 페이지"
+                   class="notice-pagination__btn"
+                   th:classappend="${currentPage == 0} ? ' is-disabled'"
+                   th:href="@{/cs/notice(page=${currentPage - 1}, tag=${selectedTag}, searchType=${searchType}, keyword=${keyword})}">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+                <a class="notice-pagination__page"
+                   th:classappend="${pageNumber - 1 == currentPage} ? ' is-active'"
+                   th:each="pageNumber : ${pageNumbers}"
+                   th:href="@{/cs/notice(page=${pageNumber - 1}, tag=${selectedTag}, searchType=${searchType}, keyword=${keyword})}"
+                   th:text="${pageNumber}">1</a>
+                <a aria-label="다음 페이지"
+                   class="notice-pagination__btn"
+                   th:classappend="${currentPage + 1 >= totalPages} ? ' is-disabled'"
+                   th:href="@{/cs/notice(page=${currentPage + 1}, tag=${selectedTag}, searchType=${searchType}, keyword=${keyword})}">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            </nav>
+        </div>
+    </section>
+</main>
+
+<!-- 공통 푸터 -->
+<!-- 경로 변경 시 수정: js 폴더 이동/이름 변경 시 아래 src 경로를 함께 수정하세요. -->
+</body>
+</html>

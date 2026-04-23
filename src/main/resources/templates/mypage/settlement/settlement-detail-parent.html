@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{fragments/mypage-sidebar :: mypageSidebar})}">
+<head>
+    <title>정산 상세</title>
+    <th:block th:fragment="extraHead">
+        <link rel="stylesheet" href="/css/admin-common.css"/>
+        <link rel="stylesheet" href="/css/settlement/settlement-list.css"/>
+        <link rel="stylesheet" href="/css/settlement/settlement-detail.css"/>
+        <link rel="stylesheet" href="/css/fragments/mypage-sidebar.css"/>
+        <link rel="stylesheet" href="/css/fragments/pagination.css"/>
+        <script src="/js/admin-common.js"></script>
+        <script src="/js/fragments/mypage-sidebar.js"></script>
+        <script src="/js/settlement/settlement-detail-parent.js" defer></script>
+    </th:block>
+</head>
+<body>
+<main>
+    <section class="mypage-content">
+
+        <!-- 헤더 -->
+        <div class="page-hd">
+            <div>
+                <h2 class="page-hd__title">정산 상세</h2>
+                <p class="page-hd__sub">월 합산 정산 내역을 확인합니다.</p>
+            </div>
+            <a href="/mypage/settlement" class="btn-ghost btn-sm">
+                <i class="fas fa-arrow-left"></i> 목록으로
+            </a>
+        </div>
+
+        <!-- 기본 정보 + 합산 금액 -->
+        <div class="panel mb-16">
+            <div class="stl-top">
+                <div>
+                    <p class="stl-top__name" th:text="${detail.parentSellerName ?: '-'}">판매자명</p>
+                    <p class="stl-top__sub">
+                        정산월 <span th:text="${yearMonth}">2026-03</span>
+                        · 지급 예정일
+                        <span th:text="${detail.settlementDate != null
+                            ? #temporals.format(detail.settlementDate.plusMonths(1).withDayOfMonth(11), 'yyyy-MM-dd')
+                            : '-'}">2026-04-11</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="stl-account">
+                <span class="stl-account__label">입금 계좌</span>
+                <span class="stl-account__value"
+                      th:text="${detail.bankName != null ? detail.bankName + ' ' + detail.accountNumber : '등록된 계좌가 없습니다.'}">
+                    국민은행 123-456-789012
+                </span>
+            </div>
+
+            <!-- 합산 금액 -->
+            <div class="stl-amounts"
+                 th:style="${detail.adjustmentAmount != 0} ? 'grid-template-columns: repeat(6, 1fr)' : ''">
+                <div class="stl-amt">
+                    <p class="stl-amt__label">합산 매출</p>
+                    <p class="stl-amt__value" th:text="${#numbers.formatInteger(detail.totalSaleAmount, 0, 'COMMA') + '원'}">0원</p>
+                </div>
+                <div class="stl-amt stl-amt--deduct">
+                    <p class="stl-amt__label">수수료</p>
+                    <p class="stl-amt__value" th:text="${'－' + #numbers.formatInteger(detail.commissionFee, 0, 'COMMA') + '원'}">－0원</p>
+                </div>
+                <div class="stl-amt stl-amt--deduct">
+                    <p class="stl-amt__label">광고비</p>
+                    <p class="stl-amt__value" th:text="${'－' + #numbers.formatInteger(detail.adFee, 0, 'COMMA') + '원'}">－0원</p>
+                </div>
+                <div class="stl-amt stl-amt--benefit">
+                    <p class="stl-amt__label">등급할인</p>
+                    <p class="stl-amt__value" th:text="${'＋' + #numbers.formatInteger(detail.gradeDiscount, 0, 'COMMA') + '원'}">＋0원</p>
+                </div>
+                <div class="stl-amt stl-amt--deduct">
+                    <p class="stl-amt__label">환불차감</p>
+                    <p class="stl-amt__value" th:text="${'－' + #numbers.formatInteger(detail.refundDeduction, 0, 'COMMA') + '원'}">－0원</p>
+                </div>
+                <div th:if="${detail.adjustmentAmount != 0}"
+                     class="stl-amt"
+                     th:classappend="${detail.adjustmentAmount > 0} ? ' stl-amt--benefit' : ' stl-amt--deduct'">
+                    <p class="stl-amt__label">조정금액</p>
+                    <p class="stl-amt__value"
+                       th:text="${detail.adjustmentAmount > 0
+                           ? '＋' + #numbers.formatInteger(detail.adjustmentAmount, 0, 'COMMA') + '원'
+                           : '－' + #numbers.formatInteger(detail.adjustmentAmount * -1, 0, 'COMMA') + '원'}">0원</p>
+                </div>
+            </div>
+
+            <!-- 조정 사유 -->
+            <div class="stl-account" th:if="${detail.adjustmentAmount != 0}"
+                 style="background:#fffbeb; border-top: 0.5px solid #fde68a;">
+                <span class="stl-account__label" style="color:#b45309;">
+                    <i class="fas fa-circle-info" style="margin-right:4px;"></i> 조정 사유
+                </span>
+                <span class="stl-account__value" th:text="${detail.adjustmentMemo ?: '-'}">조정 사유</span>
+                <span style="font-size:11px; color:var(--p-sub, #64748b); margin-left:auto;"
+                      th:text="${detail.adjustedAt != null ? #temporals.format(detail.adjustedAt, 'yyyy-MM-dd HH:mm') : ''}">
+                </span>
+            </div>
+
+            <div class="stl-total">
+                <span class="stl-total__label">합산 정산금</span>
+                <span class="stl-total__value settlement-amount"
+                      th:text="${#numbers.formatInteger(detail.settlementAmount, 0, 'COMMA') + '원'}">0원</span>
+            </div>
+        </div>
+
+        <!-- 판매자별 소계 -->
+        <div class="panel mb-16">
+
+            <!-- PENDING: 모두 PENDING -->
+            <div class="stl-dispute-banner" th:if="${allPending}">
+                <div class="notice-c">
+                    <div class="notice-c__left">
+                        <i class="fas fa-file-circle-exclamation"></i>
+                        <div class="notice-c__text">
+                            <strong>이의신청 가능 기간</strong>
+                            다음달 1일 ~ 9일 오전 6시까지 신청하실 수 있습니다.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROCESSING: 신청 가능 -->
+            <div class="stl-dispute-banner"
+                 th:if="${hasProcessing and !hasRequested and !hasReviewing and !hasRejected}">
+                <div class="notice-c">
+                    <div class="notice-c__left">
+                        <i class="fas fa-file-circle-exclamation"></i>
+                        <div class="notice-c__text">
+                            <strong>이의신청 기간입니다.</strong>
+                            아래 계정별 소계에서 이의신청이 가능합니다.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REJECTED: 거절됨, 새 이의신청 없을 때 -->
+            <div class="stl-dispute-banner"
+                 th:if="${hasRejected and !hasRequested and !hasReviewing}">
+                <div class="notice-c notice-c--rejected">
+                    <div class="notice-c__left">
+                        <i class="fas fa-rotate-left" style="color:#dc2626;"></i>
+                        <div class="notice-c__text">
+                            <strong style="color:#dc2626;">이의신청이 거절된 항목이 있습니다.</strong>
+                            재신청이 가능합니다.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REQUESTED: 접수됨 -->
+            <div class="stl-dispute-banner"
+                 th:if="${hasRequested and !hasReviewing}">
+                <div class="notice-c notice-c--reviewing">
+                    <div class="notice-c__left">
+                        <i class="fas fa-paper-plane" style="color:#d97706;"></i>
+                        <div class="notice-c__text">
+                            <strong style="color:#d97706;">이의신청이 접수된 항목이 있습니다.</strong>
+                            관리자 검토 전입니다.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REVIEWING: 검토중 -->
+            <div class="stl-dispute-banner" th:if="${hasReviewing}">
+                <div class="notice-c notice-c--reviewing">
+                    <div class="notice-c__left">
+                        <i class="fas fa-hourglass-half" style="color:#d97706;"></i>
+                        <div class="notice-c__text">
+                            <strong style="color:#d97706;">검토 중인 이의신청이 있습니다.</strong>
+                            관리자가 확인하고 있습니다.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- APPLIED: 승인됨 -->
+            <div class="stl-dispute-banner" th:if="${hasApplied}">
+                <div class="notice-c notice-c--approved">
+                    <div class="notice-c__left">
+                        <i class="fas fa-circle-check" style="color:#16a34a;"></i>
+                        <div class="notice-c__text">
+                            <strong style="color:#16a34a;">승인된 이의신청이 있습니다.</strong>
+                            정산 내역이 조정되었습니다.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 소계 헤더 -->
+            <div class="table-toolbar" style="padding: 16px 20px 12px;">
+                <div class="table-toolbar__left">
+                    <span style="font-size:14px; font-weight:700;">계정별 소계</span>
+                    <span class="table-toolbar__count" style="margin-left:8px;">
+                        총 <strong th:text="${#lists.size(detail.subList)}">0</strong>개
+                    </span>
+                </div>
+            </div>
+
+            <div th:if="${detail.subList == null or detail.subList.isEmpty()}"
+                 class="empty-row" style="padding: 40px 20px;">소계 내역이 없습니다.</div>
+
+            <div class="sub-cards" th:if="${detail.subList != null and !detail.subList.isEmpty()}">
+                <div th:each="sub : ${detail.subList}"
+                     class="sub-card"
+                     th:classappend="${sub.adjustmentAmount != 0} ? ' sub-card--adjusted' : ''">
+
+                    <!-- 헤더 -->
+                    <div class="sub-card__head"
+                         th:classappend="${sub.adjustmentAmount != 0} ? ' sub-card__head--adjusted' : ''">
+                        <div class="sub-card__name">
+                            <span th:if="${sub.parent}"
+                                  style="font-size:11px; font-weight:600; padding:2px 8px; border-radius:20px; background:#e0f2fe; color:#0284c7;">본인</span>
+                            <span th:unless="${sub.parent}"
+                                  style="font-size:11px; font-weight:600; padding:2px 8px; border-radius:20px; background:#f1f5f9; color:#64748b;">자식</span>
+                            <span th:text="${sub.sellerName ?: '-'}">판매자명</span>
+                        </div>
+                        <div class="sub-card__badges">
+                            <span th:if="${sub.adjustmentAmount != 0}"
+                                  style="font-size:11px; font-weight:600; padding:2px 8px; border-radius:20px; background:#fef3c7; color:#b45309;">
+                                <i class="fas fa-pen-to-square"></i> 조정됨
+                            </span>
+                            <span th:with="st=${sub.settlementStatus?.name()}"
+                                  class="stl-status"
+                                  th:classappend="${st == 'PENDING'}    ? ' stl-pending'    :
+                                                 (${st == 'PROCESSING'} ? ' stl-processing' :
+                                                 (${st == 'COMPLETED'}  ? ' stl-completed'  :
+                                                 (${st == 'DISPUTED'}   ? ' stl-disputed'   : '')))"
+                                  th:text="${st == 'PENDING'}    ? '대기'       :
+                                            (${st == 'PROCESSING'} ? '처리중'     :
+                                            (${st == 'COMPLETED'}  ? '완료'       :
+                                            (${st == 'DISPUTED'}   ? '이의신청중' : '-')))">
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- 금액 그리드 -->
+                    <div class="sub-card__body">
+                        <div class="sub-card__amounts"
+                             th:style="${sub.adjustmentAmount != 0} ? 'grid-template-columns: repeat(6, 1fr)' : 'grid-template-columns: repeat(5, 1fr)'">
+                            <div class="sub-card__amt">
+                                <span class="sub-card__amt-label">매출</span>
+                                <span class="sub-card__amt-value"
+                                      th:text="${#numbers.formatInteger(sub.totalSaleAmount, 0, 'COMMA') + '원'}">0원</span>
+                            </div>
+                            <div class="sub-card__amt">
+                                <span class="sub-card__amt-label">수수료</span>
+                                <span class="sub-card__amt-value sub-card__amt-value--deduct"
+                                      th:text="${'－' + #numbers.formatInteger(sub.commissionFee, 0, 'COMMA') + '원'}">－0원</span>
+                            </div>
+                            <div class="sub-card__amt">
+                                <span class="sub-card__amt-label">광고비</span>
+                                <span class="sub-card__amt-value sub-card__amt-value--deduct"
+                                      th:text="${'－' + #numbers.formatInteger(sub.adFee, 0, 'COMMA') + '원'}">－0원</span>
+                            </div>
+                            <div class="sub-card__amt">
+                                <span class="sub-card__amt-label">등급할인</span>
+                                <span class="sub-card__amt-value sub-card__amt-value--benefit"
+                                      th:text="${'＋' + #numbers.formatInteger(sub.gradeDiscount, 0, 'COMMA') + '원'}">＋0원</span>
+                            </div>
+                            <div class="sub-card__amt">
+                                <span class="sub-card__amt-label">환불차감</span>
+                                <span class="sub-card__amt-value sub-card__amt-value--deduct"
+                                      th:text="${'－' + #numbers.formatInteger(sub.refundDeduction, 0, 'COMMA') + '원'}">－0원</span>
+                            </div>
+                            <div class="sub-card__amt" th:if="${sub.adjustmentAmount != 0}">
+                                <span class="sub-card__amt-label">조정금액</span>
+                                <span class="sub-card__amt-value sub-card__amt-value--adjust"
+                                      th:text="${sub.adjustmentAmount > 0
+                                          ? '＋' + #numbers.formatInteger(sub.adjustmentAmount, 0, 'COMMA') + '원'
+                                          : '－' + #numbers.formatInteger(sub.adjustmentAmount * -1, 0, 'COMMA') + '원'}">
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 정산금 -->
+                    <div class="sub-card__foot">
+                        <span class="sub-card__total-label">정산금</span>
+                        <span class="sub-card__total-value"
+                              th:text="${#numbers.formatInteger(sub.settlementAmount, 0, 'COMMA') + '원'}">0원</span>
+                    </div>
+
+                    <!-- 이의신청 -->
+                    <div class="sub-card__actions">
+                        <span class="sub-card__dispute-label">이의신청</span>
+                        <span th:with="ds=${sub.latestDisputeStatus?.name()}"
+                              th:if="${ds != null}"
+                              class="stl-status"
+                              th:classappend="${ds == 'REQUESTED'} ? ' stl-disputed'   :
+                                             (${ds == 'REVIEWING'} ? ' stl-processing' :
+                                             (${ds == 'APPLIED'}   ? ' stl-completed'  :
+                                             (${ds == 'REJECTED'}  ? ' stl-pending'    : '')))"
+                              th:text="${ds == 'REQUESTED'} ? '신청됨' :
+                                        (${ds == 'REVIEWING'} ? '검토중'  :
+                                        (${ds == 'APPLIED'}   ? '적용됨'  :
+                                        (${ds == 'REJECTED'}  ? '거절됨'  : '-')))">
+                        </span>
+                        <span th:if="${sub.latestDisputeStatus == null}"
+                              style="color:var(--p-muted, #94a3b8); font-size:12px;">없음</span>
+
+                        <button th:if="${sub.settlementStatus?.name() == 'PROCESSING'
+                                    and (sub.latestDisputeStatus == null
+                                         or sub.latestDisputeStatus?.name() == 'REJECTED')}"
+                                type="button" class="btn-ghost btn-sm" style="margin-left:auto;"
+                                th:onclick="|openDisputeModal(${sub.settlementId})|">
+                            <i class="fas fa-exclamation-circle"></i> 이의신청
+                        </button>
+                        <button th:if="${sub.latestDisputeStatus != null
+                                    and sub.latestDisputeStatus?.name() != 'REJECTED'}"
+                                type="button" class="btn-ghost btn-sm" style="margin-left:auto;"
+                                th:onclick="|openHistoryModal(${sub.settlementId})|">
+                            <i class="fas fa-clipboard-list"></i> 내역
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 주문 내역 -->
+        <div class="panel mb-16">
+            <div class="stl-filter">
+                <div class="stl-filter__group">
+                    <span class="stl-filter__label">계정</span>
+                    <select id="filterSellerId" class="stl-filter__input" onchange="fetchItems(0)">
+                        <option value="">전체</option>
+                        <option th:each="sub : ${detail.subList}"
+                                th:value="${sub.sellerId}"
+                                th:text="${(sub.parent ? '[본인] ' : '[자식] ') + sub.sellerName}">
+                        </option>
+                    </select>
+                </div>
+                <div class="stl-filter__group">
+                    <span class="stl-filter__label">상품명</span>
+                    <input type="text" id="filterProductName" class="stl-filter__input"
+                           placeholder="상품명 검색"
+                           onkeydown="if(event.key==='Enter') fetchItems(0)"/>
+                </div>
+                <div class="stl-filter__group">
+                    <span class="stl-filter__label">구매확정일</span>
+                    <div class="stl-filter__range">
+                        <input type="date" id="filterConfirmedFrom"/>
+                        <span class="stl-filter__range-sep">~</span>
+                        <input type="date" id="filterConfirmedTo"/>
+                    </div>
+                </div>
+                <div class="stl-filter__group stl-filter__group--radio">
+                    <span class="stl-filter__label">환불 여부</span>
+                    <div class="stl-filter__radios">
+                        <label class="stl-filter__radio-label">
+                            <input type="radio" name="filterRefunded" value="" checked onchange="fetchItems(0)"/> 전체
+                        </label>
+                        <label class="stl-filter__radio-label">
+                            <input type="radio" name="filterRefunded" value="true" onchange="fetchItems(0)"/> 환불 있음
+                        </label>
+                        <label class="stl-filter__radio-label">
+                            <input type="radio" name="filterRefunded" value="false" onchange="fetchItems(0)"/> 환불 없음
+                        </label>
+                    </div>
+                </div>
+                <div class="stl-filter__actions">
+                    <button class="btn-primary" type="button" onclick="fetchItems(0)"
+                            style="height:34px; padding:0 16px; font-size:13px;">
+                        <i class="fas fa-search"></i> 검색
+                    </button>
+                    <button class="btn-ghost" type="button" onclick="resetFilter()"
+                            style="height:34px; width:34px; padding:0; justify-content:center;">
+                        <i class="fas fa-rotate-left"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-toolbar" style="padding: 0 20px 10px;">
+                <div class="table-toolbar__left">
+                    <span style="font-size:13px; color:var(--p-sub, #64748b);">
+                        총 <strong id="itemCount">0</strong>건
+                    </span>
+                </div>
+            </div>
+
+            <div class="data-table-wrap" style="padding: 0 20px 0;">
+                <table class="data-table" id="settlementItemTable"
+                       th:data-parent-seller-id="${parentSellerId}"
+                       th:data-year-month="${yearMonth}">
+                    <thead>
+                    <tr>
+                        <th>주문 ID</th>
+                        <th>상품명</th>
+                        <th>매출</th>
+                        <th>구매확정일</th>
+                        <th>환불</th>
+                    </tr>
+                    </thead>
+                    <tbody id="itemTableBody">
+                    <tr>
+                        <td colspan="5" class="empty-row">불러오는 중...</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div id="itemPagination" style="padding: 12px 20px 20px;"></div>
+        </div>
+
+        <!-- 토스트 -->
+        <div class="preg-toast" id="detailToast" role="alert" aria-live="polite" aria-atomic="true">
+            <i class="fas fa-check-circle"></i>
+            <span class="preg-toast__msg" id="detailToastMsg"></span>
+        </div>
+
+    </section>
+
+    <!-- 이의신청 모달 -->
+    <div class="modal-backdrop" id="disputeBackdrop" onclick="closeDisputeModal()"></div>
+    <div class="modal" id="disputeModal">
+        <div class="modal__header">
+            <h3 class="modal__title">이의신청</h3>
+            <button type="button" class="modal__close" onclick="closeDisputeModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal__body">
+            <div class="field">
+                <label class="field__label">이의신청 사유 <span style="color:#dc2626;">*</span></label>
+                <p id="draftNotice" style="display:none; font-size:12px; color:var(--color-text-info); margin-bottom:6px;">
+                    <i class="fas fa-clock"></i> 임시저장된 내용을 불러왔습니다.
+                </p>
+                <textarea id="disputeReason" class="field__input field__textarea"
+                          placeholder="정산 내역 중 이의가 있는 부분과 사유를 상세히 작성해 주세요. (최소 10자)"
+                          rows="6" maxlength="1000"></textarea>
+                <p class="field__hint"><span id="reasonLength">0</span> / 1000</p>
+            </div>
+        </div>
+        <div class="modal__footer">
+            <button type="button" class="btn-ghost" onclick="closeDisputeModal()">취소</button>
+            <button type="button" class="btn-danger" onclick="submitDispute()">
+                <i class="fas fa-paper-plane"></i> 신청하기
+            </button>
+        </div>
+    </div>
+
+    <!-- 이의신청 내역 모달 -->
+    <div class="modal-backdrop" id="historyBackdrop" onclick="closeHistoryModal()"></div>
+    <div class="modal" id="historyModal">
+        <div class="modal__header">
+            <h3 class="modal__title">이의신청 내역</h3>
+            <button type="button" class="modal__close" onclick="closeHistoryModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal__body">
+            <div id="historyList"></div>
+        </div>
+        <div class="modal__footer">
+            <button type="button" class="btn-ghost" onclick="closeHistoryModal()">닫기</button>
+        </div>
+    </div>
+
+</main>
+</body>
+</html>

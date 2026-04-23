@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<body>
+<!-- 사용 예시: <aside th:replace="fragments/mypage-sidebar :: mypageSidebar"></aside> -->
+<th:block th:fragment="mypageSidebar">
+  <aside class="mypage-nav" aria-label="마이페이지 메뉴">
+    <div class="mypage-nav__profile">
+      <div class="mypage-nav__avatar" aria-hidden="true">
+        <i class="fas fa-user-tie"></i>
+      </div>
+      <div class="mypage-nav__user">
+        <strong th:text="${member.bizName}">㈜한국무역상사</strong>
+        <span th:text="${member.managerName}">김담당</span>
+      </div>
+    </div>
+
+    <nav class="mypage-nav__menu" aria-label="마이페이지 세부 메뉴">
+      <div class="nav-group is-open" id="navGroup1">
+        <button type="button" class="nav-group__toggle" aria-expanded="true" aria-controls="navGroup1Body">
+          <span class="nav-group__icon"><i class="fas fa-user-cog" aria-hidden="true"></i></span>
+          <span class="nav-group__label">개인정보 수정</span>
+          <i class="fas fa-chevron-down nav-group__arrow" aria-hidden="true"></i>
+        </button>
+        <ul class="nav-group__body" id="navGroup1Body" role="list">
+          <li><a href="/mypage/profile" th:href="@{/mypage}" class="nav-group__item">회원정보 조회/수정</a></li>
+          <li sec:authorize="!hasAuthority('ADMIN')" th:if="${#authentication.principal.parent}"><a href="/mypage/profile" th:href="@{/mypage/manage/child}" class="nav-group__item">자식 계정 관리</a></li>
+        </ul>
+      </div>
+
+      <!-- 회원 관리 (관리자 전용) -->
+      <div class="nav-group is-open" id="navGroupAdminMember" sec:authorize="hasAuthority('ADMIN')">
+        <button type="button" class="nav-group__toggle" aria-expanded="true" aria-controls="navGroupAdminMemberBody">
+          <span class="nav-group__icon"><i class="fas fa-users-cog" aria-hidden="true"></i></span>
+          <span class="nav-group__label">회원 관리</span>
+          <i class="fas fa-chevron-down nav-group__arrow" aria-hidden="true"></i>
+        </button>
+        <ul class="nav-group__body" id="navGroupAdminMemberBody" role="list">
+          <li><a th:href="@{/admin/member/approval}" class="nav-group__item">회원가입 승인</a></li>
+          <li><a th:href="@{/admin/member/management}" class="nav-group__item">회원 관리</a></li>
+          <li><a th:href="@{/admin/member/seller-approval}" class="nav-group__item">판매자 승인</a></li>
+        </ul>
+      </div>
+        <!-- 고객센터 관리(관리자 전용) -->
+        <div class="nav-group is-open" id="navGroupAdminCs" sec:authorize="hasAuthority('ADMIN')">
+            <button type="button" class="nav-group__toggle" aria-expanded="true" aria-controls="navGroupAdminCsBody">
+                <span class="nav-group__icon"><i class="fas fa-headset" aria-hidden="true"></i></span>
+                <span class="nav-group__label">고객센터</span>
+                <i class="fas fa-chevron-down nav-group__arrow" aria-hidden="true"></i>
+            </button>
+            <ul class="nav-group__body" id="navGroupAdminCsBody" role="list">
+                <li><a th:href="@{/cs/admin/qna}" class="nav-group__item">1:1 문의 관리</a></li>
+                <li><a th:href="@{/cs/notice}" class="nav-group__item">공지사항</a></li>
+                <li><a th:href="@{/cs/faq}" class="nav-group__item">FAQ</a></li>
+            </ul>
+        </div>
+
+
+        <div class="nav-group is-open" id="navGroup2" sec:authorize="!hasAuthority('ADMIN')">
+        <button type="button" class="nav-group__toggle" aria-expanded="true" aria-controls="navGroup2Body">
+          <span class="nav-group__icon"><i class="fas fa-file-invoice" aria-hidden="true"></i></span>
+          <span class="nav-group__label">주문/견적</span>
+          <i class="fas fa-chevron-down nav-group__arrow" aria-hidden="true"></i>
+        </button>
+        <ul class="nav-group__body" id="navGroup2Body" role="list">
+
+            <th:block sec:authorize="hasAnyAuthority('BUYER','FULL_RIGHT')">
+                <li>
+                    <a th:href="@{/mypage/quote/myQuotes}" class="nav-group__item">견적서 상세</a>
+                </li>
+                <li>
+                    <a th:href="@{/mypage/order/myOrders}" class="nav-group__item">주문서 상세</a>
+                </li>
+            </th:block>
+
+            <li sec:authorize="hasAnyAuthority('SELLER','FULL_RIGHT')">
+                <a th:href="@{/mypage/seller/quotes}" class="nav-group__item">견적서 상세(판매자)</a>
+            </li>
+<!--            <li sec:authorize="hasAnyAuthority('SELLER','FULL_RIGHT')">-->
+<!--                <a th:href="@{/mypage/seller/orders}" class="nav-group__item">주문서 상세(판매자)</a>-->
+<!--            </li>-->
+        </ul>
+      </div>
+
+      <div class="nav-group is-open" id="navGroup3">
+        <button type="button" class="nav-group__toggle" aria-expanded="true" aria-controls="navGroup3Body">
+          <span class="nav-group__icon"><i class="fas fa-box-open" aria-hidden="true"></i></span>
+          <span class="nav-group__label">상품</span>
+          <i class="fas fa-chevron-down nav-group__arrow" aria-hidden="true"></i>
+        </button>
+        <ul class="nav-group__body" id="navGroup3Body" role="list">
+
+            <th:block sec:authorize="hasAnyAuthority('ADMIN')">
+              <li>
+                <a th:href="@{/admin/products}" class="nav-group__item">상품 관리</a>
+              </li>
+            </th:block>
+
+            <th:block sec:authorize="hasAnyAuthority('SELLER','FULL_RIGHT')">
+              <li>
+                <a th:href="@{/mypage/products}" class="nav-group__item">내 상품</a>
+              </li>
+            </th:block>
+
+              <li ><a th:href="@{/mypage/cart}" href="/mypage/cart" class="nav-group__item">장바구니</a></li>
+              <li><a th:href="@{/mypage/wishlist}" href="/mypage/wishlist" class="nav-group__item">관심 상품</a></li>
+
+        </ul>
+      </div>
+
+      <div class="nav-group is-open" id="navGroup4">
+        <button type="button" class="nav-group__toggle" aria-expanded="true" aria-controls="navGroup4Body">
+          <span class="nav-group__icon"><i class="fas fa-shipping-fast" aria-hidden="true"></i></span>
+          <span class="nav-group__label">배송</span>
+          <i class="fas fa-chevron-down nav-group__arrow" aria-hidden="true"></i>
+        </button>
+        <ul class="nav-group__body" id="navGroup4Body" role="list">
+
+            <th:block sec:authorize="hasAnyAuthority('ADMIN')">
+              <li>
+                <a th:href="@{/admin/delivery}" class="nav-group__item">배송 관리</a>
+              </li>
+            </th:block>
+
+            <th:block sec:authorize="hasAnyAuthority('SELLER','FULL_RIGHT')">
+              <li>
+                <a th:href="@{/mypage/delivery/seller}" class="nav-group__item">배송 조회(판매)</a>
+              </li>
+            </th:block>
+
+            <th:block sec:authorize="hasAnyAuthority('BUYER','FULL_RIGHT')">
+              <li>
+                <a th:href="@{/mypage/delivery}" class="nav-group__item">배송 조회(구매)</a>
+              </li>
+            </th:block>
+        </ul>
+      </div>
+
+      <div class="nav-group is-open" id="navGroup5">
+        <button type="button" class="nav-group__toggle" aria-expanded="true" aria-controls="navGroup5Body">
+          <span class="nav-group__icon"><i class="fa-solid fa-comments"></i></span>
+          <span class="nav-group__label">1:1 채팅</span>
+          <i class="fas fa-chevron-down nav-group__arrow" aria-hidden="true"></i>
+        </button>
+        <ul class="nav-group__body" id="navGroup5Body" role="list">
+          <li sec:authorize="hasAnyAuthority('BUYER', 'FULL_RIGHT')"><a href="/mypage/chat" th:href="@{/mypage/chat/buyer}" class="nav-group__item">구매 채팅</a></li>
+          <li sec:authorize="hasAnyAuthority('SELLER', 'FULL_RIGHT')"><a href="/mypage/chat" th:href="@{/mypage/chat/seller}" class="nav-group__item">판매 채팅</a></li>
+          <li sec:authorize="!hasAuthority('ADMIN')"><a href="/mypage/chat" th:href="@{/mypage/chat/inquiry}" class="nav-group__item">관리자 문의 채팅</a></li>
+          <li sec:authorize="hasAuthority('ADMIN')"><a href="/mypage/chat" th:href="@{/mypage/admin/chat}" class="nav-group__item">문의 채팅 관리</a></li>
+          <li sec:authorize="hasAuthority('ADMIN')"><a href="/mypage/chat" th:href="@{/mypage/admin/report/chat}" class="nav-group__item">신고 채팅 관리</a></li>
+        </ul>
+      </div>
+
+      <div class="nav-group is-open" id="navGroup6" sec:authorize="hasAnyAuthority('ADMIN','SELLER','FULL_RIGHT')">
+        <button type="button" class="nav-group__toggle" aria-expanded="true" aria-controls="navGroup6Body">
+          <span class="nav-group__icon"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i></span>
+          <span class="nav-group__label">정산</span>
+          <i class="fas fa-chevron-down nav-group__arrow" aria-hidden="true"></i>
+        </button>
+        <ul class="nav-group__body" id="navGroup6Body" role="list">
+            <th:block sec:authorize="hasAnyAuthority('ADMIN')">
+              <li>
+                <a th:href="@{/admin/settlement}" class="nav-group__item">정산 관리</a>
+              </li>
+              <li>
+                <a th:href="@{/admin/refund}" class="nav-group__item">환불 관리</a>
+              </li>
+            </th:block>
+
+            <th:block sec:authorize="hasAnyAuthority('SELLER','FULL_RIGHT')">
+              <li>
+                <a th:href="@{/mypage/settlement}" class="nav-group__item">정산 내역</a>
+              </li>
+            </th:block>
+        </ul>
+      </div>
+
+        <div class="nav-group is-open" id="navGroup7" sec:authorize="hasAnyAuthority('ADMIN')">
+            <button type="button" class="nav-group__toggle" aria-expanded="true" aria-controls="navGroup7Body">
+                <span class="nav-group__icon"><i class="fas fa-shipping-fast" aria-hidden="true"></i></span>
+                <span class="nav-group__label">배너 관리</span>
+                <i class="fas fa-chevron-down nav-group__arrow" aria-hidden="true"></i>
+            </button>
+            <ul class="nav-group__body" id="navGroup7Body" role="list">
+                <li ><a th:href="@{/mypage/banners}" href="/mypage/banners" class="nav-group__item">배너 조회</a></li>
+                <li ><a th:href="@{/mypage/banners/new}" href="/mypage/banners/new" class="nav-group__item">배너 등록</a></li>
+                <li ><a th:href="@{/mypage/banners/order}" href="/mypage/banners/order" class="nav-group__item">배너 순서관리</a></li>
+                <li ><a th:href="@{/mypage/banners/delete}" href="/mypage/banners/delete" class="nav-group__item">배너 삭제</a></li>
+            </ul>
+        </div>
+
+    </nav>
+  </aside>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>마이페이지 - Goodee B2B</title>
+
+  <!-- 경로 변경 시 수정: css 폴더 이동/이름 변경 시 아래 href 경로를 함께 수정하세요. -->
+  <link rel="stylesheet" href="css/fragments/header.css" th:href="@{/css/fragments/header.css}">
+  <link rel="stylesheet" href="css/fragments/footer.css" th:href="@{/css/fragments/footer.css}">
+  <link rel="stylesheet" href="css/fragments/quick.css" th:href="@{/css/fragments/quick.css}">
+  <link rel="stylesheet" href="/css/fragments/mypage-sidebar.css"
+        th:href="@{/css/fragments/mypage-sidebar.css}">
+  <link rel="stylesheet"  th:href="@{/css/my/mypage-test.css}">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<!-- ═══════════════════════════════════════════
+     PAGE BODY
+     ═══════════════════════════════════════════ -->
+<main class="page-content">
+
+  <nav class="breadcrumb" aria-label="현재 위치">
+    <ol class="breadcrumb__list">
+      <li><a href="/" th:href="@{/}">홈</a></li>
+      <li aria-current="page">마이페이지</li>
+    </ol>
+  </nav>
+
+  <div class="mp-layout">
+
+    <!-- ── 좌측 사이드 네비 ── -->
+    <!--    <aside th:replace="~{fragments/mypage-sidebar :: mypageSidebar}"></aside>-->
+    <div th:replace="~{fragments/mypage-sidebar :: mypageSidebar}"></div>
+
+    <!-- ── 우측 본문 ── -->
+    <div class="mp-body">
+
+      <div class="page-title-row">
+        <h1 class="page-title">회원 정보 관리</h1>
+        <p class="page-title-sub">기업 계정 정보, 결제 수단, 비밀번호를 관리하세요.</p>
+      </div>
+
+      <!-- ════════════════════════════════════
+           SECTION 1. 기업 회원 정보 (조회)
+           ════════════════════════════════════ -->
+      <section class="panel" aria-labelledby="secInfoTitle">
+        <div class="panel__header">
+          <h2 class="panel__title" id="secInfoTitle"><i class="fas fa-building" aria-hidden="true"></i> 기업 회원 정보</h2>
+          <span class="badge badge--blue">법인 Gold</span>
+        </div>
+        <dl class="mp-info-grid">
+          <div class="mp-info-item">
+            <dt>회사명</dt>
+            <dd>㈜한국오피스</dd>
+          </div>
+          <div class="mp-info-item">
+            <dt>사업자등록번호</dt>
+            <dd>123-45-67890</dd>
+          </div>
+          <div class="mp-info-item">
+            <dt>계정 아이디</dt>
+            <dd>koreaoffice_admin</dd>
+          </div>
+          <div class="mp-info-item">
+            <dt>담당자명</dt>
+            <dd>김담당</dd>
+          </div>
+          <div class="mp-info-item">
+            <dt>연락처</dt>
+            <dd>010-1234-5678</dd>
+          </div>
+          <div class="mp-info-item">
+            <dt>이메일</dt>
+            <dd>manager@koreaoffice.co.kr</dd>
+          </div>
+          <div class="mp-info-item mp-info-item--full">
+            <dt>회사 주소</dt>
+            <dd>서울특별시 강남구 테헤란로 123, 한국오피스빌딩 5층</dd>
+          </div>
+        </dl>
+        <p class="mp-info-notice"><i class="fas fa-info-circle" aria-hidden="true"></i> 회사명, 사업자등록번호, 아이디는 조회만 가능합니다. 변경이 필요한 경우 고객센터로 문의해 주세요.</p>
+      </section>
+
+
+      <!-- ════════════════════════════════════
+           SECTION 2. 카드 관리 (접기/펼치기)
+           ════════════════════════════════════ -->
+      <section class="mp-accordion" id="accordionCard" aria-labelledby="accordionCardTitle">
+        <button type="button" class="mp-accordion__trigger" id="accordionCardTitle"
+                aria-expanded="false" aria-controls="accordionCardBody"
+                data-accordion="accordionCard">
+          <span class="mp-accordion__trigger-left">
+            <span class="mp-accordion__icon"><i class="fas fa-credit-card" aria-hidden="true"></i></span>
+            <span class="mp-accordion__label">카드 관리</span>
+            <span class="mp-accordion__count" id="cardCount">2개 등록됨</span>
+          </span>
+          <i class="fas fa-chevron-down mp-accordion__arrow" aria-hidden="true"></i>
+        </button>
+
+        <div class="mp-accordion__body" id="accordionCardBody" hidden>
+          <div class="mp-accordion__inner">
+
+            <!-- 등록된 카드 목록 -->
+            <div class="mp-payment-list" id="cardList" role="list">
+
+              <!-- 카드 아이템 1 -->
+              <div class="mp-payment-item" data-card-id="c1" role="listitem">
+                <div class="mp-payment-item__main">
+                  <span class="mp-payment-item__brand-icon mp-payment-item__brand-icon--visa" aria-hidden="true">VISA</span>
+                  <div class="mp-payment-item__info">
+                    <strong class="mp-payment-item__name">신한카드 (법인)</strong>
+                    <span class="mp-payment-item__num">•••• •••• •••• 4523</span>
+                  </div>
+                  <span class="badge badge--green">기본 결제</span>
+                </div>
+                <div class="mp-payment-item__actions">
+                  <button type="button" class="btn-ghost mp-payment-item__edit-btn" data-target="c1" aria-label="카드 편집">조회</button>
+                  <button type="button" class="btn-danger mp-payment-item__remove-btn" data-target="c1" aria-label="카드 삭제">삭제</button>
+                </div>
+              </div>
+
+              <!-- 카드 아이템 2 -->
+              <div class="mp-payment-item" data-card-id="c2" role="listitem">
+                <div class="mp-payment-item__main">
+                  <span class="mp-payment-item__brand-icon mp-payment-item__brand-icon--master" aria-hidden="true">MC</span>
+                  <div class="mp-payment-item__info">
+                    <strong class="mp-payment-item__name">국민카드 (법인)</strong>
+                    <span class="mp-payment-item__num">•••• •••• •••• 8812</span>
+                  </div>
+                  <span class="badge badge--gray">보조</span>
+                </div>
+                <div class="mp-payment-item__actions">
+                  <button type="button" class="btn-ghost mp-payment-item__edit-btn" data-target="c2" aria-label="카드 편집">조회</button>
+                  <button type="button" class="btn-danger mp-payment-item__remove-btn" data-target="c2" aria-label="카드 삭제">삭제</button>
+                </div>
+              </div>
+
+            </div><!-- /#cardList -->
+
+            <!-- 카드 등록 폼 (기본 숨김) -->
+            <div class="mp-payment-form" id="cardAddForm" hidden>
+              <p class="mp-payment-form__title"><i class="fas fa-plus-circle" aria-hidden="true"></i> 새 카드 등록</p>
+              <div class="mp-payment-form__fields">
+                <div class="field">
+                  <label class="field__label" for="cardNumber">카드 번호</label>
+                  <input type="text" id="cardNumber" class="field__input" placeholder="0000 - 0000 - 0000 - 0000" maxlength="19" autocomplete="cc-number">
+                </div>
+                <div class="mp-payment-form__row">
+                  <div class="field">
+                    <label class="field__label" for="cardExpiry">유효기간</label>
+                    <input type="text" id="cardExpiry" class="field__input" placeholder="MM / YY" maxlength="7" autocomplete="cc-exp">
+                  </div>
+                  <div class="field">
+                    <label class="field__label" for="cardCvc">CVC</label>
+                    <input type="password" id="cardCvc" class="field__input" placeholder="000" maxlength="3" autocomplete="cc-csc">
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="cardAlias">카드 별칭 (선택)</label>
+                  <input type="text" id="cardAlias" class="field__input" placeholder="예: 법인카드 1">
+                </div>
+              </div>
+              <div class="mp-payment-form__actions">
+                <button type="button" class="btn-secondary" id="cardAddSubmit">등록하기</button>
+                <button type="button" class="btn-ghost" id="cardAddCancel">취소</button>
+              </div>
+            </div>
+
+            <!-- 카드 등록 버튼 -->
+            <button type="button" class="mp-payment-add-btn" id="cardAddToggle">
+              <i class="fas fa-plus" aria-hidden="true"></i> 카드 추가
+            </button>
+
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ════════════════════════════════════
+           SECTION 3. 계좌번호 관리 (접기/펼치기)
+           ════════════════════════════════════ -->
+      <section class="mp-accordion" id="accordionBank" aria-labelledby="accordionBankTitle">
+        <button type="button" class="mp-accordion__trigger" id="accordionBankTitle"
+                aria-expanded="false" aria-controls="accordionBankBody"
+                data-accordion="accordionBank">
+          <span class="mp-accordion__trigger-left">
+            <span class="mp-accordion__icon"><i class="fas fa-university" aria-hidden="true"></i></span>
+            <span class="mp-accordion__label">계좌번호 관리</span>
+            <span class="mp-accordion__count" id="bankCount">1개 등록됨</span>
+          </span>
+          <i class="fas fa-chevron-down mp-accordion__arrow" aria-hidden="true"></i>
+        </button>
+
+        <div class="mp-accordion__body" id="accordionBankBody" hidden>
+          <div class="mp-accordion__inner">
+
+            <!-- 등록된 계좌 목록 -->
+            <div class="mp-payment-list" id="bankList" role="list">
+
+              <!-- 계좌 아이템 1 -->
+              <div class="mp-payment-item" data-bank-id="b1" role="listitem">
+                <div class="mp-payment-item__main">
+                  <span class="mp-payment-item__brand-icon mp-payment-item__brand-icon--bank" aria-hidden="true">신한</span>
+                  <div class="mp-payment-item__info">
+                    <strong class="mp-payment-item__name">신한은행</strong>
+                    <span class="mp-payment-item__num">110-123-456789</span>
+                  </div>
+                  <span class="badge badge--green">기본 계좌</span>
+                </div>
+                <div class="mp-payment-item__actions">
+                  <button type="button" class="btn-ghost mp-payment-item__edit-btn" data-target="b1" aria-label="계좌 편집">조회</button>
+                  <button type="button" class="btn-danger mp-payment-item__remove-btn" data-target="b1" aria-label="계좌 삭제">삭제</button>
+                </div>
+              </div>
+
+            </div><!-- /#bankList -->
+
+            <!-- 계좌 등록 폼 (기본 숨김) -->
+            <div class="mp-payment-form" id="bankAddForm" hidden>
+              <p class="mp-payment-form__title"><i class="fas fa-plus-circle" aria-hidden="true"></i> 새 계좌 등록</p>
+              <div class="mp-payment-form__fields">
+                <div class="field">
+                  <label class="field__label" for="bankSelect">은행 선택</label>
+                  <select id="bankSelect" class="field__select">
+                    <option value="">은행을 선택하세요</option>
+                    <option>신한은행</option><option>국민은행</option><option>우리은행</option>
+                    <option>하나은행</option><option>농협은행</option><option>기업은행</option>
+                    <option>카카오뱅크</option><option>토스뱅크</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="bankNumber">계좌번호</label>
+                  <input type="text" id="bankNumber" class="field__input" placeholder="'-' 없이 입력" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label class="field__label" for="bankHolder">예금주</label>
+                  <input type="text" id="bankHolder" class="field__input" placeholder="예금주명 입력">
+                </div>
+              </div>
+              <div class="mp-payment-form__actions">
+                <button type="button" class="btn-secondary" id="bankAddSubmit">등록하기</button>
+                <button type="button" class="btn-ghost" id="bankAddCancel">취소</button>
+              </div>
+            </div>
+
+            <!-- 계좌 등록 버튼 -->
+            <button type="button" class="mp-payment-add-btn" id="bankAddToggle">
+              <i class="fas fa-plus" aria-hidden="true"></i> 계좌 추가
+            </button>
+
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ════════════════════════════════════
+           SECTION 4. 비밀번호 변경 (멀티 스텝)
+           ════════════════════════════════════ -->
+      <section class="mp-accordion" id="accordionPw" aria-labelledby="accordionPwTitle">
+        <button type="button" class="mp-accordion__trigger" id="accordionPwTitle"
+                aria-expanded="false" aria-controls="accordionPwBody"
+                data-accordion="accordionPw">
+          <span class="mp-accordion__trigger-left">
+            <span class="mp-accordion__icon"><i class="fas fa-lock" aria-hidden="true"></i></span>
+            <span class="mp-accordion__label">비밀번호 변경</span>
+          </span>
+          <i class="fas fa-chevron-down mp-accordion__arrow" aria-hidden="true"></i>
+        </button>
+
+        <div class="mp-accordion__body" id="accordionPwBody" hidden>
+          <div class="mp-accordion__inner">
+
+            <!-- 스텝 인디케이터 -->
+            <div class="mp-step-bar" id="pwStepBar" aria-label="비밀번호 변경 단계">
+              <div class="mp-step is-active" data-step="1">
+                <span class="mp-step__dot">1</span>
+                <span class="mp-step__label">새 비밀번호 입력</span>
+              </div>
+              <div class="mp-step__line"></div>
+              <div class="mp-step" data-step="2">
+                <span class="mp-step__dot">2</span>
+                <span class="mp-step__label">본인 인증</span>
+              </div>
+              <div class="mp-step__line"></div>
+              <div class="mp-step" data-step="3">
+                <span class="mp-step__dot">3</span>
+                <span class="mp-step__label">변경 완료</span>
+              </div>
+            </div>
+
+            <!-- STEP 1: 비밀번호 입력 -->
+            <div class="mp-pw-step" id="pwStep1">
+              <div class="mp-payment-form__fields">
+                <div class="field">
+                  <label class="field__label" for="pwCurrent">현재 비밀번호</label>
+                  <div class="mp-pw-input-wrap">
+                    <input type="password" id="pwCurrent" class="field__input" placeholder="현재 비밀번호 입력" autocomplete="current-password">
+                    <button type="button" class="mp-pw-toggle" data-target="pwCurrent" aria-label="비밀번호 표시/숨김"><i class="fas fa-eye" aria-hidden="true"></i></button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="pwNew">새 비밀번호</label>
+                  <div class="mp-pw-input-wrap">
+                    <input type="password" id="pwNew" class="field__input" placeholder="영문+숫자+특수문자 8자 이상" autocomplete="new-password">
+                    <button type="button" class="mp-pw-toggle" data-target="pwNew" aria-label="비밀번호 표시/숨김"><i class="fas fa-eye" aria-hidden="true"></i></button>
+                  </div>
+                  <div class="mp-pw-strength" id="pwStrengthBar" aria-live="polite">
+                    <div class="mp-pw-strength__track"><div class="mp-pw-strength__fill" id="pwStrengthFill"></div></div>
+                    <span class="mp-pw-strength__label" id="pwStrengthLabel"></span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="pwConfirm">새 비밀번호 확인</label>
+                  <div class="mp-pw-input-wrap">
+                    <input type="password" id="pwConfirm" class="field__input" placeholder="새 비밀번호 다시 입력" autocomplete="new-password">
+                    <button type="button" class="mp-pw-toggle" data-target="pwConfirm" aria-label="비밀번호 표시/숨김"><i class="fas fa-eye" aria-hidden="true"></i></button>
+                  </div>
+                  <p class="field__error" id="pwMatchError" hidden>비밀번호가 일치하지 않습니다.</p>
+                </div>
+              </div>
+              <div class="mp-payment-form__actions">
+                <button type="button" class="btn-primary" id="pwStep1Next">다음 — 본인 인증</button>
+              </div>
+            </div>
+
+            <!-- STEP 2: 본인 인증 (3가지) -->
+            <div class="mp-pw-step" id="pwStep2" hidden>
+              <p class="mp-step-desc">아래 3가지 인증을 모두 완료해야 비밀번호가 변경됩니다.</p>
+
+              <!-- 인증 1: 사업자 진위 확인 -->
+              <div class="mp-auth-block" id="authBiz">
+                <div class="mp-auth-block__head">
+                  <span class="mp-auth-block__num">01</span>
+                  <div>
+                    <strong class="mp-auth-block__title">사업자 진위 확인</strong>
+                    <p class="mp-auth-block__desc">등록된 사업자등록번호로 진위 여부를 확인합니다.</p>
+                  </div>
+                  <span class="mp-auth-block__status" id="bizStatus"><span class="badge badge--gray">미인증</span></span>
+                </div>
+                <div class="mp-auth-block__body" id="bizAuthBody">
+                  <div class="field">
+                    <label class="field__label" for="bizNo">사업자등록번호</label>
+                    <div class="mp-auth-inline">
+                      <input type="text" id="bizNo" class="field__input" value="123-45-67890" readonly>
+                      <button type="button" class="btn-secondary" id="bizVerifyBtn">진위 확인</button>
+                    </div>
+                  </div>
+                  <p class="field__error" id="bizError" hidden>사업자 정보 확인에 실패했습니다. 고객센터에 문의해 주세요.</p>
+                </div>
+              </div>
+
+              <!-- 인증 2: 계좌 인증 -->
+              <div class="mp-auth-block" id="authBank">
+                <div class="mp-auth-block__head">
+                  <span class="mp-auth-block__num">02</span>
+                  <div>
+                    <strong class="mp-auth-block__title">계좌 인증</strong>
+                    <p class="mp-auth-block__desc">등록된 계좌로 1원 인증을 진행합니다.</p>
+                  </div>
+                  <span class="mp-auth-block__status" id="bankStatus"><span class="badge badge--gray">미인증</span></span>
+                </div>
+                <div class="mp-auth-block__body" id="bankAuthBody">
+                  <div class="field">
+                    <label class="field__label">인증 계좌</label>
+                    <p class="mp-auth-block__info">신한은행 110-123-456789</p>
+                  </div>
+                  <div class="field" id="bankCodeField" hidden>
+                    <label class="field__label" for="bankCode">입금 확인 코드 (4자리)</label>
+                    <div class="mp-auth-inline">
+                      <input type="text" id="bankCode" class="field__input" placeholder="입금된 금액의 끝 4자리" maxlength="4">
+                      <button type="button" class="btn-secondary" id="bankCodeConfirm">확인</button>
+                    </div>
+                    <p class="field__hint">1원이 입금되었습니다. 입금자명의 끝 4자리를 입력해 주세요.</p>
+                  </div>
+                  <button type="button" class="btn-ghost" id="bankSendBtn">1원 인증 요청</button>
+                  <p class="field__error" id="bankError" hidden>인증 코드가 일치하지 않습니다.</p>
+                </div>
+              </div>
+
+              <!-- 인증 3: 이메일 인증 -->
+              <div class="mp-auth-block" id="authEmail">
+                <div class="mp-auth-block__head">
+                  <span class="mp-auth-block__num">03</span>
+                  <div>
+                    <strong class="mp-auth-block__title">이메일 인증</strong>
+                    <p class="mp-auth-block__desc">등록된 이메일로 인증 코드를 발송합니다.</p>
+                  </div>
+                  <span class="mp-auth-block__status" id="emailStatus"><span class="badge badge--gray">미인증</span></span>
+                </div>
+                <div class="mp-auth-block__body" id="emailAuthBody">
+                  <div class="field">
+                    <label class="field__label">인증 이메일</label>
+                    <div class="mp-auth-inline">
+                      <input type="text" class="field__input" value="manager@koreaoffice.co.kr" readonly>
+                      <button type="button" class="btn-secondary" id="emailSendBtn">코드 발송</button>
+                    </div>
+                  </div>
+                  <div class="field" id="emailCodeField" hidden>
+                    <label class="field__label" for="emailCode">인증 코드 (6자리)</label>
+                    <div class="mp-auth-inline">
+                      <input type="text" id="emailCode" class="field__input" placeholder="이메일로 받은 6자리 코드" maxlength="6">
+                      <button type="button" class="btn-secondary" id="emailCodeConfirm">확인</button>
+                      <span class="mp-auth-timer" id="emailTimer">05:00</span>
+                    </div>
+                  </div>
+                  <p class="field__error" id="emailError" hidden>인증 코드가 일치하지 않습니다.</p>
+                </div>
+              </div>
+
+              <div class="mp-payment-form__actions">
+                <button type="button" class="btn-primary" id="pwStep2Confirm" disabled>비밀번호 변경 확정</button>
+                <button type="button" class="btn-ghost" id="pwStep2Back">이전</button>
+              </div>
+            </div>
+
+            <!-- STEP 3: 완료 -->
+            <div class="mp-pw-step" id="pwStep3" hidden>
+              <div class="mp-pw-done">
+                <div class="mp-pw-done__icon" aria-hidden="true"><i class="fas fa-check-circle"></i></div>
+                <h3 class="mp-pw-done__title">비밀번호가 변경되었습니다</h3>
+                <p class="mp-pw-done__desc">새 비밀번호로 다시 로그인해 주세요.<br>보안을 위해 모든 기기에서 자동으로 로그아웃됩니다.</p>
+                <button type="button" class="btn-primary" id="pwDoneBtn">확인</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ════════════════════════════════════
+           SECTION 5. 서브 계정 관리
+           ════════════════════════════════════ -->
+      <section class="mp-accordion" id="accordionSub" aria-labelledby="accordionSubTitle">
+        <button type="button" class="mp-accordion__trigger" id="accordionSubTitle"
+                aria-expanded="false" aria-controls="accordionSubBody"
+                data-accordion="accordionSub">
+          <span class="mp-accordion__trigger-left">
+            <span class="mp-accordion__icon"><i class="fas fa-users" aria-hidden="true"></i></span>
+            <span class="mp-accordion__label">서브 계정 관리</span>
+            <span class="mp-accordion__count" id="subCount">2 / 5개 사용 중</span>
+          </span>
+          <i class="fas fa-chevron-down mp-accordion__arrow" aria-hidden="true"></i>
+        </button>
+
+        <div class="mp-accordion__body" id="accordionSubBody" hidden>
+          <div class="mp-accordion__inner">
+
+            <p class="mp-sub-desc">부모 계정으로 최대 5개의 서브 계정을 생성·관리할 수 있습니다. 서브 계정은 주문·장바구니 기능을 독립적으로 사용하며, 결제 수단은 부모 계정 것을 공유합니다.</p>
+
+            <!-- 서브 계정 목록 -->
+            <div class="mp-sub-list" id="subAccountList" role="list">
+
+              <!-- 서브 계정 1 -->
+              <div class="mp-sub-item" data-sub-id="s1" role="listitem">
+                <div class="mp-sub-item__avatar" aria-hidden="true"><i class="fas fa-user"></i></div>
+                <div class="mp-sub-item__info">
+                  <strong class="mp-sub-item__name">구매팀 담당자 A</strong>
+                  <span class="mp-sub-item__id">koreaoffice_buy01</span>
+                  <span class="mp-sub-item__email">buy01@koreaoffice.co.kr</span>
+                </div>
+                <span class="badge badge--teal">활성</span>
+                <div class="mp-sub-item__actions">
+                  <button type="button" class="btn-ghost mp-sub-edit-btn" data-sub="s1" aria-label="서브 계정 편집"><i class="fas fa-pen" aria-hidden="true"></i> 편집</button>
+                  <button type="button" class="btn-danger mp-sub-delete-btn" data-sub="s1" aria-label="서브 계정 삭제"><i class="fas fa-trash" aria-hidden="true"></i> 삭제</button>
+                </div>
+              </div>
+
+              <!-- 서브 계정 2 -->
+              <div class="mp-sub-item" data-sub-id="s2" role="listitem">
+                <div class="mp-sub-item__avatar mp-sub-item__avatar--2" aria-hidden="true"><i class="fas fa-user"></i></div>
+                <div class="mp-sub-item__info">
+                  <strong class="mp-sub-item__name">총무팀 담당자 B</strong>
+                  <span class="mp-sub-item__id">koreaoffice_gen01</span>
+                  <span class="mp-sub-item__email">general@koreaoffice.co.kr</span>
+                </div>
+                <span class="badge badge--gray">비활성</span>
+                <div class="mp-sub-item__actions">
+                  <button type="button" class="btn-ghost mp-sub-edit-btn" data-sub="s2" aria-label="서브 계정 편집"><i class="fas fa-pen" aria-hidden="true"></i> 편집</button>
+                  <button type="button" class="btn-danger mp-sub-delete-btn" data-sub="s2" aria-label="서브 계정 삭제"><i class="fas fa-trash" aria-hidden="true"></i> 삭제</button>
+                </div>
+              </div>
+
+            </div><!-- /#subAccountList -->
+
+            <!-- 서브 계정 생성 폼 (기본 숨김) -->
+            <div class="mp-payment-form" id="subAddForm" hidden>
+              <p class="mp-payment-form__title"><i class="fas fa-user-plus" aria-hidden="true"></i> 서브 계정 생성</p>
+              <div class="mp-payment-form__fields">
+                <div class="field">
+                  <label class="field__label" for="subName">담당자 이름</label>
+                  <input type="text" id="subName" class="field__input" placeholder="예: 구매팀 김철수">
+                </div>
+                <div class="field">
+                  <label class="field__label" for="subId">아이디</label>
+                  <div class="mp-auth-inline">
+                    <input type="text" id="subId" class="field__input" placeholder="영문+숫자, 6~20자">
+                    <button type="button" class="btn-ghost" id="subIdCheck">중복 확인</button>
+                  </div>
+                  <p class="field__hint">부모 계정 아이디 앞에 자동으로 접두사가 붙습니다. (예: koreaoffice_xxx)</p>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="subEmail">이메일</label>
+                  <input type="email" id="subEmail" class="field__input" placeholder="업무용 이메일 주소">
+                </div>
+                <div class="field">
+                  <label class="field__label" for="subPw">초기 비밀번호</label>
+                  <input type="password" id="subPw" class="field__input" placeholder="영문+숫자+특수문자 8자 이상">
+                  <p class="field__hint">생성 후 해당 담당자에게 초기 비밀번호를 안내해 주세요.</p>
+                </div>
+              </div>
+              <div class="mp-payment-form__actions">
+                <button type="button" class="btn-secondary" id="subAddSubmit">계정 생성</button>
+                <button type="button" class="btn-ghost" id="subAddCancel">취소</button>
+              </div>
+            </div>
+
+            <!-- 서브 계정 편집 폼 (기본 숨김) -->
+            <div class="mp-payment-form" id="subEditForm" hidden>
+              <p class="mp-payment-form__title"><i class="fas fa-user-edit" aria-hidden="true"></i> 서브 계정 편집</p>
+              <div class="mp-payment-form__fields">
+                <div class="field">
+                  <label class="field__label" for="subEditName">담당자 이름</label>
+                  <input type="text" id="subEditName" class="field__input">
+                </div>
+                <div class="field">
+                  <label class="field__label" for="subEditEmail">이메일</label>
+                  <input type="email" id="subEditEmail" class="field__input">
+                </div>
+                <div class="field">
+                  <label class="field__label" for="subEditStatus">계정 상태</label>
+                  <select id="subEditStatus" class="field__select">
+                    <option value="active">활성</option>
+                    <option value="inactive">비활성</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="subEditPw">비밀번호 초기화 (선택)</label>
+                  <input type="password" id="subEditPw" class="field__input" placeholder="입력 시 비밀번호 초기화">
+                  <p class="field__hint">비워두면 기존 비밀번호가 유지됩니다.</p>
+                </div>
+              </div>
+              <div class="mp-payment-form__actions">
+                <button type="button" class="btn-primary" id="subEditSubmit">저장</button>
+                <button type="button" class="btn-ghost" id="subEditCancel">취소</button>
+              </div>
+            </div>
+
+            <!-- 서브 계정 추가 버튼 -->
+            <button type="button" class="mp-payment-add-btn" id="subAddToggle">
+              <i class="fas fa-user-plus" aria-hidden="true"></i> 서브 계정 추가
+            </button>
+
+            <!-- 한도 초과 안내 (5개 가득 찼을 때 표시) -->
+            <p class="mp-sub-limit-notice" id="subLimitNotice" hidden>
+              <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+              서브 계정은 최대 5개까지 생성 가능합니다. 기존 계정을 삭제한 후 추가하세요.
+            </p>
+
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /.mp-body -->
+  </div><!-- /.mp-layout -->
+</main>
+
+
+<!-- ═══════════════════════════════════════════
+     삭제 확인 모달 (카드 / 계좌 / 서브계정 공용)
+     ═══════════════════════════════════════════ -->
+<div class="mp-modal-backdrop" id="deleteModal" hidden role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+  <div class="mp-modal">
+    <div class="mp-modal__head">
+      <strong class="mp-modal__title" id="deleteModalTitle">삭제 확인</strong>
+      <button type="button" class="mp-modal__close" id="deleteModalClose" aria-label="모달 닫기"><i class="fas fa-times" aria-hidden="true"></i></button>
+    </div>
+    <div class="mp-modal__body">
+      <p class="mp-modal__msg" id="deleteModalMsg">정말로 삭제하시겠습니까?</p>
+    </div>
+    <div class="mp-modal__foot">
+      <button type="button" class="btn-danger" id="deleteModalConfirm">삭제</button>
+      <button type="button" class="btn-ghost" id="deleteModalCancel">취소</button>
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{fragments/quick :: quick}"></div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script th:src="@{/js/fragments/mypage-sidebar.js}"></script>
+<script th:src="@{/js/mypage.js}"></script>
+
+</body>
+</html>

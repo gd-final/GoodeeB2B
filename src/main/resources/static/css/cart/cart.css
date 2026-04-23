@@ -1,0 +1,851 @@
+/* ================================================================
+   cart.css
+   ================================================================ */
+
+:root {
+  --p-ink:      #1c3d5a;
+  --p-blue:     #0070c0;
+  --p-blue-dk:  #005b9e;
+  --p-text:     #1e2a38;
+  --p-sub:      #4a5568;
+  --p-muted:    #7a8696;
+  --p-white:    #ffffff;
+  --p-surface:  #eef2f6;
+  --p-border:   #d7dee8;
+  --p-border-h: #c3cedb;
+  --p-red:      #b7433b;
+  --ff: 'Apple SD Gothic Neo', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+  --s-xs: 0 1px 2px rgba(28,61,90,.05);
+  --r4: 4px; --r6: 6px; --r8: 8px;
+  --t: all .14s ease;
+  --gh-h: 68px; --cat-h: 44px;
+}
+
+* { box-sizing: border-box; }
+
+/* ── 레이아웃 ── */
+.mp-layout {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 28px; align-items: start;
+}
+.page-content {
+  max-width: 1320px; margin: 0 auto;
+  padding: 32px 24px 72px; font-family: var(--ff);
+}
+.cart-page { min-height: calc(100vh - var(--gh-h) - var(--cat-h)); }
+.cart-section { min-width: 0; }
+
+/* ── 카트 콘텐츠 레이아웃 (목록 + 주문 패널) ── */
+.cart-content-layout {
+  display: grid;
+  grid-template-columns: 750px 254px;
+  gap: 20px;
+  align-items: start;
+  min-height: calc(100vh - var(--gh-h) - var(--cat-h) - 600px);
+}
+.cart-list-area { min-width: 0; }
+
+/* ── 브레드크럼 ── */
+.breadcrumb { margin-bottom: 20px; }
+.breadcrumb__list {
+  display: flex; align-items: center; gap: 6px;
+  list-style: none; font-size: 13px; color: var(--p-muted);
+}
+.breadcrumb__list li + li::before { content: '/'; color: var(--p-border-h); margin-right: 6px; }
+.breadcrumb__list a { color: var(--p-sub); transition: var(--t); text-decoration: none; }
+.breadcrumb__list a:hover { color: var(--p-blue); }
+.breadcrumb__list [aria-current] { color: var(--p-text); font-weight: 600; }
+
+/* ── 페이지 타이틀 ── */
+.page-title-row { margin-bottom: 20px; }
+.page-title { font-size: 22px; font-weight: 800; color: var(--p-text); letter-spacing: -.3px; margin: 0; }
+.page-title-sub { font-size: 13.5px; color: var(--p-muted); margin: 4px 0 0; }
+
+/* ── sr-only ── */
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.min-qty {
+  margin-left: 180px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--p-text);
+  white-space: nowrap;
+}
+
+/* ── 빈 장바구니 ── */
+.cart-empty {
+  min-height: calc(100vh - var(--gh-h) - var(--cat-h) - 345px);
+  border: 1px dashed var(--p-border-h);
+  border-radius: var(--r6); background: #fbfcfe;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 8px;
+}
+.cart-empty i { font-size: 30px; color: #8da0b6; }
+.cart-empty__title { margin: 0; font-size: 14px; font-weight: 700; color: var(--p-text); }
+.cart-empty__desc  { margin: 0; font-size: 12.5px; color: var(--p-sub); }
+.cart-go-btn {
+  margin-top: 8px; display: inline-flex; align-items: center;
+  height: 36px; padding: 0 18px;
+  border: 1px solid var(--p-blue); border-radius: var(--r4);
+  background: var(--p-blue); color: #fff;
+  font-size: 13px; font-weight: 700; text-decoration: none; transition: var(--t);
+}
+
+.cart-empty--inline {
+  display: none;
+  opacity: 0;
+  width: 750px;
+  min-height: 395px;
+  border: 1px dashed var(--p-border-h);
+  border-radius: var(--r6);
+  background: #fbfcfe;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: opacity .35s ease;
+}
+
+.cart-empty--inline.is-visible {
+  display: flex;
+}
+
+.cart-empty--inline.is-animated {
+  opacity: 1;
+}
+JS — dele
+.cart-go-btn:hover { background: var(--p-blue-dk); border-color: var(--p-blue-dk); }
+
+/* ── 툴 버튼 ── */
+.cart-tool-btn {
+  height: 30px; padding: 0 12px;
+  border: 1px solid var(--p-border-h); border-radius: var(--r4);
+  background: var(--p-white); color: var(--p-sub);
+  font-size: 12px; font-weight: 700; cursor: pointer; transition: var(--t);
+}
+.cart-tool-btn:hover { border-color: #9eb8d3; color: var(--p-blue-dk); background: #f4f9ff; }
+.cart-tool-btn:disabled { opacity: .5; cursor: not-allowed; }
+.cart-tool-btn--danger { border-color: #e3b9b4; color: #9d3f37; background: #fff4f3; }
+.cart-tool-btn--danger:hover { border-color: #d89f98; color: #8a302a; background: #ffe9e7; }
+
+/* ── 액션 바 ── */
+.cart-action-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; margin-bottom: 10px;
+  background: var(--p-white); border: 1px solid var(--p-border); border-radius: var(--r6);
+  width: 750px;
+}
+.cart-check-all {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 13px; font-weight: 700; color: var(--p-sub);
+  cursor: pointer; user-select: none;
+}
+.cart-check-all input[type="checkbox"] {
+  width: 15px; height: 15px; margin: 0; cursor: pointer; accent-color: var(--p-blue);
+}
+.cart-action-bar__right { display: flex; gap: 8px; }
+
+/* ── 그룹 목록 ── */
+.cart-group-list {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-direction: column; gap: 10px;
+}
+
+/* ── 카드 그룹 ── */
+.cart-group {
+  background: var(--p-white);
+  border: 1px solid #c7d4e8;
+  border-radius: 10px;
+  box-shadow: var(--s-xs);
+  transition: border-color .14s ease;
+  width: 750px;
+}
+.cart-group:has(.cart-product-check:checked) {
+  border-color: #6fa3d0;
+  box-shadow: 0 2px 10px rgba(0,112,192,.1);
+}
+
+/* ══ 좌우 분할 레이아웃 ══ */
+.cart-layout {
+  display: grid;
+  grid-template-columns: 540px 210px;
+  width: 750px;
+}
+
+/* ── 좌측 ── */
+.cart-left {
+  width: 540px;
+  border-right: 1px solid #d8e4f0;
+  display: flex; flex-direction: column;
+}
+
+/* 상품 헤더 */
+.cart-prod-header {
+  display: flex; align-items: center; gap: 14px;
+  padding: 18px 14px 18px 18px;
+  border-bottom: 1px solid #e8ecf2;
+  flex-shrink: 0;
+  border-radius: 10px 10px 0 0;
+}
+
+/* 체크박스 */
+.cart-card__check {
+  display: flex; align-items: center; cursor: pointer; flex-shrink: 0;
+}
+.cart-card__check input[type="checkbox"] {
+  width: 15px; height: 15px; margin: 0; cursor: pointer; accent-color: var(--p-blue);
+}
+
+/* 썸네일 */
+.cart-card__thumb {
+  width: 58px; height: 58px; flex-shrink: 0;
+  border: 1px solid var(--p-border); border-radius: var(--r6);
+  background: var(--p-surface);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; color: var(--p-muted); font-size: 22px;
+  text-decoration: none; transition: var(--t);
+}
+.cart-card__thumb:hover { border-color: var(--p-border-h); }
+.cart-card__thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+/* 상품명 */
+.cart-card__name-wrap {
+  min-width: 0; flex: 1;
+  display: flex; flex-direction: column; gap: 3px;
+}
+.cart-card__category { margin: 0; font-size: 11px; color: var(--p-muted); font-weight: 600; }
+.cart-card__name {
+  font-size: 13.5px; font-weight: 700; color: var(--p-text);
+  text-decoration: none; transition: var(--t);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cart-card__name:hover { color: var(--p-blue); }
+
+/* 상품 메타 (단가 + 할인) */
+.cart-prod-meta {
+  display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; margin-top: 4px;
+}
+.cart-prod-meta__price { font-size: 13px; font-weight: 800; color: var(--p-text); white-space: nowrap; }
+.cart-prod-meta__origin { font-size: 11px; color: var(--p-muted); text-decoration: line-through; white-space: nowrap; }
+.cart-prod-meta__badge {
+  font-size: 11px; font-weight: 800; color: #b7433b;
+  background: #fff1ef; border: 1px solid #f5c6c2;
+  border-radius: var(--r4); padding: 1px 5px; white-space: nowrap; flex-shrink: 0;
+}
+
+/* 수량별 단가 툴팁 */
+.cart-tier-sep {
+  width: 1px; height: 12px;
+  background: #c8d3df; flex-shrink: 0; margin-right: 5px;
+}
+.cart-tier-wrap { position: relative; display: inline-flex; align-items: center; }
+.cart-tier-btn {
+  display: inline-flex; align-items: center; gap: 3px;
+  border: none; background: transparent;
+  color: var(--p-muted); cursor: pointer;
+  font-size: 13px; padding: 0; transition: var(--t);
+  white-space: nowrap; line-height: 1;
+}
+.cart-tier-btn i { font-size: 13px; line-height: 1; display: flex; align-items: center; }
+.cart-tier-btn .cart-tier-label { font-size: 11px; font-weight: 700; color: var(--p-muted); transition: var(--t); }
+.cart-tier-btn:hover { color: var(--p-blue); }
+.cart-tier-btn:hover .cart-tier-label { color: var(--p-blue); }
+.cart-tier-tooltip {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  min-width: 200px;
+  background: var(--p-ink);
+  border-radius: var(--r6);
+  padding: 10px 12px;
+  box-shadow: 0 6px 18px rgba(28,61,90,.22);
+}
+.cart-tier-wrap:hover .cart-tier-tooltip,
+.cart-tier-btn:focus + .cart-tier-tooltip { display: block; }
+.cart-tier-tooltip::before {
+  content: ''; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+  border: 5px solid transparent; border-bottom-color: var(--p-ink);
+}
+.cart-tier-tooltip__title { margin: 0 0 6px; font-size: 11.5px; font-weight: 800; color: rgba(255,255,255,.7); }
+.cart-tier-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.cart-tier-table th, .cart-tier-table td { padding: 3px 6px; text-align: left; color: #fff; }
+.cart-tier-table thead th { color: rgba(255,255,255,.6); font-weight: 700; }
+.cart-tier-table tbody tr + tr td { border-top: 1px solid rgba(255,255,255,.08); }
+
+/* ── 옵션 헤더 (고정) ── */
+.cart-opt-head {
+  display: grid;
+  grid-template-columns: 200px 100px 130px 100px;
+  flex-shrink: 0;
+  background: #edf0f6;
+  border-bottom: 1px solid #dde3ec;
+}
+.cart-opt-head span {
+  padding: 7px 12px;
+  font-size: 11px; font-weight: 700; color: #4a5e72;
+  text-align: center;
+}
+
+/* ── 옵션 행 영역 ── */
+.cart-opt-body { overflow-y: auto; max-height: 108px; }
+.cart-opt-body::-webkit-scrollbar { width: 4px; height: 4px; }
+.cart-opt-body::-webkit-scrollbar-track { background: #f4f6f9; }
+.cart-opt-body::-webkit-scrollbar-thumb { background: #c8d3df; border-radius: 4px; }
+.cart-opt-body::-webkit-scrollbar-corner { background: #f4f6f9; }
+
+/* 옵션 행 */
+.cart-opt-row {
+  display: grid;
+  grid-template-columns: 200px 100px 130px 100px;
+  align-items: center;
+  border-bottom: 1px solid #e8ecf2;
+  min-height: 36px;
+  background: #fff;
+}
+.cart-opt-row > div { padding: 6px 12px; text-align: center; }
+.cart-opt-row--empty { background: #fafbfc; }
+.cart-opt-row--empty > div { min-height: 36px; }
+.cart-opt-row__name { font-size: 11px; font-weight: 400; color: var(--p-text); }
+.cart-opt-row__no-opt { color: #999; }
+.cart-detail-table__add-price { font-weight: 700; font-size: 11px; }
+.cart-detail-table__add-price span:not(.cart-detail-table__muted) { color: #d64545; font-size: 11px; }
+.cart-detail-table__muted { color: #b0bcc8; font-size: 11px; }
+.cart-opt-row__sub { font-weight: 700; color: var(--p-text); font-size: 11px; }
+
+/* 수량 조절 */
+.cart-qty-ctrl {
+  display: inline-flex; align-items: center;
+  border: 1px solid var(--p-border-h); border-radius: var(--r4);
+  overflow: hidden; height: 26px; margin: 0 auto;
+}
+.cart-qty-ctrl__btn {
+  width: 24px; height: 100%; border: none;
+  background: var(--p-surface); color: var(--p-sub);
+  font-size: 14px; font-weight: 700; cursor: pointer; transition: var(--t);
+}
+.cart-qty-ctrl__btn:hover { background: #dce8f4; color: var(--p-blue-dk); }
+.cart-qty-ctrl__input {
+  width: 38px; height: 100%; border: none;
+  border-left: 1px solid var(--p-border); border-right: 1px solid var(--p-border);
+  text-align: center; font-size: 12px; font-weight: 700;
+  color: var(--p-text); outline: none; -moz-appearance: textfield;
+}
+.cart-qty-ctrl__input::-webkit-outer-spin-button,
+.cart-qty-ctrl__input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+.min-qty {
+  margin-left: 10px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--p-text);
+  white-space: nowrap;
+}
+
+/* ── 우측 패널 ── */
+.cart-right { display: flex; flex-direction: column;  width: 210px; }
+.cart-right__top { display: flex; justify-content: flex-end; padding: 10px 12px 0; }
+
+/* 삭제 버튼 */
+.cart-card__del-btn {
+  width: 28px; height: 28px;
+  border: 1px solid var(--p-border); border-radius: var(--r4);
+  background: var(--p-white); color: var(--p-muted);
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 12px; transition: var(--t);
+}
+.cart-card__del-btn:hover { border-color: #e3b9b4; background: #fff4f3; color: var(--p-red); }
+
+/* 가격 행 목록 */
+.cart-right__rows { flex: 1; display: flex; flex-direction: column; padding: 8px 14px 0; }
+.cart-right__row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 7px 0; border-bottom: 1px solid #e8ecf2;
+}
+.cart-right__row:last-child { border-bottom: none; }
+.cart-right__lbl { font-size: 11.5px; font-weight: 700; color: #6a86a0; }
+.cart-right__val { font-size: 13px; font-weight: 800; color: var(--p-text); }
+.cart-right__vat { font-size: 10px; color: #a0b4c8; font-weight: 500; font-style: normal; }
+.cart-right__row--subtotal .cart-right__lbl { color: #4a6a88; }
+.cart-right__row--subtotal .cart-detail-table__foot-val { font-size: 14px; font-weight: 800; color: var(--p-text); }
+
+/* 총 구매금액 */
+.cart-right__total {
+  margin: 0 14px; padding: 10px 0 14px;
+  border-top: 1px solid #dde3ec;
+  display: flex; flex-direction: column; gap: 3px;
+  border-radius: 0 0 10px 0;
+}
+.cart-right__total-lbl {
+  font-size: 12px; font-weight: 800; color: #6a86a0;
+  display: flex; justify-content: space-between;
+}
+.cart-right__total-val { font-size: 16px; font-weight: 700; color: #d64545; text-align: right; line-height: 1.2; }
+
+/* JS 타겟용 */
+.cart-detail-table__foot-val { font-size: 13px; font-weight: 800; color: var(--p-text); }
+.cart-detail-table__foot-total-val { font-size: 16px; font-weight: 700; color: #d64545; }
+
+/* ══════════════════════════════════
+   주문 예상 금액 패널 (sticky)
+══════════════════════════════════ */
+.order-summary {
+  position: sticky;
+  top: calc(var(--gh-h) + var(--cat-h) + 24px);
+  max-height: calc(100vh - var(--gh-h) - var(--cat-h) - 32px);
+  overflow-y: auto;
+  background: var(--p-white);
+  border: 1px solid #c7d4e8;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(28,61,90,.08);
+  width: 254px;
+}
+.order-summary__title {
+  font-size: 14px; font-weight: 800; color: var(--p-text);
+  padding: 14px 16px 12px; border-bottom: 1px solid #e8ecf2;
+}
+.order-summary__rows { padding: 12px 16px 4px; display: flex; flex-direction: column; }
+.os-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 7px 0; border-bottom: 1px solid #f0f3f7; font-size: 13px;
+}
+.os-row:last-child { border-bottom: none; }
+.os-row__lbl { color: #6a86a0; font-weight: 600; }
+.os-row__val { font-weight: 700; color: var(--p-text); }
+.os-row__val--discount { color: #2F7DBA; font-weight: 800; }
+.order-summary__divider { height: 1px; background: #dde3ec; margin: 4px 16px; }
+.order-summary__total { padding: 10px 16px 6px; text-align: right; }
+.order-summary__total-vat { font-size: 11px; color: #6a86a0; font-weight: 700; margin-bottom: 4px; }
+.order-summary__total-val { font-size: 22px; font-weight: 900; color: #d64545; line-height: 1.1; }
+.order-summary__btn-wrap { padding: 8px 16px 16px; }
+.order-summary__btn {
+  width: 100%; height: 44px; border: none; border-radius: var(--r6);
+  background: var(--p-blue); color: #fff;
+  font-size: 13px; font-weight: 800; cursor: pointer; transition: var(--t);
+}
+.order-summary__btn:hover { background: var(--p-blue-dk); }
+.order-summary__btn:disabled { background: #c0cdd9; cursor: not-allowed; }
+
+/* ── 토스트 ── */
+.cart-toast {
+  position: fixed; left: 50%; bottom: 28px;
+  transform: translateX(-50%) translateY(80px);
+  z-index: 1100;
+  background: var(--p-ink); color: var(--p-white);
+  padding: 12px 20px; border-radius: var(--r8);
+  display: flex; align-items: center; gap: 10px;
+  font-size: 14px; font-weight: 600;
+  box-shadow: 0 6px 20px rgba(28,61,90,.18);
+  transition: transform .25s ease, opacity .25s ease;
+  opacity: 0; white-space: nowrap; pointer-events: none;
+}
+.cart-toast.is-visible { transform: translateX(-50%) translateY(0); opacity: 1; }
+.cart-toast i { color: #4ade80; font-size: 16px; }
+.cart-toast.is-success i { color: #4ade80; }
+.cart-toast.is-error i { color: #f87171; }
+.cart-toast.is-warning i { color: #fbbf24; }
+
+[hidden] { display: none !important; }
+
+/* ══════════════════════════════════════════
+   같이 보면 좋은 상품 캐러셀
+══════════════════════════════════════════ */
+.ad-carousel-section {
+  margin-top: 80px;
+  opacity: 1;
+  transition: opacity .35s ease;
+}
+
+.ad-carousel-section.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ad-carousel-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 750px;   /* 선 길이 = 헤더 폭 */
+  margin: 0 auto 24px;
+  padding-bottom: 16px;
+  position: relative;
+}
+
+.ad-carousel-header::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 40px;
+  height: 2px;            /* 선 두께 */
+  background: var(--p-blue);    /* 선 색상 - product-list와 같은 값으로 교체 */
+}
+
+.ad-carousel-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--p-text);
+  letter-spacing: -.3px;
+  text-align: center;
+}
+
+/* 광고 아이콘 + 텍스트 */
+.ad-tooltip-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.ad-ad-icon {
+  font-size: 13px;
+  color: var(--p-muted);
+  line-height: 1;
+}
+
+.ad-ad-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--p-muted);
+}
+
+.ad-tooltip-wrap:hover .ad-ad-icon,
+.ad-tooltip-wrap:hover .ad-ad-label {
+  color: var(--p-blue);
+}
+
+.ad-tooltip {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  width: 230px;
+  background: var(--p-ink);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  border-radius: var(--r6);
+  padding: 8px 12px;
+  box-shadow: 0 4px 14px rgba(28,61,90,.22);
+  white-space: normal;
+}
+
+.ad-tooltip::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-bottom-color: var(--p-ink);
+}
+
+.ad-tooltip-wrap:hover .ad-tooltip {
+  display: block;
+}
+
+/* 캐러셀 전체 래퍼 */
+.ad-carousel-track-wrap {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  align-items: center;
+  column-gap: 12px;
+  width: 100%;
+}
+
+/* 화살표 버튼 */
+.ad-carousel-arrow {
+  width: 32px;
+  height: 32px;
+  justify-self: center;
+  align-self: center;
+  flex-shrink: 0;
+  border: 1px solid var(--p-border-h);
+  border-radius: 50%;
+  background: var(--p-white);
+  color: var(--p-sub);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 13px;
+  transition: var(--t);
+  z-index: 2;
+}
+
+.ad-carousel-arrow--prev,
+.ad-carousel-arrow--next {
+  margin: 0;
+}
+
+.ad-carousel-arrow:hover {
+  border-color: var(--p-blue);
+  color: var(--p-blue);
+  background: #f0f7ff;
+}
+
+.ad-carousel-arrow:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+/* 트랙 */
+.ad-carousel-track {
+  display: flex;
+  gap: 14px;
+  overflow: hidden;
+  min-width: 0;
+  scroll-behavior: smooth;
+}
+
+/* 카드 크기 축소 */
+.ad-card {
+  flex: 0 0 calc((100% - 42px) / 4);
+  max-width: calc((100% - 42px) / 4);
+  height: 238px;
+  background: var(--p-white);
+  border: 1px solid var(--p-border);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: var(--t);
+}
+
+.ad-card:hover {
+  box-shadow: 0 4px 16px rgba(28,61,90,.10);
+  border-color: var(--p-border-h);
+}
+
+/* 이미지+하트 버튼 영역 */
+.ad-card__media {
+  position: relative;
+  flex: 0 0 62%;
+  overflow: hidden;
+  background: var(--p-surface);
+}
+
+/* 이미지 링크 */
+.ad-card__img-wrap {
+  display: block;
+  width: 100%;
+  height: 100%;
+  text-decoration: none;
+}
+
+/* 썸네일 */
+.ad-card__thumb {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  color: var(--p-ink);
+}
+
+.ad-card__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ad-card__thumb i {
+  opacity: .3;
+}
+
+/* 찜 버튼 */
+.ad-card__wish-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.9);
+  border: 1.5px solid var(--p-border-h);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--p-muted);
+  box-shadow: 0 2px 6px rgba(28,61,90,.1);
+  transition: var(--t);
+  z-index: 3;
+  padding: 0;
+}
+
+.ad-card__wish-btn:hover {
+  border-color: #c0392b;
+  color: #c0392b;
+}
+
+.ad-card__wish-btn.is-active {
+  border-color: #c0392b;
+  color: #c0392b;
+  background: #fff5f5;
+}
+
+.ad-card__wish-btn i {
+  pointer-events: none;
+}
+
+/* 본문 */
+.ad-card__body {
+  flex: 1 1 auto;              /* 여기 수정 */
+  min-height: 0;               /* 추가 */
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  box-sizing: border-box;      /* 추가 */
+}
+
+.ad-card__cat {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--p-muted);
+  text-transform: uppercase;
+  letter-spacing: .4px;
+}
+
+.ad-card__name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--p-text);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ad-card__name a {
+  color: inherit;
+  text-decoration: none;
+  transition: var(--t);
+}
+
+.ad-card__name a:hover {
+  color: var(--p-blue);
+}
+
+.ad-card__price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  margin-top: auto;
+  flex-wrap: wrap;
+}
+
+.ad-card__price-label {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--p-blue);
+}
+
+.ad-card__price {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--p-red);
+  letter-spacing: -.3px;
+}
+
+.ad-card__price-original {
+  font-size: 10px;
+  color: var(--p-muted);
+  text-decoration: line-through;
+}
+/* ══════════════════════════════════════════
+   찜 폴더 모달 (캐러셀용)
+══════════════════════════════════════════ */
+.wish-modal {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 420px; z-index: 500; pointer-events: none;
+}
+.wish-modal.is-open { pointer-events: auto; }
+.wish-modal__dialog {
+  background: var(--p-white); border-radius: 10px 10px 0 0;
+  padding: 16px; max-height: 340px; overflow-y: auto;
+  box-shadow: 0 -4px 20px rgba(28,61,90,.12);
+  transform: translateY(100%); transition: transform .3s ease;
+}
+.wish-modal.is-open .wish-modal__dialog { transform: translateY(0); }
+.wish-modal__head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 12px; font-size: 15px; font-weight: 800; color: var(--p-text);
+}
+.wish-modal__close {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--p-surface); border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; color: var(--p-sub); transition: var(--t); font-family: var(--ff);
+}
+.wish-modal__close:hover { background: var(--p-border); color: var(--p-text); }
+.wish-modal__list { display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; }
+
+.wish-folder-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  border-radius: 7px; border: 1.5px solid var(--p-border);
+  background: var(--p-white); cursor: pointer; font-size: 14px; font-weight: 600;
+  color: var(--p-text); transition: var(--t); font-family: var(--ff); width: 100%;
+}
+.wish-folder-item:hover { border-color: var(--p-blue); color: var(--p-blue); background: #eff6ff; }
+.wish-folder-item i { color: var(--p-blue); font-size: 16px; }
+.wish-folder-default {
+  margin-left: auto; font-size: 11px; font-weight: 700;
+  color: var(--p-white); background: var(--p-blue); padding: 2px 8px; border-radius: 999px;
+}
+
+.wish-folder-new-btn {
+  display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 10px;
+  padding: 10px 12px; border-radius: 7px; border: 1.5px dashed var(--p-border-h);
+  background: var(--p-white); cursor: pointer; font-size: 14px; font-weight: 600;
+  color: var(--p-muted); transition: var(--t); font-family: var(--ff);
+}
+.wish-folder-new-btn:hover { border-color: var(--p-blue); color: var(--p-blue); background: #eff6ff; }
+.wish-folder-new-btn i { font-size: 13px; }
+
+.wish-folder-create { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.wish-folder-create__input {
+  width: 100%; height: 38px; padding: 0 12px;
+  border: 1.5px solid var(--p-border-h); border-radius: 5px;
+  font-size: 14px; font-family: var(--ff); color: var(--p-text);
+  outline: none; transition: var(--t);
+}
+.wish-folder-create__input:focus { border-color: var(--p-blue); box-shadow: 0 0 0 3px rgba(0,112,192,.10); }
+.wish-folder-create__btns { display: flex; gap: 8px; }
+
+.btn-primary {
+  background: var(--p-blue); color: var(--p-white);
+  height: 38px; padding: 0 18px; border-radius: 3px;
+  font-size: 13px; font-weight: 700; border: none; cursor: pointer;
+  transition: var(--t); display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--ff); flex: 1;
+}
+.btn-primary:hover { background: var(--p-blue-dk); }
+
+.btn-ghost {
+  background: transparent; color: var(--p-sub);
+  height: 38px; padding: 0 14px; border-radius: 3px;
+  font-size: 13px; font-weight: 600; border: 1.5px solid var(--p-border-h);
+  cursor: pointer; transition: var(--t); display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--ff); flex: 1;
+}
+.btn-ghost:hover { background: var(--p-surface); }

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+    <title>FAQ 수정 - TradeHub Supply</title>
+
+    <th:block th:fragment="extraHead">
+        <link href="../../css/cs/cs-common.css" rel="stylesheet" th:href="@{/css/cs/cs-common.css}">
+        <link href="../../css/cs/faq/faq_update.css" rel="stylesheet" th:href="@{/css/cs/faq/faq_update.css}">
+        <script defer src="../../js/cs/v3-common.js" th:src="@{/js/cs/v3-common.js}"></script>
+        <script defer src="../../js/cs/faq/faq_update.js" th:src="@{/js/cs/faq/faq_update.js}"></script>
+    </th:block>
+</head>
+<body>
+<main class="page-content">
+    <nav aria-label="현재 위치" class="breadcrumb">
+        <ol class="breadcrumb__list">
+            <li><a href="/test" th:href="@{/test}">홈</a></li>
+            <li><a href="/cs" th:href="@{/cs}">고객센터</a></li>
+            <li><a href="/cs/faq" th:href="@{/cs/faq}">FAQ</a></li>
+            <li aria-current="page">FAQ 수정</li>
+        </ol>
+    </nav>
+
+    <div class="page-title-row">
+        <h1 class="page-title">FAQ 수정</h1>
+        <p class="page-title-sub">기존 FAQ 내용을 최신 정책과 운영 기준에 맞게 수정합니다.</p>
+    </div>
+
+    <form class="faqw-form panel" method="post" th:action="@{/cs/admin/faq/update}">
+        <input type="hidden" name="faqId" th:value="${faq.faqId}">
+        <div class="faqw-form__grid">
+            <div class="faqw-form__label">카테고리</div>
+            <div class="faqw-form__control faqw-form__control--type">
+                <div class="field">
+                    <label class="field__label" for="faqCategory">FAQ 카테고리</label>
+                    <select class="field__select" id="faqCategory" name="tag" th:field="*{faq.tag}">
+                        <option th:selected="${faq.tag == 'PRODUCT'}" value="PRODUCT">제품</option>
+                        <option th:selected="${faq.tag == 'ORDER'}" value="ORDER">주문</option>
+                        <option th:selected="${faq.tag == 'PAYMENT'}" value="PAYMENT">결제</option>
+                        <option th:selected="${faq.tag == 'DELIVERY'}" value="DELIVERY">배송</option>
+                        <option th:selected="${faq.tag == 'SERVICE'}" value="SERVICE">쇼핑몰이용</option>
+
+                    </select>
+                </div>
+            </div>
+
+            <div class="faqw-form__label">질문</div>
+            <div class="faqw-form__control">
+                <div class="field">
+                    <label class="field__label" for="faqQuestion">질문 입력</label>
+                    <input class="field__input"
+                           data-question-input
+                           id="faqQuestion"
+                           maxlength="120"
+                           name="question"
+                           th:value="${faq.question}"
+                           type="text">
+                    <div class="faqw-form__meta">
+                        <span class="field__hint">고객 검색 문장과 가깝게 유지하면 더 쉽게 찾을 수 있습니다.</span>
+                        <span class="faqw-form__counter" data-question-counter>0 / 120</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="faqw-form__label">답변</div>
+            <div class="faqw-form__control">
+                <div class="field">
+                    <label class="field__label" for="faqAnswer">답변 내용</label>
+                    <textarea class="field__textarea faqw-form__textarea"
+                              data-answer-input
+                              id="faqAnswer"
+                              maxlength="2000"
+                              name="description"
+                              th:text="${faq.description}"></textarea>
+                    <div class="faqw-form__meta">
+                        <span class="field__hint">고객이 바로 이해할 수 있도록 문장을 짧고 명확하게 정리해 주세요.</span>
+                        <span class="faqw-form__counter" data-answer-counter>0 / 2000</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="faqw-actions" >
+            <button class="btn-primary" type="submit">수정 완료</button>
+            <a class="btn-secondary" th:href="@{/cs/faq}">취소</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

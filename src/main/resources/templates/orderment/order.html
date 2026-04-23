@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ko"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+    <title>주문서- TradeHub Supply</title>
+    <th:block th:fragment="extraHead">
+    <link href="../../css/orderment/order.css" rel="stylesheet" th:href="@{/css/orderment/order.css}">
+    <link href="../../css/product/product-detail.css" rel="stylesheet" th:href="@{/css/product/product-detail.css}">
+    <link href="../../css/quote-modal/quote-modal.css" rel="stylesheet" th:href="@{/css/quote-modal/quote-modal.css}">
+    <style>
+        .estimate-detail-modal--readonly .est-input[readonly],
+        .estimate-detail-modal--readonly .estimate-request-textarea[readonly] {
+            cursor: default;
+        }
+
+        .estimate-detail-modal--readonly .event-date-wrapper__input input[disabled],
+        .estimate-detail-modal--readonly .notify-option__check input[disabled] {
+            opacity: 1;
+            cursor: default;
+        }
+    </style>
+    <script src="https://cdn.portone.io/v2/browser-sdk.js"></script>
+    <script defer src="../../js/cs/v3-common.js" th:src="@{/js/cs/v3-common.js}"></script>
+    <script defer src="../../js/orderment/order.js" th:src="@{/js/orderment/order.js}"></script>
+    <script defer src="//t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+    <script defer src="../../js/api/address-search.js" th:src="@{/js/api/address-search.js}"></script>
+    </th:block>
+</head>
+<body>
+<main class="page-content"
+      data-order-page
+      th:attr="data-portone-store-id=${portOneStoreId},
+             data-portone-channel-key=${portOneChannelKey},
+             data-estimate-id=${estimate.estimateId},
+             data-order-name=${estimate.productName},
+             data-total-amount=${estimate.finalTotalPrice ?: estimate.totalPrice},
+             data-buyer-name=${estimate.managerName},
+             data-buyer-email=${buyerEmail},
+             data-supply-price=${estimate.supplyPrice},
+             data-vat=${estimate.vat},
+             data-sale-price=${estimate.salePrice},
+             data-multi-delivery=${multiDelivery}">
+    <div class="page-container">
+    <nav aria-label="현재 위치" class="breadcrumb">
+        <ol class="breadcrumb__list">
+            <li><a href="/" th:href="@{/}">홈</a></li>
+            <li><a href="/cart" th:href="@{/cart}">장바구니</a></li>
+            <li aria-current="page">주문/결제</li>
+        </ol>
+    </nav>
+
+    <div class="page-title-row order-title-row">
+        <div>
+            <h1 class="page-title">주문/결제</h1>
+            <p class="page-title-sub">주문 상품, 배송지, 결제수단을 확인하고 기업 구매를 완료해 주세요.</p>
+        </div>
+        <div aria-label="주문 단계" class="order-step">
+            <span class="order-step__item is-active">주문결제</span>
+            <span class="order-step__item">주문완료</span>
+        </div>
+    </div>
+
+    <div class="order-layout">
+        <section class="order-main">
+            <section class="panel order-panel">
+                <div class="panel__header">
+                    <h2 class="panel__title">주문 상품</h2>
+                    <span class="order-panel__meta" th:text="${'총 ' + (#lists.size(estimateItems) ?: 0) + '건'}">총 1건</span>
+                </div>
+
+                <div class="order-items">
+                    <article class="order-item"
+                             data-order-item
+                             th:each="item : ${estimateItems}"
+                             th:attr="data-estimate-item-id=${item.id},
+                                  data-product-id=${item.productId},
+                                  data-product-name=${item.productName},
+                                  data-product-image=${estimate.productImg == null or #strings.isEmpty(estimate.productImg)
+             ? ''
+             : (#strings.startsWith(estimate.productImg, 'http') or #strings.startsWith(estimate.productImg, '/upload/')
+                 ? estimate.productImg
+                 : '/upload/' + estimate.productImg)},
+                                  data-quantity=${item.quantity},
+                                  data-base-unit-price=${estimate.unitPrice},
+                                  data-option-add-price=${item.optionAddPrice},
+                                  data-option-summary=${item.optionSummary},
+                                  data-selections=${item.snapshotOpValueIds}">
+                        <div class="order-item__thumb order-item__thumb--office">
+                            <img th:if="${estimate.productImg != null and !#strings.isEmpty(estimate.productImg)}"
+                                 th:src="${#strings.startsWith(estimate.productImg, 'http') or #strings.startsWith(estimate.productImg, '/upload/') ? estimate.productImg : '/upload/' + estimate.productImg}"
+                                 th:alt="${item.productName}"
+                                 loading="lazy">
+                            <i th:unless="${estimate.productImg != null and !#strings.isEmpty(estimate.productImg)}"
+                               class="fas fa-file-alt"
+                               aria-hidden="true"></i>
+                        </div>
+
+
+                        <div class="order-item__body">
+                            <div class="order-item__top">
+                                <span class="badge badge--blue">상품선택</span>
+                            </div>
+
+                            <strong class="order-item__name" th:text="${item.productName}">상품 제목</strong>
+                            <p class="order-item__desc" th:text="${'견적번호 : ' + estimate.estimateId}">견적번호</p>
+                            <p class="order-item__desc" th:text="${'옵션정보 : ' + item.optionSummary}">옵션정보</p>
+                        </div>
+
+                        <div class="order-item__qty" th:text="${(item.quantity ?: 0) + '개'}">수량</div>
+                        <div class="order-item__price"
+                             th:text="${#numbers.formatInteger((item.productTotalPrice ?: 0) + (item.optionTotalPrice ?: 0), 0, 'COMMA') + '원'}">금액</div>
+                    </article>
+                </div>
+
+                <div class="order-quote-download">
+                    <button class="btn-ghost order-quote-download__button" data-quote-download type="button">
+                        <i aria-hidden="true" class="fas fa-file-arrow-down"></i>
+                        견적서 확인
+                    </button>
+                    <span class="order-quote-download__hint">구매 승인된 견적서를 PDF 형식으로 다운로드할 수 있습니다.</span>
+                </div>
+            </section>
+
+            <section class="panel order-panel">
+                <div class="panel__header">
+                    <h2 class="panel__title">배송지 입력</h2>
+                    <span class="badge badge--blue">직접입력</span>
+                </div>
+
+                <div class="order-deliveries">
+                    <div id="deliveryForms"></div>
+
+                    <div class="order-deliveries__warnings" th:if="${multiDelivery}">
+                        <p class="order-deliveries__warning" id="deliverySplitWarningMessage" hidden>최소 1개 이상의 수량을 선택하셔야 합니다.</p>
+                        <p class="order-deliveries__warning" id="deliveryWarningMessage" hidden>더이상 나눌 제품이 없습니다.</p>
+                    </div>
+                    <div class="order-deliveries__actions" th:if="${multiDelivery}">
+                        <button type="button" class="btn-ghost delivery-form__remove" id="removeDeliveryBtn">배송지 삭제</button>
+                        <button type="button" class="btn-ghost" id="addDeliveryBtn">배송지 추가</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel order-panel">
+                <div class="panel__header">
+                    <h2 class="panel__title">결제수단</h2>
+                    <span class="order-panel__meta">법인 구매 전용 결제</span>
+                </div>
+
+                <div aria-label="결제수단 선택" class="payment-methods" role="radiogroup">
+                    <label class="payment-card is-active" data-payment-card>
+                        <input checked data-payment-method name="paymentMethod" type="radio" value="ACCOUNT">
+                        <span class="payment-card__icon"><i class="fas fa-building-columns"></i></span>
+                        <span class="payment-card__title">계좌이체</span>
+                        <span class="payment-card__desc">기업 계좌에서 즉시 이체</span>
+                    </label>
+                    <label class="payment-card" data-payment-card>
+                        <input data-payment-method name="paymentMethod" type="radio" value="CARD">
+                        <span class="payment-card__icon"><i class="fas fa-credit-card"></i></span>
+                        <span class="payment-card__title">카드결제</span>
+                        <span class="payment-card__desc">법인카드 또는 일반카드 결제</span>
+                    </label>
+                </div>
+
+                <div class="payment-detail is-active" data-payment-panel="ACCOUNT">
+                    <div class="order-form-grid">
+                        <div class="field order-form-grid__wide">
+                            <label class="field__label" for="accountTransferType">계좌 결제 방식</label>
+                            <select class="field__select" id="accountTransferType" data-account-transfer-type>
+                                <option value="BANK_TRANSFER">실시간 계좌이체</option>
+                                <option value="VIRTUAL_ACCOUNT">무통장입금</option>
+                            </select>
+                            <span class="field__hint">계좌 결제는 실시간 계좌이체와 무통장입금 중 하나만 선택할 수 있습니다.</span>
+                        </div>
+                        <div class="field order-form-grid__wide" data-bank-transfer-notice hidden>
+                            <label class="field__label" for="bankTransferNotice">계좌이체 안내</label>
+                            <input class="field__input" id="bankTransferNotice" readonly type="text"
+                                   value="실시간 계좌이체 완료 후 즉시 주문이 접수됩니다.">
+                            <span class="field__hint">실시간 계좌이체는 승인 즉시 결제 완료로 처리됩니다.</span>
+                        </div>
+                        <!--                        <div class="field">-->
+                        <!--                            <label class="field__label" for="bankName">은행 선택</label>-->
+                        <!--                            <select class="field__select" id="bankName">-->
+                        <!--                                <option>국민은행</option>-->
+                        <!--                                <option>신한은행</option>-->
+                        <!--                                <option>우리은행</option>-->
+                        <!--                                <option>기업은행</option>-->
+                        <!--                            </select>-->
+                        <!--                        </div>-->
+                        <!--                        <div class="field">-->
+                        <!--                            <label class="field__label" for="depositorName">입금자명</label>-->
+                        <!--                            <input class="field__input" id="depositorName" placeholder="입금자명을 입력하세요" type="text"-->
+                        <!--                                   value="주식회사 예시기업">-->
+                        <!--                        </div>-->
+                        <div class="field order-form-grid__wide">
+                            <label class="field__label" for="cashReceipt">세금계산서/증빙 안내</label>
+                            <input class="field__input" id="cashReceipt" readonly type="text"
+                                   value="사업자 등록 정보 기준으로 세금계산서가 자동 발행됩니다.">
+                            <span class="field__hint">입금 확인 후 영업일 기준 1일 이내 주문이 확정됩니다.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="payment-detail" data-payment-panel="CARD" hidden>
+                    <div class="order-form-grid">
+                        <div class="field order-form-grid__wide">
+                            <label class="field__label" for="cardNotice">결제 안내</label>
+                            <input class="field__input" id="cardNotice" readonly type="text"
+                                   value="법인카드도 시도 및 인증 절차에 따라 추가 확인이 필요할 수 있습니다.">
+                            <span class="field__hint">카드 승인 후 즉시 주문이 접수되고, 재고 확인 후 출고가 진행됩니다.</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+        <aside class="order-side">
+            <section aria-label="최종 결제 금액" class="panel order-summary">
+                <div class="panel__header">
+                    <h2 class="panel__title">최종 결제 금액</h2>
+                </div>
+
+                <div class="order-summary__rows">
+                    <div class="order-summary__row">
+                        <span>단가 금액</span>
+                        <strong th:text="${#numbers.formatInteger(estimate.unitPrice ?: 0, 0, 'COMMA') + '원'}">0원</strong>
+                    </div>
+                    <div class="order-summary__row">
+                        <span>총 상품 금액</span>
+                        <strong data-summary-subtotal
+                                th:text="${#numbers.formatInteger((estimate.supplyPrice ?: 0) + (estimate.salePrice ?: 0), 0, 'COMMA') + '원'}">0원</strong>
+                    </div>
+                    <div class="order-summary__row">
+                        <span>부가세</span>
+                        <strong th:text="${'+' + #numbers.formatInteger(estimate.vat ?: 0, 0, 'COMMA') + '원'}">0원</strong>
+                    </div>
+                    <!--                    <div class="order-summary__row">-->
+                    <!--                        <span>배송비</span>-->
+                    <!--                        <strong data-summary-shipping>0원</strong>-->
+                    <!--                    </div>-->
+                    <div class="order-summary__row order-summary__row--discount">
+                        <span>회원 할인</span>
+                        <strong data-summary-discount
+                                th:text="${'-' + #numbers.formatInteger(estimate.salePrice ?: 0, 0, 'COMMA') + '원'}">-0원</strong>
+                    </div>
+                    <div class="order-summary__row order-summary__row--discount">
+                        <span>판매자 할인가</span>
+                        <strong data-summary-discount
+                                th:text="${'-' + #numbers.formatInteger(estimate.sellerSalePrice ?: 0, 0, 'COMMA') + '원'}">-0원</strong>
+                    </div>
+                    <div class="order-summary__divider"></div>
+                    <div class="order-summary__row order-summary__row--total">
+                        <span>총 결제 금액</span>
+                        <strong data-summary-total
+                                th:text="${#numbers.formatInteger(estimate.finalTotalPrice ?: estimate.totalPrice ?: 0, 0, 'COMMA') + '원'}">0원</strong>
+                    </div>
+                </div>
+
+                <div class="order-summary__notice">
+                    <p>세금계산서 및 거래명세서는 주문 완료 후 마이페이지에서 확인할 수 있습니다.</p>
+                    <p>당일 출고 가능한 상품은 오후 3시 이전 결제 완료 건에 대해 적용됩니다.</p>
+                </div>
+
+                <label class="order-summary__agree" for="orderAgree">
+                    <input data-order-agree id="orderAgree" type="checkbox">
+                    <span>주문 내용 및 결제 조건을 확인했으며 이에 동의합니다.</span>
+                </label>
+
+                <button class="btn-primary order-summary__submit" data-order-submit disabled type="button">결제하기</button>
+                <a class="btn-ghost order-summary__back" href="/cart" th:href="@{/cart}">돌아가기</a>
+            </section>
+        </aside>
+    </div>
+
+    </div>
+
+<div id="orderQuoteModal" class="estimate-detail-modal estimate-detail-modal--readonly" aria-hidden="true">
+    <div class="estimate-detail-modal__dialog">
+        <div class="estimate-detail-modal-header">
+            <span class="estimate-detail-modal-header__title">온라인 견적서</span>
+            <button type="button" class="estimate-detail-modal-header__close" id="orderQuoteModalClose" aria-label="견적서 닫기">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div class="estimate-detail-container"
+             th:replace="~{estimate/quote-form-fragments :: quoteContainer('oqm', false, false, false, 'oqmMultiDelivery', true, '', '', '')}">
+            <div class="estimate-title">
+                <div class="estimate-title__spacer"></div>
+                <h2 class="estimate-title__text">견적서</h2>
+                <div class="estimate-title__brand">
+                    <i class="fas fa-building estimate-title__brand-icon"></i>
+                    <span class="estimate-title__brand-name">Goodee B2B</span>
+                </div>
+            </div>
+
+            <div class="requester-wrapper">
+                <div class="requester-table">
+                    <p class="requester-table__intro">아래와 같이 견적합니다.</p>
+                    <table>
+                        <tbody>
+                        <tr>
+                            <th>기업명</th>
+                            <td><input type="text" class="est-input" id="oqmCompany" readonly></td>
+                        </tr>
+                        <tr>
+                            <th>담당자명</th>
+                            <td><input type="text" class="est-input" id="oqmContact" readonly></td>
+                        </tr>
+                        <tr>
+                            <th>이메일</th>
+                            <td><input type="email" class="est-input" id="oqmEmail" readonly></td>
+                        </tr>
+                        <tr>
+                            <th>연락처</th>
+                            <td>
+                                <div class="est-tel-row">
+                                    <input type="text" class="est-input est-input--tel" id="oqmTel1" readonly>
+                                    <span>-</span>
+                                    <input type="text" class="est-input est-input--tel" id="oqmTel2" readonly>
+                                    <span>-</span>
+                                    <input type="text" class="est-input est-input--tel" id="oqmTel3" readonly>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>견적일자</th>
+                            <td><span id="oqmDate"></span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="requester-company-table">
+                    <div class="requester-company-table__stamp">직인<br>생략</div>
+                    <table>
+                        <tbody>
+                        <tr><th>사업자명</th><td>(주)구디비투비</td></tr>
+                        <tr><th>대표자명</th><td>최정원</td></tr>
+                        <tr><th>업태</th><td>서비스업</td></tr>
+                        <tr><th>종목</th><td>소프트웨어 개발, 통신판매업 등</td></tr>
+                        <tr><th>소재지</th><td>서울시 금천구 가산디지털2로 95 3층 305호 (08505)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="event-date-wrapper">
+                <p class="event-date-wrapper__label">
+                    <span class="label-main">
+                        정확한 가격 견적을 위해 사용 예정일을 선택해주세요
+                        <span class="est-required">(필수)</span>
+                    </span>
+                    <span class="label-sub">견적 유효기간은 발행일로부터 7일입니다.</span>
+                </p>
+                <div class="event-date-wrapper__input">
+                    <i class="fas fa-calendar-alt"></i>
+                    <input type="date" id="oqmDeliveryDate" disabled>
+                </div>
+            </div>
+
+            <div class="estimate-request-wrapper">
+                <p class="estimate-request-wrapper__label">요구사항</p>
+                <textarea class="estimate-request-textarea" id="oqmRequest" readonly></textarea>
+            </div>
+
+            <div class="estimate-text-group">
+                <span class="estimate-text-group__label">최종 견적금액</span>
+                <strong class="estimate-text-group__value" id="oqmTotalVal">₩0</strong>
+                <span class="estimate-text-group__note">(공급가액 부가세 포함)</span>
+            </div>
+
+            <table class="estimate-product-table">
+                <thead>
+                <tr>
+                    <th>품명</th>
+                    <th>수량</th>
+                    <th>단가</th>
+                    <th>공급가액</th>
+                    <th>부가세</th>
+                    <th>합계금액 (부가세포함)</th>
+                </tr>
+                </thead>
+                <tbody id="oqmTableBody"></tbody>
+                <tfoot>
+                <tr id="oqmDiscountRow" hidden>
+                    <td colspan="5">할인가</td>
+                    <td class="tfoot-total" id="oqmFootDiscount">-0원</td>
+                </tr>
+                <tr>
+                    <td colspan="3">합계</td>
+                    <td id="oqmFootSupply">0원</td>
+                    <td id="oqmFootVat">0원</td>
+                    <td class="tfoot-total" id="oqmFootTotal">0원</td>
+                </tr>
+                </tfoot>
+            </table>
+
+            <div class="notify-header">
+                <p class="notify-title">Goodee B2B 온라인 구매안내</p>
+                <div class="notify-option">
+                    <span class="notify-option__text">분할 배송 여부</span>
+                    <span class="notify-option__required">(선택)</span>
+                    <label class="notify-option__check" for="oqmMultiDelivery">
+                        <input type="checkbox" id="oqmMultiDelivery" disabled>
+                        <span>요청</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="notification-box-container">
+                <ul>
+                    <li>본 견적은 <span class="discount-rate" id="oqmDiscountRate">0%</span> 할인율이 반영된 견적입니다.</li>
+                    <li>견적서 확인 후 문의사항은 고객센터 문의, 1:1 채팅을 이용해주세요.</li>
+                    <li>기본 배송 외에 추가 요청이 포함된 경우, 추가 비용이 발생하고 견적 금액에 반영될 수 있습니다.</li>
+                    <li>별도 제작 요청에 따라 견적 금액은 변경될 수 있습니다.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="button-group" aria-hidden="true">
+<!--            <button type="button" class="btn-est btn-est&#45;&#45;ghost" id="oqmEmailBtn" tabindex="-1">-->
+<!--                <i class="fas fa-envelope"></i> 이메일 발송-->
+<!--            </button>-->
+            <button type="button" class="btn-est btn-est--ghost" id="oqmPdfBtn" tabindex="-1">
+                <i class="fas fa-file-pdf"></i> PDF 다운로드
+            </button>
+<!--            <button type="button" class="btn-est btn-est&#45;&#45;ghost" id="oqmPrintBtn" tabindex="-1">-->
+<!--                <i class="fas fa-print"></i> 인쇄-->
+<!--            </button>-->
+        </div>
+    </div>
+</div>
+
+</main>
+
+</body>
+</html>

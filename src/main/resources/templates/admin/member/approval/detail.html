@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{fragments/mypage-sidebar :: mypageSidebar})}">
+<head>
+    <title>회원가입 승인 - 상세</title>
+
+    <th:block th:fragment="extraHead">
+        <link rel="stylesheet" href="/css/admin-common.css"/>
+        <link rel="stylesheet" href="/css/approval/approval-detail.css"/>
+        <link rel="stylesheet" href="/css/fragments/mypage-sidebar.css"/>
+
+        <script th:inline="javascript">
+            /*<![CDATA[*/
+            const __flashMessage = /*[[${flashMessage}]]*/ null;
+            const __flashType = /*[[${flashType}]]*/ 'success';
+            if (__flashMessage) {
+                sessionStorage.setItem('flashMessage', __flashMessage);
+                sessionStorage.setItem('flashType', __flashType);
+            }
+            /*]]>*/
+        </script>
+
+        <script src="/js/admin-common.js"></script>
+        <script src="/js/approval/approval-detail.js"></script>
+        <script src="/js/fragments/mypage-sidebar.js"></script>
+    </th:block>
+</head>
+<body>
+<main>
+
+    <section class="mypage-content">
+        <!-- 헤더 -->
+        <div class="page-hd">
+            <div>
+                <div class="page-breadcrumb">
+                    <a href="/admin/member/approval">회원가입 승인</a>
+                    <span class="breadcrumb-divider">/</span>
+                    <span>회원 상세</span>
+                </div>
+                <h2 class="page-hd__title">회원가입 승인 검토</h2>
+                <p class="page-hd__sub">가입 신청 정보를 검토하고 승인 또는 반려 처리하세요.</p>
+            </div>
+        </div>
+
+        <!-- 상태 카드 -->
+        <div class="status-card mb-24">
+            <div class="status-card__content">
+                <div class="status-info">
+                    <h3 class="member-name" th:text="${approvalMember.name}">홍길동</h3>
+                    <span class="member-email" th:text="${approvalMember.email}">user@example.com</span>
+                    <div class="status-badge-area">
+                        <span th:class="${approvalMember.status?.name() == 'PENDING_APPROVAL'} ? 'status-badge status-badge--pending' : 'status-badge status-badge--rejected'"
+                              th:text="${approvalMember.status?.name() == 'PENDING_APPROVAL'} ? '승인 대기' : '반려'">
+                            승인 대기
+                        </span>
+                        <span class="apply-date">
+                            <i class="fas fa-calendar-alt"></i>
+                            신청일: <span th:text="${approvalMember.created != null ? #temporals.format(approvalMember.created, 'yyyy-MM-dd HH:mm') : '-'}">2026-04-01 14:30</span>
+                        </span>
+                    </div>
+                </div>
+                <div class="quick-actions" th:if="${approvalMember.status?.name() == 'PENDING_APPROVAL'}">
+                    <button class="btn-action btn-action--approve" onclick="showApproveModal()">
+                        <i class="fas fa-check"></i> 승인
+                    </button>
+                    <button class="btn-action btn-action--reject" onclick="showRejectModal()">
+                        <i class="fas fa-times"></i> 반려
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 상세 정보 -->
+        <div class="detail-grid">
+            <!-- 기본 정보 -->
+            <div class="detail-panel">
+                <div class="panel-header">
+                    <h4><i class="fas fa-user"></i> 기본 정보</h4>
+                </div>
+                <div class="panel-content">
+                    <div class="info-row">
+                        <label>회원명</label>
+                        <span th:text="${approvalMember.name ?: '-'}">홍길동</span>
+                    </div>
+                    <div class="info-row">
+                        <label>이메일</label>
+                        <span th:text="${approvalMember.email ?: '-'}">user@example.com</span>
+                    </div>
+                    <div class="info-row">
+                        <label>담당자명</label>
+                        <span th:text="${approvalMember.managerName ?: '-'}">김담당</span>
+                    </div>
+                    <div class="info-row">
+                        <label>담당자 연락처</label>
+                        <span th:text="${approvalMember.managerPhone ?: '-'}">010-1234-5678</span>
+                    </div>
+                    <div class="info-row">
+                        <label>국가</label>
+                        <span th:text="${approvalMember.nation ?: 'kr'}">kr</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 사업자 정보 -->
+            <div class="detail-panel">
+                <div class="panel-header">
+                    <h4><i class="fas fa-building"></i> 사업자 정보</h4>
+                </div>
+                <div class="panel-content">
+                    <div class="info-row">
+                        <label>사업자등록번호</label>
+                        <span th:text="${approvalMember.bizNo ?: '-'}">123-45-67890</span>
+                    </div>
+                    <div class="info-row">
+                        <label>사업자명</label>
+                        <span th:text="${approvalMember.bizName ?: '-'}">구디컴퍼니</span>
+                    </div>
+                    <div class="info-row">
+                        <label>대표자명</label>
+                        <span th:text="${approvalMember.bizCeo ?: '-'}">홍길동</span>
+                    </div>
+                    <div class="info-row">
+                        <label>업종</label>
+                        <span th:text="${approvalMember.bizSector ?: '-'}">소프트웨어 개발업</span>
+                    </div>
+                    <div class="info-row">
+                        <label>사업장 주소</label>
+                        <span th:text="${approvalMember.bizAddress ?: '-'}">서울시 강남구 테헤란로 123</span>
+                    </div>
+                    <div class="info-row">
+                        <label>사업장 연락처</label>
+                        <span th:text="${approvalMember.bizTel ?: '-'}">02-1234-5678</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 제출 서류 확인 -->
+        <div class="detail-panel" style="margin-top: 24px;">
+            <div class="panel-header">
+                <h4><i class="fas fa-paperclip"></i> 제출 서류 확인</h4>
+            </div>
+            <div class="panel-content">
+                <!-- 파일이 있는 경우 -->
+                <div th:if="${!signupFiles.isEmpty()}">
+                    <div class="file-grid">
+                        <div th:each="file, stat : ${signupFiles}" class="file-item-card">
+                            <!-- 파일 구분 배지 -->
+                            <div class="file-badge" th:if="${stat.index == 0}">
+                                <span class="badge-primary">사업자등록증</span>
+                            </div>
+                            <div class="file-badge" th:unless="${stat.index == 0}">
+                                <span class="badge-secondary">추가서류 #[[${stat.index}]]</span>
+                            </div>
+
+                            <div class="file-thumbnail">
+                                <!-- 이미지 파일인 경우 -->
+                                <div th:if="${file.fileExt == 'jpg' or file.fileExt == 'jpeg' or file.fileExt == 'png'}">
+                                    <img th:src="@{/files/{uuid}(uuid=${file.uuidName})}"
+                                         th:alt="${file.originalName}"
+                                         onclick="showImageModal(this.src, this.alt)" />
+                                </div>
+                                <!-- PDF 파일인 경우 -->
+                                <div th:if="${file.fileExt == 'pdf'}" class="file-icon pdf">
+                                    <i class="fas fa-file-pdf"></i>
+                                    <span>PDF</span>
+                                </div>
+                                <!-- 워드/엑셀 등 기타 파일 -->
+                                <div th:unless="${file.fileExt == 'jpg' or file.fileExt == 'jpeg' or file.fileExt == 'png' or file.fileExt == 'pdf'}"
+                                     class="file-icon other">
+                                    <i class="fas fa-file-alt"></i>
+                                    <span th:text="${#strings.toUpperCase(file.fileExt)}">DOC</span>
+                                </div>
+                            </div>
+
+                            <div class="file-info">
+                                <div class="file-name" th:text="${file.originalName}">사업자등록증.jpg</div>
+                                <div class="file-size" th:text="${file.displayFileSize} + 'MB'">1.2MB</div>
+                            </div>
+
+                            <div class="file-actions">
+                                <a th:href="@{/files/{uuid}(uuid=${file.uuidName})}"
+                                   target="_blank" class="btn-file-action" title="미리보기/다운로드">
+                                    <i class="fas fa-external-link-alt"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 파일이 없는 경우 -->
+                <div th:if="${signupFiles.isEmpty()}" class="file-empty">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>제출된 서류가 없습니다.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 이력 정보 (반려된 경우) -->
+        <div class="detail-panel" style="margin-top: 24px;" th:if="${approvalMember.status?.name() == 'REJECTED'}">
+            <div class="panel-header">
+                <h4><i class="fas fa-history"></i> 처리 이력</h4>
+            </div>
+            <div class="panel-content">
+                <div class="rejection-notice">
+                    <div class="notice-header">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>회원가입이 반려되었습니다</span>
+                        <small th:text="${approvalMember.updated != null ? #temporals.format(approvalMember.updated, 'yyyy.MM.dd HH:mm') : '-'}">2026.04.01 15:30</small>
+                    </div>
+                    <div class="notice-reason" th:if="${rejectReason != null and !#strings.isEmpty(rejectReason)}">
+                        <strong>반려 사유:</strong>
+                        <p th:text="${rejectReason}">사업자등록증이 명확하지 않습니다. 재제출 바랍니다.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 하단 버튼 (대기 상태일 때만) -->
+        <div class="bottom-actions" th:if="${approvalMember.status?.name() == 'PENDING_APPROVAL'}">
+            <div class="bottom-actions__content">
+                <a href="/admin/member/approval" class="btn-secondary">
+                    <i class="fas fa-arrow-left"></i> 목록으로
+                </a>
+            </div>
+        </div>
+
+        <!-- 반려된 경우 목록 버튼만 -->
+        <div class="bottom-actions" th:if="${approvalMember.status?.name() == 'REJECTED'}">
+            <div class="bottom-actions__content">
+                <a href="/admin/member/approval" class="btn-secondary">
+                    <i class="fas fa-arrow-left"></i> 목록으로
+                </a>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- 승인 확인 모달 -->
+    <div class="modal-overlay" id="approveModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>회원가입 승인</h3>
+                <button class="modal-close" onclick="hideApproveModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>다음 회원의 가입을 승인하시겠습니까?</p>
+                <div class="confirm-member-info">
+                    <strong th:text="${approvalMember.name}">홍길동</strong>
+                    <span th:text="'(' + ${approvalMember.email} + ')'">user@example.com</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="hideApproveModal()">취소</button>
+                <button class="btn-primary" onclick="submitApprove()">승인 처리</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 반려 사유 모달 -->
+    <div class="modal-overlay" id="rejectModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>회원가입 반려</h3>
+                <button class="modal-close" onclick="hideRejectModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>반려 사유를 입력해주세요. (회원에게 이메일로 전송됩니다)</p>
+                <textarea id="rejectReason" placeholder="예: 사업자등록증이 명확하지 않습니다. 재제출 바랍니다." rows="4"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="hideRejectModal()">취소</button>
+                <button class="btn-danger" onclick="submitReject()">반려 처리</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 토스트 -->
+    <div class="preg-toast" id="detailToast" role="alert" aria-live="polite" aria-atomic="true">
+        <i class="fas fa-check-circle"></i>
+        <span class="preg-toast__msg" id="detailToastMsg"></span>
+    </div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{fragments/mypage-sidebar :: mypageSidebar})}">
+<head>
+    <title>환불 관리</title>
+    <th:block th:fragment="extraHead">
+        <link rel="stylesheet" href="/css/admin-common.css"/>
+        <link rel="stylesheet" href="/css/settlement/admin-refund-list.css"/>
+        <link rel="stylesheet" href="/css/fragments/mypage-sidebar.css"/>
+        <link rel="stylesheet" href="/css/fragments/pagination.css"/>
+        <script src="/js/admin-common.js"></script>
+        <script src="/js/fragments/mypage-sidebar.js"></script>
+        <script src="/js/settlement/admin-refund-list.js" defer></script>
+    </th:block>
+</head>
+<body>
+<main>
+    <section class="mypage-content">
+        <div class="page-hd">
+            <div>
+                <h2 class="page-hd__title">환불 관리</h2>
+                <p class="page-hd__sub">반품 승인된 주문의 환불 처리 현황을 관리합니다.</p>
+            </div>
+        </div>
+
+        <!-- KPI -->
+        <div class="kpi-grid kpi-grid--3 mb-16">
+            <button type="button" class="kpi-card kpi-card--blue kpi-card-button"
+                    onclick="fetchFilter(0, '')">
+                <div class="kpi-card__icon"><i class="fas fa-rotate-left"></i></div>
+                <div class="kpi-card__body">
+                    <p class="kpi-card__label">전체</p>
+                    <p class="kpi-card__value" th:text="${page.totalElements}">0</p>
+                </div>
+            </button>
+            <button type="button" class="kpi-card kpi-card--amber kpi-card-button"
+                    onclick="fetchFilter(0, 'PENDING')">
+                <div class="kpi-card__icon"><i class="fas fa-clock"></i></div>
+                <div class="kpi-card__body">
+                    <p class="kpi-card__label">환불 대기</p>
+                    <p class="kpi-card__value" th:text="${pendingCount ?: 0}">0</p>
+                </div>
+            </button>
+            <button type="button" class="kpi-card kpi-card--teal kpi-card-button"
+                    onclick="fetchFilter(0, 'COMPLETED')">
+                <div class="kpi-card__icon"><i class="fas fa-check-circle"></i></div>
+                <div class="kpi-card__body">
+                    <p class="kpi-card__label">환불 완료</p>
+                    <p class="kpi-card__value" th:text="${completedCount ?: 0}">0</p>
+                </div>
+            </button>
+        </div>
+
+        <!-- 필터 -->
+        <div class="panel" style="padding: 14px 20px;">
+            <div class="prod-filter" style="flex-wrap:wrap; gap:10px; padding:0; align-items:flex-end;">
+
+                <div class="prod-filter__item">
+                    <label class="prod-filter__label">기간</label>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <input type="date" class="field__input" id="startDate"
+                               style="height:34px; font-size:13px;"
+                               th:value="${searchDto.startDate}"/>
+                        <span style="color:var(--p-muted); font-size:12px;">~</span>
+                        <input type="date" class="field__input" id="endDate"
+                               style="height:34px; font-size:13px;"
+                               th:value="${searchDto.endDate}"/>
+                    </div>
+                </div>
+
+                <div class="prod-filter__item">
+                    <label class="prod-filter__label">검색</label>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <select class="field__input" id="searchType"
+                                style="height:34px; font-size:13px; min-width:100px;">
+                            <option value="productName"
+                                    th:selected="${searchDto.productName != null}">상품명</option>
+                            <option value="buyerName"
+                                    th:selected="${searchDto.buyerName != null}">구매자</option>
+                            <option value="sellerName"
+                                    th:selected="${searchDto.sellerName != null}">판매자</option>
+                        </select>
+                        <input type="text" class="field__input" id="searchKeyword"
+                               placeholder="검색어 입력"
+                               style="height:34px; font-size:13px; min-width:160px;"
+                               th:value="${searchDto.productName != null ? searchDto.productName :
+                                         (searchDto.buyerName != null ? searchDto.buyerName : searchDto.sellerName)}"
+                               onkeydown="if(event.key==='Enter') fetchFilter(0)"/>
+                    </div>
+                </div>
+
+
+
+                <div style="display:flex; gap:6px; margin-left:auto; align-self:flex-end;">
+                    <button class="btn-primary" type="button" onclick="fetchFilter(0)"
+                            style="height:34px; padding:0 16px; font-size:13px;">
+                        <i class="fas fa-search"></i> 검색
+                    </button>
+                    <button class="btn-ghost" type="button" onclick="resetFilter()"
+                            style="height:34px; width:34px; padding:0; justify-content:center;">
+                        <i class="fas fa-rotate-left"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 테이블 -->
+        <div class="panel mt-16">
+            <div class="table-toolbar">
+                <div class="table-toolbar__left">
+                    <span class="table-toolbar__count">
+                        총 <strong th:text="${page.totalElements}">0</strong>건
+                    </span>
+                </div>
+            </div>
+            <div class="data-table-wrap">
+                <table class="data-table" id="refundTable">
+                    <thead>
+                    <tr>
+                        <th>반품 승인일</th>
+                        <th>구매자</th>
+                        <th>판매자</th>
+                        <th>상품명</th>
+                        <th>환불금액</th>
+                        <th>결제수단</th>
+                        <th>환불 상태</th>
+                        <th>관리</th>
+                    </tr>
+                    </thead>
+                    <tbody id="refundTableBody">
+                    <tr th:if="${page.isEmpty()}">
+                        <td colspan="8" class="empty-row">환불 내역이 없습니다.</td>
+                    </tr>
+                    <tr th:each="r : ${page.content}">
+                        <td th:text="${r.approvedAt != null ? #dates.format(r.approvedAt, 'yyyy-MM-dd') : '-'}">-</td>
+                        <td th:text="${r.buyerName ?: '-'}">-</td>
+                        <td th:text="${r.sellerName ?: '-'}">-</td>
+                        <td th:text="${r.productName ?: '-'}">-</td>
+                        <td><span class="refund-amount"
+                                  th:text="${#numbers.formatInteger(r.refundAmount, 0, 'COMMA') + '원'}">0원</span></td>
+                        <td th:text="${r.paymentMethod != null and r.paymentMethod.name() == 'CARD' ? '카드' :
+                                      (r.paymentMethod != null and r.paymentMethod.name() == 'BANK_TRANSFER' ? '계좌이체' : '무통장입금')}">-</td>
+                        <td>
+                            <span th:class="${r.refundState == 'PENDING'} ? 'stl-status stl-pending' : 'stl-status stl-completed'"
+                                  th:text="${r.refundState == 'PENDING'} ? '환불 대기' : '환불 완료'">-</span>
+                        </td>
+                        <td>
+                            <div class="tbl-actions">
+                                <button th:if="${r.refundState == 'PENDING'}"
+                                        type="button" class="btn-primary btn-sm"
+                                        th:onclick="|completeRefund(${r.refundId})|">
+                                    환불 처리
+                                </button>
+                                <span th:unless="${r.refundState == 'PENDING'}"
+                                      style="color:var(--p-muted); font-size:12px;">완료</span>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div th:replace="~{pagination/pagination :: pagination}"></div>
+        </div>
+
+        <div class="preg-toast" id="listToast" role="alert" aria-live="polite" aria-atomic="true">
+            <i class="fas fa-check-circle"></i>
+            <span class="preg-toast__msg" id="listToastMsg"></span>
+        </div>
+
+    </section>
+</main>
+</body>
+</html>

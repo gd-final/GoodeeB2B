@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      th:fragment="base-layout(title, content, extraHead, sideNav)">
+
+<!--
+사용법
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+적용 할 html 파일에서 th:replace로 적용, 파라미터 순서 준수 필요.
+title, content 파라미터 필수 / extraHead, sideNav 파라미터 선택, 빈 값 전달 시 ~{}로 전달해야함
+-->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title th:replace="${title}">Title</title>
+    <link rel="icon" type="image/x-icon" href="/image/goodee_favicon.ico" th:href="@{/image/goodee_favicon.ico}">
+    <link rel="shortcut icon" href="/image/goodee_favicon.ico" th:href="@{/image/goodee_favicon.ico}">
+
+    <!-- 페이지 추가 CSS, JS 예시 -->
+    <!--  <th:block th:fragment="extraHead">-->
+    <!--    <link rel="stylesheet" th:href="@{/css/product.css}">-->
+    <!--    <script src="js/fragments/footer.js" th:src="@{/js/fragments/footer.js}" defer></script>    -->
+    <!--  </th:block>-->
+    <!-- 페이지별 추가 CSS ,JS-->
+    <th:block th:replace="${extraHead} ?: ~{}"></th:block>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/fragments/header.css" th:href="@{/css/fragments/header.css}">
+    <link rel="stylesheet" href="css/fragments/footer.css" th:href="@{/css/fragments/footer.css}">
+    <link rel="stylesheet" href="css/fragments/quick.css" th:href="@{/css/fragments/quick.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+</head>
+<body>
+<header class="gh">
+    <div class="gh__wrap">
+        <a href="/" th:href="@{/}" class="gh__brand" aria-label="Goodee B2B 홈">
+            <img class="gh__brand-icon" src="/image/goodee_indigo_circle.svg" th:src="@{/image/goodee_indigo_circle.svg}" alt="" aria-hidden="true">
+            <img class="gh__brand-name" src="/image/goodee_logo_v2.svg" th:src="@{/image/goodee_logo_v2.svg}" alt="Goodee B2B">
+        </a>
+        <input type="hidden" id="isLoggedIn"
+               th:value="${#authorization.expression('isAuthenticated()')}">
+        <form class="gh__search" action="/products" th:action="@{/products}" method="get" role="search">
+            <div class="gh__search-box">
+                <button type="submit" class="gh__search-submit" aria-label="검색">
+                    <i class="fas fa-search" aria-hidden="true"></i>
+                </button>
+                <input
+                        type="search"
+                        name="keyword"
+                        class="gh__search-input"
+                        placeholder="품목명, 카테고리, 품번으로 검색"
+                        aria-label="상품 검색"
+                        autocomplete="off"
+                >
+                <div class="gh__search-divider" aria-hidden="true"></div>
+                <select name="keywordType" class="gh__search-select" aria-label="검색 기준 선택">
+                    <option value="ALL">전체</option>
+                    <option value="NAME">상품명</option>
+                    <option value="TAG">태그</option>
+                </select>
+            </div>
+
+            <div class="gh-search-layer" id="ghSearchLayer" aria-hidden="true">
+                <section class="gh-search-layer__section" aria-labelledby="ghRecentTitle">
+                    <div class="gh-search-layer__head">
+                        <strong class="gh-search-layer__title" id="ghRecentTitle">최근 검색어</strong>
+                        <button type="button" class="gh-search-layer__clear" id="ghRecentClearBtn">전체 삭제</button>
+                    </div>
+                    <ul class="gh-search-layer__recent-list" id="ghRecentList" role="list"></ul>
+                    <p class="gh-search-layer__empty" id="ghRecentEmpty" hidden>최근 검색어가 없습니다.</p>
+                </section>
+                <section class="gh-search-layer__section" aria-labelledby="ghPopularTitle">
+                    <div class="gh-search-layer__head">
+                        <strong class="gh-search-layer__title" id="ghPopularTitle">실시간 인기 검색어</strong>
+                        <button type="button" class="gh-search-layer__more" id="ghPopularToggleBtn" aria-expanded="false">더보기</button>
+                    </div>
+                    <ol class="gh-search-layer__popular-list" id="ghPopularList"></ol>
+                </section>
+            </div>
+        </form>
+
+        <div class="gh-hot" id="ghHotWidget">
+            <button
+                    type="button"
+                    class="gh-hot__trigger"
+                    id="ghHotTriggerBtn"
+                    aria-label="주간 인기 검색어 전체 보기"
+                    aria-expanded="false"
+                    aria-controls="ghHotPanel"
+            >
+              <span class="gh-hot__slot" id="ghHotCurrent" aria-live="polite">
+                <span class="gh-hot__label">주간 인기 검색어</span>
+                <span class="gh-hot__item">
+                  <span class="gh-hot__rank"></span>
+                  <span class="gh-hot__keyword"></span>
+                </span>
+              </span>
+                <span class="gh-hot__toggle-mark" aria-hidden="true">
+                <i class="fas fa-chevron-down" aria-hidden="true"></i>
+              </span>
+            </button>
+            <div class="gh-hot__panel" id="ghHotPanel" aria-hidden="true">
+                <div class="gh-hot__panel-head">
+                    <strong class="gh-hot__panel-title">주간 인기 검색어</strong>
+                    <button type="button" class="gh-hot__close" id="ghHotCloseBtn" aria-label="주간 인기 검색어 닫기">
+                        <i class="fas fa-times" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <ol class="gh-hot__list" id="ghHotList"></ol>
+            </div>
+        </div>
+
+        <nav class="gh__util" aria-label="유틸 메뉴">
+            <!-- 로그인 안 된 경우 -->
+            <a th:if="${#authorization.expression('isAnonymous()')}"
+               th:href="@{/auth/login}"
+               class="gh__util-btn">
+                <i class="fas fa-user"></i>
+                <span>로그인</span>
+            </a>
+
+            <!-- 로그인 된 경우 -->
+            <th:block th:if="${#authorization.expression('isAuthenticated()')}">
+                <form th:action="@{/auth/logout}" method="post" style="display:inline;">
+                    <button type="submit" class="gh__util-btn">
+                        <i class="fas fa-sign-out-alt" aria-hidden="true"></i>
+                        <span>로그아웃</span>
+                    </button>
+                </form>
+            </th:block>
+            <a href="/mypage" th:href="@{/mypage}" class="gh__util-btn">
+                <i class="fas fa-th-large" aria-hidden="true"></i>
+                <span>마이페이지</span>
+            </a>
+
+            <a th:if="${#authorization.expression('hasAuthority(''ADMIN'')')}"
+               th:href="@{/admin/delivery}" class="gh__util-btn">
+                <i class="fas fa-shipping-fast" aria-hidden="true"></i>
+                <span>배송조회</span>
+            </a>
+
+            <a th:if="${#authorization.expression('hasAnyAuthority(''SELLER'', ''FULL_RIGHT'') and !hasAuthority(''ADMIN'')')}"
+               th:href="@{/mypage/delivery/seller}" class="gh__util-btn">
+                <i class="fas fa-shipping-fast" aria-hidden="true"></i>
+                <span>배송조회</span>
+            </a>
+
+            <a th:if="${#authorization.expression('hasAuthority(''BUYER'') and !hasAnyAuthority(''SELLER'', ''FULL_RIGHT'', ''ADMIN'')')}"
+               th:href="@{/mypage/delivery}" class="gh__util-btn">
+                <i class="fas fa-shipping-fast" aria-hidden="true"></i>
+                <span>배송조회</span>
+            </a>
+
+            <a th:if="${#authorization.expression('isAnonymous()')}"
+               th:href="@{/auth/login}" class="gh__util-btn">
+                <i class="fas fa-shipping-fast" aria-hidden="true"></i>
+                <span>배송조회</span>
+            </a>
+
+
+
+            <a class="gh__util-btn gh__util-btn--notify" id="ghNotifyBtn" aria-label="알림" aria-expanded="false" aria-controls="ghNotifyModal">
+                <i class="fas fa-bell" aria-hidden="true"></i>
+                <span>알림</span>
+            </a>
+            <a href="/mypage/cart" th:href="@{/mypage/cart}" class="gh__util-btn gh__util-btn--cart" aria-label="장바구니">
+                <i class="fas fa-shopping-cart" aria-hidden="true"></i>
+                <span>장바구니</span>
+                <em class="gh__cart-badge"
+                    th:data-auth="${#authorization.expression('isAuthenticated()')}"
+                    style="display:none;">
+                </em>
+            </a>
+        </nav>
+    </div>
+</header>
+
+<div class="cat-strip" role="navigation" aria-label="카테고리 탐색">
+    <div class="cat-strip__scroll" id="v3CatNav">
+        <div class="cat-all" id="v3CatAll">
+            <a href="/products?categoryCode=" class="cat-all__btn cat-trigger" data-cat-key="all" aria-expanded="false" aria-controls="v3CatMega" aria-label="전체 카테고리">
+                <i class="fas fa-grip-horizontal" aria-hidden="true"></i>
+                <span>전체</span>
+            </a>
+        </div>
+
+        <ul class="cat-chips" role="list">
+            <li><a href="/products?categoryCode=10" class="cat-chip cat-trigger"><i class="fas fa-bolt" aria-hidden="true"></i> USB/디지털/가전</a></li>
+            <li><a href="/products?categoryCode=20" class="cat-chip cat-trigger"><i class="fas fa-shopping-bag" aria-hidden="true"></i> 가방/의류</a></li>
+            <li><a href="/products?categoryCode=30" class="cat-chip cat-trigger"><i class="fas fa-couch" aria-hidden="true"></i> 가정/생활용품</a></li>
+            <li><a href="/products?categoryCode=40" class="cat-chip cat-trigger"><i class="fas fa-mug-hot" aria-hidden="true"></i> 텀블러/주방용품</a></li>
+            <li><a href="/products?categoryCode=50" class="cat-chip cat-trigger"><i class="fas fa-pencil-alt" aria-hidden="true"></i> 사무용품</a></li>
+        </ul>
+
+    </div>
+    <div class="cat-mega" id="v3CatMega" aria-hidden="true">
+        <div class="cat-mega__inner">
+            <div class="cat-mega__tree" id="v3CatMegaTree"></div>
+        </div>
+    </div>
+</div>
+
+<div class="gh-notify-modal" id="ghNotifyModal" aria-hidden="true">
+    <div class="gh-notify-modal__backdrop"></div>
+    <section class="gh-notify-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="ghNotifyTitle">
+        <div class="gh-notify-modal__head">
+            <div>
+                <strong class="gh-notify-modal__title" id="ghNotifyTitle">알림 내역</strong>
+                <p class="gh-notify-modal__sub">최근 확인이 필요한 주문·배송·문의 알림입니다.</p>
+            </div>
+            <button type="button" class="gh-notify-modal__close" id="ghNotifyCloseBtn" aria-label="알림 모달 닫기">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="gh-notify-modal__actions" id="ghNotifyActions">
+            <button type="button" class="gh-notify-modal__action-btn" id="ghNotifyReadAllBtn">모두 읽음</button>
+            <button type="button" class="gh-notify-modal__action-btn gh-notify-modal__action-btn--danger" id="ghNotifyClearAllBtn">모두 지우기</button>
+        </div>
+        <div class="gh-notify-modal__list" id="ghNotifyList"></div>
+    </section>
+</div>
+
+
+
+
+
+
+
+<!-- =================================MAIN CONTENT START========================================= -->
+
+
+
+
+<div class="container">
+    <th:block th:replace="${sideNav} ?: ~{}"></th:block>
+    <th:block th:replace="${content}">
+    </th:block>
+</div>
+
+
+
+
+
+
+<!-- =================================MAIN CONTENT END========================================= -->
+
+<!-- =================================QUICK MENU========================================= -->
+<div class="quick-side" aria-label="고정 퀵메뉴" sec:authorize="!hasAnyAuthority('ADMIN')">
+    <a href="/cs" th:href="@{/cs}" class="quick-side__item" aria-label="고객센터 바로가기">
+        <i class="fas fa-headset" aria-hidden="true"></i>
+        <span class="quick-side__text">
+          <strong>고객센터</strong>
+          <em>바로가기</em>
+        </span>
+    </a>
+    <a class="quick-side__item" id="quickChatBtn" aria-label="1대1 문의" aria-expanded="false" aria-controls="quickChatModal" >
+        <i class="fas fa-comment-dots" aria-hidden="true"></i>
+        <span class="quick-side__text">
+          <strong>1:1 문의</strong>
+          <em>빠른 접수</em>
+        </span>
+    </a>
+    <div class="quick-side__recent" aria-label="최근 본 상품">
+        <!-- 기본 상태: 원형 트리거 (스택 썸네일 + 개수 라벨) -->
+        <a href="#" class="quick-side__recent-trigger" id="quickRecentTrigger" aria-label="최근 본 상품">
+            <span class="quick-side__recent-stack" aria-hidden="true">
+                <span class="quick-side__recent-thumb quick-side__recent-thumb--1"><i class="fas fa-box" aria-hidden="true"></i></span>
+                <span class="quick-side__recent-thumb quick-side__recent-thumb--2"><i class="fas fa-tag" aria-hidden="true"></i></span>
+                <span class="quick-side__recent-thumb quick-side__recent-thumb--3"><i class="fas fa-cube" aria-hidden="true"></i></span>
+            </span>
+            <span class="quick-side__recent-label">최근본상품</span>
+        </a>
+        <!-- hover 시 펼쳐지는 패널: 위아래 화살표 + 썸네일 3개 -->
+        <div class="quick-side__recent-panel" id="quickRecentPanel" aria-hidden="true">
+            <button type="button" class="quick-side__recent-nav quick-side__recent-nav--up" id="quickRecentPrevBtn" aria-label="이전 최근 본 상품 보기">
+                <i class="fas fa-chevron-up" aria-hidden="true"></i>
+            </button>
+            <div class="quick-side__recent-list" id="quickRecentList"></div>
+            <button type="button" class="quick-side__recent-nav quick-side__recent-nav--down" id="quickRecentNextBtn" aria-label="다음 최근 본 상품 보기">
+                <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+        </div>
+    </div>
+    <button type="button" class="quick-side__top" id="quickTopBtn" aria-label="최상단으로 이동">
+        <i class="fas fa-arrow-up" aria-hidden="true"></i>
+        <span>최상단</span>
+    </button>
+</div>
+
+<div class="quick-chat-modal" id="quickChatModal" aria-hidden="true">
+    <div class="quick-chat-modal__backdrop"></div>
+    <section class="quick-chat-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="quickChatTitle">
+        <div class="quick-chat-modal__head">
+            <div class="quick-chat-modal__brand">
+                <div class="quick-chat-modal__brand-mark" aria-hidden="true">
+                    <svg width="34" height="34" viewBox="0 0 28 28" fill="none">
+                        <rect width="28" height="28" rx="6" fill="#1c3d5a"></rect>
+                        <rect x="6" y="6" width="7" height="7" rx="1" fill="#ffffff" opacity="0.9"></rect>
+                        <rect x="15" y="6" width="7" height="7" rx="1" fill="#ffffff" opacity="0.6"></rect>
+                        <rect x="6" y="15" width="7" height="7" rx="1" fill="#ffffff" opacity="0.6"></rect>
+                        <rect x="15" y="15" width="7" height="7" rx="1" fill="#4da6e8" opacity="0.9"></rect>
+                    </svg>
+                </div>
+                <div class="quick-chat-modal__brand-text">
+                    <strong id="quickChatTitle">Goodee B2B</strong>
+                    <span>기업 전용 실시간 상담</span>
+                </div>
+            </div>
+            <button type="button" class="quick-chat-modal__close" id="quickChatCloseBtn" aria-label="실시간 채팅 닫기">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <div class="quick-chat-modal__body">
+            <div class="quick-chat-home is-active" id="quickChatHomeView">
+                <div class="quick-chat-home__card">
+                    <div class="quick-chat-home__company">
+                        <div class="quick-chat-home__company-mark" aria-hidden="true">
+                            <svg width="34" height="34" viewBox="0 0 28 28" fill="none">
+                                <rect width="28" height="28" rx="6" fill="#1c3d5a"></rect>
+                                <rect x="6" y="6" width="7" height="7" rx="1" fill="#ffffff" opacity="0.9"></rect>
+                                <rect x="15" y="6" width="7" height="7" rx="1" fill="#ffffff" opacity="0.6"></rect>
+                                <rect x="6" y="15" width="7" height="7" rx="1" fill="#ffffff" opacity="0.6"></rect>
+                                <rect x="15" y="15" width="7" height="7" rx="1" fill="#4da6e8" opacity="0.9"></rect>
+                            </svg>
+                        </div>
+                        <div class="quick-chat-home__company-text">
+                            <strong>Goodee B2B</strong>
+                        </div>
+                    </div>
+
+                    <div class="quick-chat-home__message">
+                        <strong>안녕하세요 고객님.</strong>
+                        <p>기업 구매, 배송 일정, 견적 문의를 빠르게 도와드리고 있습니다.</p>
+                        <p>로그인 후 채팅을 남겨주시면 더욱 정확한 상담이 가능합니다.</p>
+                        <p>원하시는 문의 내용을 선택해 주세요.</p>
+                    </div>
+
+                    <button type="button" class="quick-chat-home__action" id="quickChatStartBtn">
+                        1:1 상담 문의
+                    </button>
+
+                    <p class="quick-chat-home__time">
+                        월요일 오전 8:30부터 운영해요
+                    </p>
+                </div>
+            </div>
+
+            <div class="quick-chat-conversation" id="quickChatConversationView">
+                <div class="quick-chat-conversation__empty" id="quickChatConversationEmpty">
+                    <div class="quick-chat-conversation__head">
+                        <strong class="quick-chat-conversation__title">대화</strong>
+                    </div>
+
+                    <div class="quick-chat-empty">
+                        <div class="quick-chat-empty__icon" aria-hidden="true">
+                            <i class="far fa-comment-dots" aria-hidden="true"></i>
+                        </div>
+                        <p class="quick-chat-empty__text">대화를 시작해보세요</p>
+                    </div>
+
+                    <div class="quick-chat-conversation__footer">
+                        <button type="button" class="quick-chat-conversation__new" id="quickChatNewInquiryBtn">
+                            새 문의하기 <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="quick-chat-thread" id="quickChatThreadView">
+                    <div class="quick-chat-thread__head">
+                        <button type="button" class="quick-chat-thread__back" id="quickChatBackBtn" aria-label="대화 목록으로 돌아가기">
+                            <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                        </button>
+                        <div class="quick-chat-thread__brand">
+                            <div class="quick-chat-thread__mark" aria-hidden="true">
+                                <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                                    <rect width="28" height="28" rx="6" fill="#1c3d5a"></rect>
+                                    <rect x="6" y="6" width="7" height="7" rx="1" fill="#ffffff" opacity="0.9"></rect>
+                                    <rect x="15" y="6" width="7" height="7" rx="1" fill="#ffffff" opacity="0.6"></rect>
+                                    <rect x="6" y="15" width="7" height="7" rx="1" fill="#ffffff" opacity="0.6"></rect>
+                                    <rect x="15" y="15" width="7" height="7" rx="1" fill="#4da6e8" opacity="0.9"></rect>
+                                </svg>
+                            </div>
+                            <div class="quick-chat-thread__brand-text">
+                                <strong>Goodee B2B</strong>
+                                <span>월요일 오전 8:30부터 운영해요</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="quick-chat-thread__banner">
+                        <i class="fas fa-bullhorn" aria-hidden="true"></i>
+                        <span>오늘도 더 예쁜 Goodee B2B</span>
+                    </div>
+
+                    <div class="quick-chat-thread__messages">
+                        <div class="quick-chat-thread__message">
+                            <p>안녕하세요 고객님.</p>
+                            <p>오늘의 더 예쁜 <strong>Goodee B2B</strong> 입니다.</p>
+                            <p>로그인 후 채팅을 남겨주시면 더욱 정확한 상담이 가능합니다.</p>
+                            <p>원하시는 문의 내용을 선택해 주세요.</p>
+                        </div>
+
+                        <div class="quick-chat-thread__meta">Goodee B2B, 오후 5:07</div>
+
+                        <div class="quick-chat-thread__chips">
+                            <button type="button" class="quick-chat-thread__chip">교환/반품</button>
+                            <button type="button" class="quick-chat-thread__chip">배송</button>
+                            <button type="button" class="quick-chat-thread__chip">주간 Best</button>
+                            <button type="button" class="quick-chat-thread__chip">입고지연 상품</button>
+                            <button type="button" class="quick-chat-thread__chip">상품</button>
+                            <button type="button" class="quick-chat-thread__chip">쿠폰사용문의</button>
+                            <button type="button" class="quick-chat-thread__chip">기타 문의</button>
+                        </div>
+                    </div>
+
+                    <div class="quick-chat-thread__composer">
+                        <input type="text" class="quick-chat-thread__input" placeholder="문의 내용을 입력해 주세요." aria-label="상담 내용 입력">
+                        <button type="button" class="quick-chat-thread__send">전송</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="quick-chat-modal__tabs">
+            <button type="button" class="quick-chat-tab is-active" data-chat-tab="home">
+                <span>홈</span>
+            </button>
+            <button type="button" class="quick-chat-tab" data-chat-tab="conversation">
+                <span>대화</span>
+            </button>
+        </div>
+    </section>
+</div>
+
+<!-- =================================FOOTER========================================= -->
+<footer class="gf">
+    <div class="gf__inner">
+        <div class="gf__top">
+            <div class="gf__brand">
+                <div class="gf__logo-mark" aria-hidden="true">TH</div>
+                <div>
+                    <p class="gf__brand-name">Goodee B2B</p>
+                    <p class="gf__brand-sub">BtoB 기업 공급 플랫폼</p>
+                </div>
+            </div>
+            <nav class="gf__policy" aria-label="정책 메뉴">
+                <a href="/terms" th:href="@{/terms}">이용약관</a>
+                <a href="/privacy" th:href="@{/privacy}" class="gf__policy--em">개인정보처리방침</a>
+                <a href="/guide" th:href="@{/guide}">이용안내</a>
+                <a href="/partnership" th:href="@{/partnership}">제휴·입점</a>
+            </nav>
+        </div>
+
+        <div class="gf__info">
+            <p>
+                <strong>주식회사 구디비투비</strong> &nbsp;|&nbsp;
+                대표이사: 홍길동 &nbsp;|&nbsp;
+                사업자등록번호: 000-00-00000 &nbsp;|&nbsp;
+                통신판매업: 제2024-서울강남-0001호
+            </p>
+            <p>
+                주소: 서울특별시 금천구 가산디지털2로 95 KM타워 3층 305호 &nbsp;|&nbsp;
+                대표번호: <a href="tel:15880000">1588-0000</a> &nbsp;|&nbsp;
+                이메일: <a href="mailto:biz@tradehub.co.kr">biz@tradehub.co.kr</a> &nbsp;|&nbsp;
+                운영: 평일 09:00–18:00
+            </p>
+        </div>
+
+        <p class="gf__copy">© 2026 Goodee B2B. All rights reserved.</p>
+    </div>
+</footer>
+
+<!-- =================================JAVA SCRIPT========================================= -->
+
+<script src="js/fragments/header.js" th:src="@{/js/fragments/header.js}"></script>
+<script src="js/fragments/footer.js" th:src="@{/js/fragments/footer.js}"></script>
+<script src="js/fragments/quick.js" th:src="@{/js/fragments/quick.js}"></script>
+<!-- axios -->
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<!-- 웹소켓 + STOMP -->
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7/bundles/stomp.umd.min.js"></script>
+<script th:src="@{/js/utils/notification.js}"></script>
+</body>
+</html>

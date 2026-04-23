@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="requestSection(label, buttonId, buttonText, textareaId, placeholder, wrapperClass)">
+    <div class="estimate-request-wrapper" th:classappend="${wrapperClass}">
+        <div class="estimate-request-wrapper__head">
+            <p class="estimate-request-wrapper__label" th:text="${label}">요구사항</p>
+            <button type="button" class="request-inline-trigger" th:id="${buttonId}" th:text="${buttonText}">요구사항 작성</button>
+        </div>
+        <textarea class="estimate-request-textarea"
+                  th:id="${textareaId}"
+                  th:placeholder="${placeholder}"></textarea>
+    </div>
+</th:block>
+
+<th:block th:fragment="requestEditorModal(modalId, title, closeId, textareaId, placeholder, historyBtnId, cancelId, applyId, cancelText)">
+    <div th:id="${modalId}" class="seller-discount-modal" aria-hidden="true">
+        <div class="seller-discount-modal__dialog">
+            <div class="seller-discount-modal__header">
+                <strong class="seller-discount-modal__title" th:text="${title}">요청사항 작성</strong>
+                <button type="button" class="estimate-detail-modal-header__close" th:id="${closeId}" aria-label="요청사항 작성 닫기">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="seller-discount-modal__body">
+                <textarea th:id="${textareaId}" class="seller-request-modal__textarea" th:placeholder="${placeholder}"></textarea>
+            </div>
+            <div class="seller-discount-modal__footer">
+                <button type="button" class="btn-est btn-est--ghost request-history-btn" th:id="${historyBtnId}" hidden>과거 요청사항</button>
+                <button type="button" class="btn-est btn-est--ghost" th:id="${cancelId}" th:text="${cancelText}">취소</button>
+                <button type="button" class="btn-est btn-est--primary" th:id="${applyId}">적용</button>
+            </div>
+        </div>
+    </div>
+</th:block>
+
+<th:block th:fragment="requestHistoryPanel(panelId, title, closeId, listId)">
+    <div th:id="${panelId}" class="estimate-history-panel" aria-hidden="true">
+        <div class="estimate-history-panel__dialog">
+            <div class="estimate-history-panel__header">
+                <strong class="estimate-history-panel__title" th:text="${title}">과거 요청사항</strong>
+                <button type="button" class="estimate-detail-modal-header__close" th:id="${closeId}" aria-label="과거 요청사항 닫기">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="estimate-history-panel__body">
+                <ul class="estimate-history-panel__list" th:id="${listId}"></ul>
+            </div>
+        </div>
+    </div>
+</th:block>
+</body>
+</html>

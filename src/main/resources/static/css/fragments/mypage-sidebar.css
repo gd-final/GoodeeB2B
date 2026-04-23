@@ -1,0 +1,222 @@
+/* =============================================
+   mypage-sidebar.css
+   기준: .mypage-nav / .nav-group 구조
+   ============================================= */
+
+/* ─────────────────────────────────────────────
+   사이드 전체
+   ───────────────────────────────────────────── */
+.mypage-nav {
+    background: var(--p-white);
+    border: 1px solid var(--p-border);
+    border-radius: var(--r10);
+    overflow: hidden;
+    position: sticky;
+    top: calc(var(--gh-h) + var(--cat-h) + 20px);
+}
+
+/* ─────────────────────────────────────────────
+   프로필 영역
+   ───────────────────────────────────────────── */
+.mypage-nav__profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 18px 18px;
+
+    background: linear-gradient(135deg, var(--p-ink), #2a5580);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.mypage-nav__avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+
+    background: rgba(255,255,255,0.12);
+    color: var(--p-white);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.mypage-nav__user {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.mypage-nav__user strong {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--p-white);
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mypage-nav__user span {
+    font-size: 12px;
+    color: rgba(255,255,255,0.7);
+}
+
+/* ─────────────────────────────────────────────
+   메뉴 영역
+   ───────────────────────────────────────────── */
+.mypage-nav__menu {
+    display: flex;
+    flex-direction: column;
+}
+
+/* 그룹 */
+.nav-group {
+    border-bottom: 1px solid var(--p-surface);
+}
+
+.nav-group:last-child {
+    border-bottom: none;
+}
+
+/* 그룹 헤더 (토글 버튼) */
+.nav-group__toggle {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 12px 16px;
+
+    background: transparent;
+    border: none;
+
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--p-sub);
+
+    cursor: pointer;
+    transition: var(--t);
+}
+
+.nav-group__toggle:hover {
+    background: var(--p-surface);
+}
+
+/* 아이콘 */
+.nav-group__icon {
+    width: 18px;
+    text-align: center;
+    color: var(--p-muted);
+    flex-shrink: 0;
+}
+
+/* 라벨 */
+.nav-group__label {
+    flex: 1;
+    text-align: left;
+}
+
+/* 화살표 */
+.nav-group__arrow {
+    font-size: 12px;
+    color: var(--p-muted);
+    transition: transform 0.2s ease;
+}
+
+/* 열림 상태 */
+.nav-group.is-open .nav-group__arrow {
+    transform: rotate(180deg);
+}
+
+/* ─────────────────────────────────────────────
+   그룹 내부 리스트
+   ───────────────────────────────────────────── */
+.nav-group__body {
+    list-style: none;
+    padding: 4px 0 8px;
+}
+
+/* 닫힘 상태 */
+.nav-group:not(.is-open) .nav-group__body {
+    display: none;
+}
+
+/* 메뉴 아이템 */
+.nav-group__item {
+    display: flex;
+    align-items: center;
+
+    padding: 8px 18px;
+
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--p-sub);
+
+    text-decoration: none;
+    position: relative;
+    transition: var(--t);
+}
+
+/* hover */
+.nav-group__item:hover {
+    background: var(--p-surface);
+    color: var(--p-blue);
+}
+
+/* 활성 상태 */
+.nav-group__item.is-active {
+    background: #eff6ff;
+    color: var(--p-blue);
+    font-weight: 700;
+}
+
+.nav-group__item.is-active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+
+    width: 3px;
+    background: var(--p-blue);
+    border-radius: 0 2px 2px 0;
+}
+
+/* 뱃지 */
+.nav-group__badge {
+    margin-left: auto;
+
+    min-width: 18px;
+    height: 18px;
+
+    padding: 0 5px;
+
+    background: var(--p-red);
+    color: var(--p-white);
+
+    font-size: 10px;
+    font-weight: 700;
+
+    border-radius: var(--pill);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    font-style: normal;
+}
+
+/* ─────────────────────────────────────────────
+   반응형
+   ───────────────────────────────────────────── */
+@media (max-width: 900px) {
+    .mypage-nav {
+        position: static;
+    }
+}

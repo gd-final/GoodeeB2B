@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--/* 스텝 인디케이터 fragment
+        사용: <div th:replace="fragments/signup/stepper :: stepper"></div> */-->
+<div th:fragment="stepper" class="reg-stepper" role="list" aria-label="가입 진행 단계">
+
+  <div class="reg-stepper__item is-active" role="listitem" data-step="1" id="step-indicator-1">
+    <div class="reg-stepper__circle" aria-hidden="true">
+      <span class="reg-stepper__num">1</span>
+      <i class="fas reg-stepper__check" aria-hidden="true" id="step-check-1"></i>
+    </div>
+    <div class="reg-stepper__label">
+      <span class="reg-stepper__title">사업자번호 확인</span>
+      <span class="reg-stepper__sub">유효성 검증</span>
+    </div>
+  </div>
+
+  <div class="reg-stepper__line" aria-hidden="true"></div>
+
+  <div class="reg-stepper__item" role="listitem" data-step="2" id="step-indicator-2">
+    <div class="reg-stepper__circle" aria-hidden="true">
+      <span class="reg-stepper__num">2</span>
+      <i class="fas reg-stepper__check" aria-hidden="true" id="step-check-2"></i>
+    </div>
+    <div class="reg-stepper__label">
+      <span class="reg-stepper__title">사업자 정보 확인</span>
+      <span class="reg-stepper__sub">진위 여부 판별</span>
+    </div>
+  </div>
+
+  <div class="reg-stepper__line" aria-hidden="true"></div>
+
+  <div class="reg-stepper__item" role="listitem" data-step="3" id="step-indicator-3">
+    <div class="reg-stepper__circle" aria-hidden="true">
+      <span class="reg-stepper__num">3</span>
+      <i class="fas reg-stepper__check" aria-hidden="true" id="step-check-3"></i>
+    </div>
+    <div class="reg-stepper__label">
+      <span class="reg-stepper__title">계정 정보 입력</span>
+      <span class="reg-stepper__sub">아이디 · 비밀번호</span>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+    <title>1:1 문의 작성 - TradeHub Supply</title>
+
+    <th:block th:fragment="extraHead">
+        <link href="../../css/cs/qna/qna-common.css" rel="stylesheet" th:href="@{/css/cs/qna/qna-common.css}">
+        <link href="../../css/cs/qna/qnawrite.css" rel="stylesheet" th:href="@{/css/cs/qna/qnawrite.css}">
+        <script defer src="../../js/cs/v3-common.js" th:src="@{/js/cs/v3-common.js}"></script>
+        <script defer src="../../js/cs/qna/qnawrite.js" th:src="@{/js/cs/qna/qnawrite.js}"></script>
+    </th:block>
+</head>
+<body>
+<main class="page-content">
+    <nav aria-label="현재 위치" class="breadcrumb">
+        <ol class="breadcrumb__list">
+            <li><a href="/" th:href="@{/}">홈</a></li>
+            <li><a href="/cs" th:href="@{/cs}">고객센터</a></li>
+            <li aria-current="page">1:1 문의 작성</li>
+        </ol>
+    </nav>
+
+    <div class="page-title-row">
+        <h1 class="page-title">1:1 문의 작성</h1>
+        <p class="page-title-sub">문의 내용을 남겨주시면 확인 후 순서대로 답변드리겠습니다.</p>
+    </div>
+
+    <!-- 유저 qna 작성 폼 -->
+    <form class="qna-form panel" data-qna-form enctype="multipart/form-data" method="post" th:action="@{/cs/qna/write}">
+        <input th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden">
+
+        <div class="qna-form__grid">
+            <div class="qna-form__label">문의 유형</div>
+            <div class="qna-form__control qna-form__control--type">
+                <div class="field qna-form__field">
+                    <label class="field__label" for="inquiryType">문의 분류</label>
+                    <select class="field__select" data-inquiry-type id="inquiryType" name="type" required>
+                        <option th:each="typeItem : ${inquiryTypes}" th:text="${typeItem.label}" th:value="${typeItem.name()}">주문</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="qna-form__label">제목</div>
+            <div class="qna-form__control">
+                <div class="field">
+                    <label class="field__label" for="inquiryTitle">제목 입력</label>
+                    <input class="field__input" data-title-input id="inquiryTitle" maxlength="100" name="title" placeholder="제목을 입력해 주세요." required type="text">
+                    <div class="qna-form__meta">
+                        <span class="field__hint">문의 내용을 빠르게 파악할 수 있도록 구체적으로 작성해 주세요.</span>
+                        <span class="qna-form__counter" data-title-counter>0 / 100</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qna-form__label">내용</div>
+            <div class="qna-form__control">
+                <div class="field">
+                    <label class="field__label" for="inquiryContent">상세 내용</label>
+                    <textarea class="field__textarea qna-form__textarea" data-content-input id="inquiryContent" maxlength="1000" name="content" placeholder="문의 내용을 입력해 주세요." required></textarea>
+                    <div class="qna-form__meta">
+                        <span class="field__hint">주문번호나 필요한 배경 정보를 함께 적어주시면 더 빨리 확인할 수 있습니다.</span>
+                        <span class="qna-form__counter" data-content-counter>0 / 1000</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qna-form__label">첨부 파일</div>
+            <div class="qna-form__control">
+                <p class="qna-form__file-guide">첨부파일은 최대 3개까지 등록할 수 있습니다.</p>
+                <div class="qna-file-list" id="qnaFileUploadList">
+                    <div class="qna-file-row">
+                        <label class="qna-file-chip" for="qnaAttachment1" tabindex="0">
+                            <span class="qna-file-chip__name">파일 선택</span>
+                        </label>
+                        <input class="qna-file-input" id="qnaAttachment1" name="attachments" type="file">
+                        <button aria-label="파일 제거" class="qna-file-delete qna-file-remove" type="button">×</button>
+                    </div>
+                </div>
+                <div class="qna-form__file-actions">
+                    <button class="btn-secondary" id="qnaAddFileBtn" type="button">파일 추가</button>
+                    <p aria-live="polite" class="qna-form__file-message" data-file-message></p>
+                </div>
+            </div>
+
+            <div class="qna-form__label">이메일</div>
+            <div class="qna-form__control qna-form__control--email">
+                <div class="field qna-form__email-field">
+                    <label class="field__label" for="replyEmail">답변 받을 이메일</label>
+                    <input class="field__input" data-reply-email id="replyEmail" name="email" placeholder="답변 받을 이메일 주소를 입력해 주세요." th:value="${replyEmail}" type="email">
+                </div>
+                <label class="qna-form__check" for="emailAlarm">
+                    <input checked data-email-alarm id="emailAlarm" name="emailNotify" type="checkbox" value="true">
+                    <span>이메일 알림 수신</span>
+                </label>
+            </div>
+        </div>
+
+        <section class="qna-agree panel">
+            <div class="panel__header">
+                <h2 class="panel__title">개인정보 수집 및 이용 동의</h2>
+                <span class="badge badge--amber">필수</span>
+            </div>
+            <div aria-label="개인정보 수집 및 이용 동의 내용" class="qna-agree__box" tabindex="0">
+                <p>문의 접수와 답변 안내를 위해 문의 유형, 제목, 내용, 이메일 정보를 수집합니다.</p>
+                <p>수집한 정보는 문의 처리 목적에만 사용하며 관련 법령에 따라 안전하게 관리합니다.</p>
+            </div>
+            <label class="qna-agree__check" for="agreePolicy">
+                <input data-agree-policy id="agreePolicy" required type="checkbox">
+                <span>개인정보 수집 및 이용에 동의합니다.</span>
+            </label>
+        </section>
+
+        <div class="qna-actions">
+            <button class="btn-primary" data-submit-button disabled type="submit">등록</button>
+            <a class="btn-secondary" th:href="@{/cs/qna}">취소</a>
+        </div>
+        <div class="qna-form__notice">
+            문의글은 첫 답변 완료일 기준 5일 후 자동 마감되며, 마감 후에는 추가 질문 및 글 수정이 불가능합니다.
+        </div>
+
+
+    </form>
+</main>
+</body>
+</html>

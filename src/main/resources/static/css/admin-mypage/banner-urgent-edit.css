@@ -1,0 +1,5 @@
+.banner-urgent-edit-form .detail-select--editable,
+.banner-urgent-edit-form .detail-input--editable,
+.banner-urgent-edit-form .detail-textarea--editable {
+  background: var(--p-white);
+}

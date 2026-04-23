@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<body>
+<!-- 사용 예시: <div th:replace="fragments/quick :: quick"></div> -->
+<th:block th:fragment="quick">
+
+    <!-- quick이 자기 CSS 직접 선언 -->
+    <link rel="stylesheet" th:href="@{/css/fragments/quick.css}">
+
+    <div class="quick-side" aria-label="고정 퀵메뉴">
+        <a href="/cs" th:href="@{/cs}" class="quick-side__item" aria-label="고객센터 바로가기">
+            <i class="fas fa-headset" aria-hidden="true"></i>
+            <span class="quick-side__text">
+          <strong>고객센터</strong>
+          <em>바로가기</em>
+        </span>
+        </a>
+        <a class="quick-side__item" id="quickChatBtn" aria-label="1대1 문의" aria-expanded="false" aria-controls="quickChatModal">
+            <i class="fas fa-comment-dots" aria-hidden="true"></i>
+            <span class="quick-side__text">
+          <strong>1:1 문의</strong>
+          <em>빠른 접수</em>
+        </span>
+        </a>
+        <div class="quick-side__recent" aria-label="최근 본 상품">
+            <a class="quick-side__recent-trigger" id="quickRecentTrigger">
+          <span class="quick-side__recent-stack" aria-hidden="true">
+            <span class="quick-side__recent-thumb quick-side__recent-thumb--1"><i class="fas fa-box" aria-hidden="true"></i></span>
+            <span class="quick-side__recent-thumb quick-side__recent-thumb--2"><i class="fas fa-tag" aria-hidden="true"></i></span>
+            <span class="quick-side__recent-thumb quick-side__recent-thumb--3"><i class="fas fa-cube" aria-hidden="true"></i></span>
+          </span>
+                <span class="quick-side__recent-label">최근본상품</span>
+            </a>
+
+            <!-- 최근 본 상품은 hover 시 고정 패널로만 노출한다. -->
+            <div class="quick-side__recent-panel" id="quickRecentPanel" aria-hidden="true">
+                <button type="button" class="quick-side__recent-nav" id="quickRecentPrevBtn" aria-label="이전 최근 본 상품 보기">
+                    <i class="fas fa-chevron-up" aria-hidden="true"></i>
+                </button>
+                <div class="quick-side__recent-list" id="quickRecentList"></div>
+                <button type="button" class="quick-side__recent-nav" id="quickRecentNextBtn" aria-label="다음 최근 본 상품 보기">
+                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+        <button type="button" class="quick-side__top" id="quickTopBtn" aria-label="최상단으로 이동">
+            <i class="fas fa-arrow-up" aria-hidden="true"></i>
+            <span>최상단</span>
+        </button>
+    </div>
+
+    <div class="quick-chat-modal" id="quickChatModal" aria-hidden="true">
+        <div class="quick-chat-modal__backdrop"></div>
+        <section class="quick-chat-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="quickChatTitle">
+            <div class="quick-chat-modal__head">
+                <div class="quick-chat-modal__brand">
+                    <div class="quick-chat-modal__brand-mark" aria-hidden="true">
+                        <svg width="34" height="34" viewBox="0 0 28 28" fill="none">
+                            <rect width="28" height="28" rx="6" fill="#1c3d5a"></rect>
+                            <rect x="6" y="6" width="7" height="7" rx="1" fill="#ffffff" opacity="0.9"></rect>
+                            <rect x="15" y="6" width="7" height="7" rx="1" fill="#ffffff" opacity="0.6"></rect>
+                            <rect x="6" y="15" width="7" height="7" rx="1" fill="#ffffff" opacity="0.6"></rect>
+                            <rect x="15" y="15" width="7" height="7" rx="1" fill="#4da6e8" opacity="0.9"></rect>
+                        </svg>
+                    </div>
+                    <div class="quick-chat-modal__brand-text">
+                        <strong id="quickChatTitle">Goodee B2B</strong>
+                        <span>기업 전용 실시간 상담</span>
+                    </div>
+                </div>
+                <button type="button" class="quick-chat-modal__close" id="quickChatCloseBtn" aria-label="실시간 채팅 닫기">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div class="quick-chat-modal__body">
+                <div class="quick-chat-home is-active" id="quickChatHomeView">
+                    <div class="quick-chat-home__card">
+                        <div class="quick-chat-home__company">
+                            <div class="quick-chat-home__company-mark" aria-hidden="true">
+                                <svg width="34" height="34" viewBox="0 0 28 28" fill="none">
+                                    <rect width="28" height="28" rx="6" fill="#1c3d5a"></rect>
+                                    <rect x="6" y="6" width="7" height="7" rx="1" fill="#ffffff" opacity="0.9"></rect>
+                                    <rect x="15" y="6" width="7" height="7" rx="1" fill="#ffffff" opacity="0.6"></rect>
+                                    <rect x="6" y="15" width="7" height="7" rx="1" fill="#ffffff" opacity="0.6"></rect>
+                                    <rect x="15" y="15" width="7" height="7" rx="1" fill="#4da6e8" opacity="0.9"></rect>
+                                </svg>
+                            </div>
+                            <div class="quick-chat-home__company-text">
+                                <strong>Goodee B2B</strong>
+                            </div>
+                        </div>
+
+                        <div class="quick-chat-home__message">
+                            <strong>안녕하세요 고객님.</strong>
+                            <p>기업 구매, 배송 일정, 견적 문의를 빠르게 도와드리고 있습니다.</p>
+                            <p>로그인 후 채팅을 남겨주시면 더욱 정확한 상담이 가능합니다.</p>
+                            <p>원하시는 문의 내용을 선택해 주세요.</p>
+                        </div>
+
+                        <button type="button" class="quick-chat-home__action" id="quickChatStartBtn">
+                            1:1 상담 문의
+                        </button>
+
+                        <p class="quick-chat-home__time">
+                            월요일 오전 8:30부터 운영해요
+                        </p>
+                    </div>
+                </div>
+
+                <div class="quick-chat-conversation" id="quickChatConversationView">
+                    <div class="quick-chat-conversation__empty" id="quickChatConversationEmpty">
+                        <div class="quick-chat-conversation__head">
+                            <strong class="quick-chat-conversation__title">대화</strong>
+                        </div>
+
+                        <div class="quick-chat-empty">
+                            <div class="quick-chat-empty__icon" aria-hidden="true">
+                                <i class="far fa-comment-dots" aria-hidden="true"></i>
+                            </div>
+                            <p class="quick-chat-empty__text">대화를 시작해보세요</p>
+                        </div>
+
+                        <div class="quick-chat-conversation__footer">
+                            <button type="button" class="quick-chat-conversation__new" id="quickChatNewInquiryBtn">
+                                새 문의하기 <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="quick-chat-thread" id="quickChatThreadView">
+                        <div class="quick-chat-thread__head">
+                            <button type="button" class="quick-chat-thread__back" id="quickChatBackBtn" aria-label="대화 목록으로 돌아가기">
+                                <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                            </button>
+                            <div class="quick-chat-thread__brand">
+                                <div class="quick-chat-thread__mark" aria-hidden="true">
+                                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                                        <rect width="28" height="28" rx="6" fill="#1c3d5a"></rect>
+                                        <rect x="6" y="6" width="7" height="7" rx="1" fill="#ffffff" opacity="0.9"></rect>
+                                        <rect x="15" y="6" width="7" height="7" rx="1" fill="#ffffff" opacity="0.6"></rect>
+                                        <rect x="6" y="15" width="7" height="7" rx="1" fill="#ffffff" opacity="0.6"></rect>
+                                        <rect x="15" y="15" width="7" height="7" rx="1" fill="#4da6e8" opacity="0.9"></rect>
+                                    </svg>
+                                </div>
+                                <div class="quick-chat-thread__brand-text">
+                                    <strong>Goodee B2B</strong>
+                                    <span>월요일 오전 8:30부터 운영해요</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="quick-chat-thread__banner">
+                            <i class="fas fa-bullhorn" aria-hidden="true"></i>
+                            <span>오늘도 더 예쁜 Goodee B2B</span>
+                        </div>
+
+                        <div class="quick-chat-thread__messages">
+                            <div class="quick-chat-thread__message">
+                                <p>안녕하세요 고객님.</p>
+                                <p>오늘의 더 예쁜 <strong>Goodee B2B</strong> 입니다.</p>
+                                <p>로그인 후 채팅을 남겨주시면 더욱 정확한 상담이 가능합니다.</p>
+                                <p>원하시는 문의 내용을 선택해 주세요.</p>
+                            </div>
+
+                            <div class="quick-chat-thread__meta">Goodee B2B, 오후 5:07</div>
+
+                            <div class="quick-chat-thread__chips">
+                                <button type="button" class="quick-chat-thread__chip">교환/반품</button>
+                                <button type="button" class="quick-chat-thread__chip">배송</button>
+                                <button type="button" class="quick-chat-thread__chip">주간 Best</button>
+                                <button type="button" class="quick-chat-thread__chip">입고지연 상품</button>
+                                <button type="button" class="quick-chat-thread__chip">상품</button>
+                                <button type="button" class="quick-chat-thread__chip">쿠폰사용문의</button>
+                                <button type="button" class="quick-chat-thread__chip">기타 문의</button>
+                            </div>
+                        </div>
+
+                        <div class="quick-chat-thread__composer">
+                            <input type="text" class="quick-chat-thread__input" placeholder="문의 내용을 입력해 주세요." aria-label="상담 내용 입력">
+                            <button type="button" class="quick-chat-thread__send">전송</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quick-chat-modal__tabs">
+                <button type="button" class="quick-chat-tab is-active" data-chat-tab="home">
+                    <span>홈</span>
+                </button>
+                <button type="button" class="quick-chat-tab" data-chat-tab="conversation">
+                    <span>대화</span>
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- quick이 자기 JS 직접 선언 -->
+    <script th:src="@{/js/fragments/quick.js}"></script>
+
+</th:block>
+</body>
+</html>

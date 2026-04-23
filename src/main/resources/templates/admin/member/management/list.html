@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{fragments/mypage-sidebar :: mypageSidebar})}">
+<head>
+
+    <title>회원 관리</title>
+
+    <th:block th:fragment="extraHead">
+        <link rel="stylesheet" href="/css/admin-common.css"/>
+        <link rel="stylesheet" href="/css/fragments/mypage-sidebar.css"/>
+        <link rel="stylesheet" href="/css/management/management-list.css"/>
+        <link rel="stylesheet" href="/css/fragments/pagination.css"/>
+
+        <script src="/js/admin-common.js"></script>
+        <script src="/js/fragments/mypage-sidebar.js"></script>
+        <script src="/js/management/management-list.js" defer></script>
+    </th:block>
+
+</head>
+<body>
+<main>
+
+    <section class="mypage-content">
+        <div class="page-hd">
+            <div>
+                <h2 class="page-hd__title">회원 관리</h2>
+                <p class="page-hd__sub">전체 회원 현황과 제재 이력을 확인하고 해제를 관리합니다.</p>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════
+             2컬럼 레이아웃 (왼쪽: 회원 목록, 오른쪽: 제재 이력)
+             ═══════════════════════════════════════ -->
+        <div class="mgmt-layout">
+
+            <!-- ───────── 왼쪽: 전체 회원 ───────── -->
+            <div class="mgmt-main">
+
+                <!-- 검색 필터 -->
+                <div class="panel" style="padding: 14px 20px;">
+
+                    <!-- 권한 탭 -->
+                    <div class="tab-bar mb-16">
+                        <div class="tab-group">
+                            <button type="button" class="tab-btn"
+                                    th:classappend="${searchDto.memberType == null} ? ' active'"
+                                    onclick="switchMemberType(null)">전체</button>
+                            <button type="button" class="tab-btn"
+                                    th:classappend="${searchDto.memberType == 'BUYER'} ? ' active'"
+                                    onclick="switchMemberType('BUYER')">구매자</button>
+                            <button type="button" class="tab-btn"
+                                    th:classappend="${searchDto.memberType == 'SELLER'} ? ' active'"
+                                    onclick="switchMemberType('SELLER')">판매자</button>
+                            <button type="button" class="tab-btn"
+                                    th:classappend="${searchDto.memberType == 'BOTH'} ? ' active'"
+                                    onclick="switchMemberType('BOTH')">구매/판매</button>
+                        </div>
+                    </div>
+
+                    <div class="prod-filter"
+                         style="flex-wrap:nowrap; gap:10px; padding:0; align-items:center;">
+
+                        <!-- 검색어 (타입 + 입력) -->
+                        <div style="display:flex; align-items:center; border:1.5px solid var(--p-border-h); border-radius:var(--r5); background:var(--p-white); overflow:hidden; flex:1; min-width:220px;">
+                            <select id="searchType"
+                                    style="height:34px; padding:0 8px; font-size:13px; border:none; border-right:1.5px solid var(--p-border-h); background:var(--p-surface); color:var(--p-sub); min-width:90px; cursor:pointer; outline:none;">
+                                <option value="memberName" th:selected="${searchDto.memberName != null}">이름</option>
+                                <option value="email"      th:selected="${searchDto.email != null}">이메일</option>
+                                <option value="bizName"    th:selected="${searchDto.bizName != null}">사업자명</option>
+                            </select>
+                            <div style="position:relative; flex:1;">
+                                <i class="fas fa-search"
+                                   style="position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--p-muted); font-size:12px; pointer-events:none;"></i>
+                                <input type="text" class="field__input" id="keyword" placeholder="검색어 입력"
+                                       th:value="${searchDto.memberName != null ? searchDto.memberName :
+                             (searchDto.email != null ? searchDto.email : searchDto.bizName)}"
+                                       style="border:none; height:34px; font-size:13px; padding-left:30px; width:100%; background:transparent; outline:none;"/>
+                            </div>
+                        </div>
+
+                        <!-- 상태 -->
+                        <select id="statusFilter"
+                                style="height:34px; padding:0 10px; font-size:13px; border:1.5px solid var(--p-border-h); border-radius:var(--r5); background:var(--p-white); cursor:pointer; outline:none; min-width:110px;">
+                            <option value="">상태 전체</option>
+                            <option value="ACTIVE"           th:selected="${searchDto.status?.name() == 'ACTIVE'}">활성</option>
+                            <option value="SUSPENDED"        th:selected="${searchDto.status?.name() == 'SUSPENDED'}">정지</option>
+                            <option value="DORMANT"          th:selected="${searchDto.status?.name() == 'DORMANT'}">휴면</option>
+                        </select>
+
+                        <!-- 검색 / 초기화 버튼 -->
+                        <button class="btn-primary" type="button" onclick="fetchFilter(0)"
+                                style="height:34px; padding:0 16px; font-size:13px;">
+                            <i class="fas fa-search"></i> 검색
+                        </button>
+                        <button class="btn-ghost" type="button" onclick="resetFilter()"
+                                style="height:34px; width:34px; padding:0; justify-content:center;">
+                            <i class="fas fa-rotate-left"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 테이블 -->
+                <div class="panel mt-16">
+                    <div class="table-toolbar">
+                        <div class="table-toolbar__left">
+                            <span class="table-toolbar__count">
+                                총 <strong th:text="${page.totalElements}">0</strong>명
+                            </span>
+                        </div>
+                    </div>
+                    <div class="data-table-wrap">
+                        <table class="data-table" id="memberTable">
+                            <thead>
+                            <tr>
+                                <th>회원번호</th>
+                                <th>이름</th>
+                                <th>이메일</th>
+                                <th>사업자명</th>
+                                <th>상태</th>
+                                <th>관리</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:if="${page.isEmpty()}">
+                                <td colspan="7" class="empty-row">회원이 없습니다.</td>
+                            </tr>
+                            <tr th:each="m : ${page.content}" class="member-row"
+                                th:id="'member-row-' + ${m.id}">
+
+                                <td><span th:text="'#' + ${m.id}">1</span></td>
+
+                                <td>
+                                    <div class="prod-meta">
+                                        <div>
+                                            <p class="prod-name" th:text="${m.name ?: '-'}">홍길동</p>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <p class="receiver-name" th:text="${m.email ?: '-'}">user@example.com</p>
+                                </td>
+
+                                <td>
+                                    <p class="receiver-name" th:text="${m.bizName ?: '-'}">사업자명</p>
+                                    <p class="shipped-date" th:text="${m.bizNo ?: ''}">사업자번호</p>
+                                </td>
+
+                                <td>
+                                    <span th:with="s=${m.status?.name()}"
+                                          th:class="'status-badge status-badge--' + ${s?.toLowerCase() ?: 'none'}"
+                                          th:text="${s == 'ACTIVE'}     ? '활성' :
+                                                  (${s == 'SUSPENDED'}  ? '정지' :
+                                                  (${s == 'DORMANT'}    ? '휴면' : '-'))">
+                                        상태
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="tbl-actions">
+                                        <a th:href="@{/admin/member/management/{id}(id=${m.id})}"
+                                           class="btn-ghost btn-sm">
+                                            <i class="fas fa-arrow-right"></i> 상세
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 페이지네이션 -->
+                    <div th:replace="~{pagination/pagination :: pagination}"></div>
+                </div>
+            </div>
+
+            <!-- ───────── 오른쪽: 제재 이력 피드 ───────── -->
+            <aside class="panel report-panel">
+                <div class="report-panel__head">
+                    <div class="report-panel__title">
+                        <i class="fas fa-gavel"></i>
+                        <span>제재 이력</span>
+                        <span class="report-badge" th:text="${sanctionPage.totalElements}">0</span>
+                    </div>
+                </div>
+
+                <div class="report-list">
+
+                    <!-- 빈 상태 -->
+                    <div th:if="${sanctionPage.isEmpty()}" class="report-empty">
+                        <i class="fas fa-inbox"></i>
+                        <p>제재 이력이 없습니다.</p>
+                    </div>
+
+                    <!-- 제재 카드 (건별) -->
+                    <div th:each="s : ${sanctionPage.content}"
+                         class="report-item"
+                         th:classappend="${s.complained} ? ' is-released' :
+                                        (${searchDto.memberId != null and searchDto.memberId == s.memberId} ? ' is-focused' : '')">
+
+                        <!-- 카드 상단: 수위 배지 + 상태 배지 -->
+                        <div class="report-item__top">
+                            <span class="sanction-chip"
+                                  th:classappend="${s.sanctionLevel?.name() == 'WARNING' ? ' warn' :
+                                                  (s.sanctionLevel?.name()?.startsWith('SUSPEND') ? ' suspend' : ' revoke')}"
+                                  th:text="${s.sanctionLevelDesc ?: '-'}">제재 수위</span>
+                            <span class="status-chip"
+                                  th:classappend="${s.complained} ? ' released' : ' active'"
+                                  th:text="${s.statusLabel}">진행중</span>
+                        </div>
+
+                        <!-- 대상 회원 -->
+                        <a th:href="@{/admin/member/management(memberId=${s.memberId}, openHistory=true)}"
+                           class="report-item__member">
+                            <strong th:text="${s.memberName ?: '-'}">홍길동</strong>
+                            <span th:text="${s.memberEmail ?: '-'}">user@example.com</span>
+                        </a>
+
+                        <!-- 사유 -->
+                        <p class="report-item__reason" th:text="${s.reason ?: '-'}">사유</p>
+
+                        <!-- 메타 -->
+                        <div class="report-item__meta">
+                            <span th:if="${s.faultPosition != null}"
+                                  th:text="'귀책: ' + ${s.faultPosition}">귀책</span>
+                            <span th:if="${s.releaseDate != null}"
+                                  th:text="'해제예정: ' + ${#temporals.format(s.releaseDate, 'yyyy-MM-dd')}">해제</span>
+                            <span th:text="'처리: ' + ${#temporals.format(s.createdAt, 'yyyy-MM-dd HH:mm')}">처리일</span>
+                        </div>
+
+                        <!-- 해제 버튼 (진행중 제재만) -->
+                        <div class="report-item__actions">
+                            <button th:if="${s.releasable}"
+                                    type="button"
+                                    class="btn-primary btn-sm"
+                                    th:attr="data-history-id=${s.historyId}, data-member-name=${s.memberName}"
+                                    onclick="confirmRelease(this)">
+                                <i class="fas fa-unlock"></i> 해제
+                            </button>
+                            <span th:unless="${s.releasable}" class="report-item__readonly">
+                                <i class="fas fa-check"></i> 해제됨
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 피드 페이저 -->
+                <div class="report-pager" th:if="${sanctionPage.totalPages > 1}">
+                    <a th:if="${!sanctionPage.first}"
+                       th:href="@{/admin/member/management(reportPage=${sanctionPage.number - 1}, page=${page.number}, size=${page.size}, memberId=${searchDto.memberId}, status=${searchDto.status}, memberType=${searchDto.memberType}, joinedFrom=${searchDto.joinedFrom}, joinedTo=${searchDto.joinedTo}, memberName=${searchDto.memberName}, email=${searchDto.email}, bizName=${searchDto.bizName})}"
+                       class="btn-ghost btn-sm">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                    <span th:unless="${!sanctionPage.first}" class="btn-ghost btn-sm is-disabled">
+                        <i class="fas fa-chevron-left"></i>
+                    </span>
+
+                    <span class="report-pager__info">
+                        <strong th:text="${sanctionPage.number + 1}">1</strong>
+                        / <span th:text="${sanctionPage.totalPages}">1</span>
+                    </span>
+
+                    <a th:if="${!sanctionPage.last}"
+                       th:href="@{/admin/member/management(reportPage=${sanctionPage.number + 1}, page=${page.number}, size=${page.size}, memberId=${searchDto.memberId}, status=${searchDto.status}, memberType=${searchDto.memberType}, joinedFrom=${searchDto.joinedFrom}, joinedTo=${searchDto.joinedTo}, memberName=${searchDto.memberName}, email=${searchDto.email}, bizName=${searchDto.bizName})}"
+                       class="btn-ghost btn-sm">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                    <span th:unless="${!sanctionPage.last}" class="btn-ghost btn-sm is-disabled">
+                        <i class="fas fa-chevron-right"></i>
+                    </span>
+                </div>
+            </aside>
+
+        </div>
+
+
+
+        <!-- ═══════════════════════════════════════
+             제재 이력 모달
+             ═══════════════════════════════════════ -->
+        <div class="mgmt-modal" id="historyModal" hidden>
+            <div class="mgmt-modal__backdrop" onclick="closeHistoryModal()"></div>
+            <div class="mgmt-modal__dialog mgmt-modal__dialog--lg">
+                <header class="mgmt-modal__head">
+                    <div>
+                        <h3 class="mgmt-modal__title">제재 이력</h3>
+                        <p class="mgmt-modal__sub" id="historyMemberInfo">회원 정보</p>
+                    </div>
+                    <button type="button" class="mgmt-modal__close" onclick="closeHistoryModal()">
+                        <i class="fas fa-xmark"></i>
+                    </button>
+                </header>
+
+                <div class="mgmt-modal__body">
+                    <div class="history-list" id="historyList">
+                        <div class="history-empty"><i class="fas fa-spinner fa-spin"></i> 불러오는 중...</div>
+                    </div>
+                </div>
+
+                <footer class="mgmt-modal__foot">
+                    <button type="button" class="btn-ghost" onclick="closeHistoryModal()">닫기</button>
+                </footer>
+            </div>
+        </div>
+
+        <!-- 토스트 -->
+        <div class="preg-toast" id="listToast" role="alert" aria-live="polite" aria-atomic="true">
+            <i class="fas fa-check-circle"></i>
+            <span class="preg-toast__msg" id="listToastMsg"></span>
+        </div>
+
+    </section>
+
+</main>
+</body>
+</html>

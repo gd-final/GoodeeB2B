@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+  <title>기업 로그인 - Goodee B2B</title>
+  <th:block th:fragment="extraHead">
+    <link rel="stylesheet" th:href="@{/css/auth/login.css}">
+    <script th:src="@{/js/auth/login.js}" defer></script>
+  </th:block>
+
+</head>
+<body>
+
+<!-- =====================================================
+     페이지 본문
+     ===================================================== -->
+<main class="login-layout" id="loginMain">
+  <!-- 우측 폼 패널 -->
+  <div class="login-form-panel">
+    <div class="login-form-wrap">
+
+      <!-- 브레드크럼 -->
+      <nav class="breadcrumb" aria-label="현재 위치">
+        <ol class="breadcrumb__list">
+          <li><a href="/" th:href="@{/}">홈</a></li>
+          <li aria-current="page">로그인</li>
+        </ol>
+      </nav>
+
+      <!-- ── STEP 1: 로그인 폼 ── -->
+      <section class="login-step" id="stepLogin" data-step="login">
+        <div class="login-step__head">
+          <h1 class="login-step__title">기업 회원 로그인</h1>
+          <p class="login-step__sub">사업자 이메일과 비밀번호로 로그인하세요</p>
+        </div>
+
+        <!-- 에러 메시지 영역 -->
+        <div class="login-alert login-alert--error" id="loginError" role="alert" aria-live="polite" hidden>
+          <i class="fas fa-exclamation-circle"></i>
+          <span id="loginErrorMsg">이메일 또는 비밀번호가 올바르지 않습니다.</span>
+        </div>
+
+        <form class="login-form" id="loginForm" novalidate
+              th:action="@{/auth/login}" method="post">
+
+          <!-- 이메일 -->
+          <div class="field" id="fieldEmail">
+            <label class="field__label" for="email">이메일 (사업자 계정)</label>
+            <div class="field__input-wrap">
+              <i class="fas fa-envelope field__icon"></i>
+              <input type="email" id="email" name="username"
+                     class="field__input field__input--icon"
+                     placeholder="example@company.com"
+                     autocomplete="username"
+                     aria-required="true"
+                     th:value="${loginId}">
+            </div>
+            <span class="field__error" id="emailError" role="alert"></span>
+          </div>
+
+          <!-- 비밀번호 -->
+          <div class="field" id="fieldPw">
+            <label class="field__label" for="password">비밀번호</label>
+            <div class="field__input-wrap">
+              <i class="fas fa-lock field__icon"></i>
+              <input type="password" id="password" name="password"
+                     class="field__input field__input--icon field__input--pw"
+                     placeholder="비밀번호 입력"
+                     autocomplete="current-password"
+                     aria-required="true">
+              <button type="button" class="field__pw-toggle" id="pwToggle" aria-label="비밀번호 표시/숨김">
+                <i class="fas fa-eye" id="pwToggleIcon"></i>
+              </button>
+            </div>
+            <span class="field__error" id="pwError" role="alert"></span>
+          </div>
+
+          <!-- 저장 옵션 -->
+          <div class="login-options">
+            <label class="login-check">
+              <input type="checkbox" id="rememberMe" name="rememberMe">
+              <span class="login-check__box"></span>
+              <span class="login-check__label">이메일 저장</span>
+            </label>
+            <div class="login-options__links">
+              <a href="/auth/find-id"  th:href="@{/auth/findId}"  class="login-link">아이디 찾기</a>
+              <span class="login-link-divider">|</span>
+              <a href="/find-pw"  th:href="@{/auth/findPw}"  class="login-link">비밀번호 재설정</a>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary login-submit" id="loginSubmitBtn">
+            <span id="loginBtnText">로그인</span>
+            <span class="login-submit__spinner" id="loginSpinner" hidden>
+                <i class="fas fa-circle-notch fa-spin"></i>
+              </span>
+          </button>
+        </form>
+
+        <!-- 구분선 -->
+        <div class="login-divider"><span>또는</span></div>
+
+        <!-- 회원가입 안내 -->
+        <p class="login-signup-prompt">
+          아직 Goodee B2B 회원이 아니신가요?
+          <a href="/register" th:href="@{/auth/signup}" class="login-signup-link">기업 회원가입 <i class="fas fa-arrow-right"></i></a>
+        </p>
+      </section>
+
+      <!-- ── STEP 2: 이메일 2차 인증 ── -->
+      <section class="login-step" id="stepMfa" data-step="mfa" hidden>
+        <div class="login-step__head">
+          <button type="button" class="login-back-btn" id="mfaBackBtn" aria-label="로그인 화면으로 돌아가기">
+            <i class="fas fa-arrow-left"></i>
+          </button>
+          <div>
+            <h1 class="login-step__title">이메일 인증</h1>
+            <p class="login-step__sub">
+              <strong id="mfaEmailDisplay">example@company.com</strong>으로<br>
+              발송된 6자리 인증 코드를 입력해 주세요.
+            </p>
+          </div>
+        </div>
+
+        <!-- 인증 상태 메시지 -->
+        <div class="login-alert login-alert--info" id="mfaSentAlert" role="status" aria-live="polite">
+          <i class="fas fa-paper-plane"></i>
+          <span>인증 코드가 발송되었습니다. 이메일을 확인해 주세요.</span>
+        </div>
+
+        <div class="login-alert login-alert--error" id="mfaError" role="alert" aria-live="polite" hidden>
+          <i class="fas fa-exclamation-circle"></i>
+          <span id="mfaErrorMsg">인증 코드가 올바르지 않습니다.</span>
+        </div>
+
+        <form class="login-form" id="mfaForm" novalidate
+              action="/login/mfa" th:action="@{/login/mfa}" method="post">
+          <input type="hidden" name="_csrf" th:value="${_csrf.token}">
+          <input type="hidden" name="email" id="mfaEmailInput">
+
+          <!-- 6자리 코드 입력 -->
+          <div class="field" id="fieldMfa">
+            <label class="field__label" for="mfaCode">인증 코드 6자리</label>
+            <div class="mfa-code-wrap">
+              <input type="text" id="mfaCode" name="code"
+                     class="mfa-code-input"
+                     maxlength="6"
+                     inputmode="numeric"
+                     autocomplete="one-time-code"
+                     placeholder="000000"
+                     aria-required="true"
+                     aria-describedby="mfaTimer">
+              <div class="mfa-timer" id="mfaTimer" aria-live="polite">
+                <i class="fas fa-clock"></i>
+                <span id="mfaTimerDisplay">05:00</span>
+              </div>
+            </div>
+            <span class="field__error" id="mfaCodeError" role="alert"></span>
+            <span class="field__hint">코드는 발송 후 5분간 유효합니다.</span>
+          </div>
+
+          <button type="submit" class="btn-primary login-submit" id="mfaSubmitBtn">
+            <span id="mfaBtnText">인증 확인</span>
+            <span class="login-submit__spinner" id="mfaSpinner" hidden>
+                <i class="fas fa-circle-notch fa-spin"></i>
+              </span>
+          </button>
+        </form>
+
+        <!-- 재발송 -->
+        <div class="mfa-resend">
+          <span class="mfa-resend__label">코드를 받지 못하셨나요?</span>
+          <button type="button" class="mfa-resend__btn" id="mfaResendBtn" disabled>
+            코드 재발송
+            <span class="mfa-resend__cooldown" id="mfaResendCooldown">(30초 후 가능)</span>
+          </button>
+        </div>
+      </section>
+
+    </div><!-- /.login-form-wrap -->
+  </div><!-- /.login-form-panel -->
+
+</main>
+
+</body>
+</html>

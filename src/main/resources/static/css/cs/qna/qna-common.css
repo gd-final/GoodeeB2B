@@ -1,0 +1,245 @@
+:root {
+  --p-blue: #0070c0;
+  --p-blue-dk: #005da0;
+  --p-text: #1e2a38;
+  --p-sub: #4a5568;
+  --p-muted: #8a95a3;
+  --p-bg: #f4f5f8;
+  --p-white: #ffffff;
+  --p-surface: #eef0f4;
+  --p-border: #dce0e8;
+  --p-border-h: #c5cad4;
+  --p-red: #c0392b;
+  --r3: 3px;
+  --r5: 5px;
+  --r7: 7px;
+  --pill: 999px;
+  --s-sm: 0 2px 8px rgba(28, 61, 90, 0.08);
+  --s-md: 0 6px 20px rgba(28, 61, 90, 0.11);
+  --t: all 0.18s ease;
+}
+
+.page-content {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 32px 24px 72px;
+}
+
+.breadcrumb {
+  margin-bottom: 20px;
+}
+
+.breadcrumb__list {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  font-size: 13px;
+  color: var(--p-muted);
+}
+
+.breadcrumb__list li + li::before {
+  content: '/';
+  color: var(--p-border-h);
+  margin-right: 6px;
+}
+
+.breadcrumb__list a {
+  color: var(--p-sub);
+  transition: var(--t);
+}
+
+.breadcrumb__list a:hover {
+  color: var(--p-blue);
+}
+
+.breadcrumb__list [aria-current] {
+  color: var(--p-text);
+  font-weight: 600;
+}
+
+.page-title-row {
+  margin-bottom: 28px;
+}
+
+.cs-list-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.cs-list-title-row__text {
+  min-width: 0;
+}
+
+.cs-list-title-row__action {
+  flex-shrink: 0;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--p-text);
+  letter-spacing: 0;
+}
+
+.page-title-sub {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--p-muted);
+}
+
+.panel {
+  background: var(--p-white);
+  border: 1px solid var(--p-border);
+  border-radius: var(--r7);
+  box-shadow: var(--s-sm);
+  padding: 24px;
+}
+
+.panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.panel__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--p-text);
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-ghost,
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  height: 40px;
+  padding: 0 22px;
+  border-radius: var(--r3);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--t);
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: var(--p-blue);
+  color: var(--p-white);
+  border: none;
+}
+
+.btn-primary:hover {
+  background: var(--p-blue-dk);
+}
+
+.btn-primary:disabled {
+  background: #cfd7e3;
+  color: var(--p-white);
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--p-blue);
+  border: 1.5px solid var(--p-blue);
+}
+
+.btn-secondary:hover {
+  background: var(--p-blue);
+  color: var(--p-white);
+}
+
+.btn-ghost {
+  background: var(--p-white);
+  color: var(--p-sub);
+  border: 1px solid var(--p-border);
+}
+
+.btn-ghost:hover {
+  border-color: var(--p-blue);
+  color: var(--p-blue);
+}
+
+.btn-danger {
+  background: var(--p-red);
+  color: var(--p-white);
+  border: none;
+}
+
+.field__label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--p-text);
+}
+
+.field__input,
+.field__select,
+.field__textarea {
+  width: 100%;
+  border: 1px solid var(--p-border);
+  border-radius: var(--r5);
+  background: var(--p-white);
+  color: var(--p-text);
+  font-size: 14px;
+  font-family: inherit;
+  transition: var(--t);
+}
+
+.field__input,
+.field__select {
+  height: 42px;
+  padding: 0 12px;
+}
+
+.field__textarea {
+  min-height: 140px;
+  padding: 12px;
+  resize: vertical;
+}
+
+.field__input:focus,
+.field__select:focus,
+.field__textarea:focus {
+  border-color: var(--p-blue);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 112, 192, 0.12);
+}
+
+.field__hint {
+  display: block;
+  margin-top: 8px;
+  color: var(--p-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.field__error {
+  display: block;
+  margin-top: 8px;
+  color: var(--p-red);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+  .cs-list-title-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cs-list-title-row__action {
+    width: 100%;
+  }
+}

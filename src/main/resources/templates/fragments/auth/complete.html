@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--/* 완료 화면 fragment
+        사용: <div th:replace="fragments/signup/complete :: complete"></div> */-->
+<div th:fragment="complete"
+     class="reg-panel panel reg-complete"
+     id="step-complete"
+     hidden aria-hidden="true"
+     role="region"
+     aria-labelledby="complete-heading">
+
+  <div class="reg-complete__inner">
+    <div class="reg-complete__icon-wrap" aria-hidden="true">
+      <i class="fas fa-check-circle reg-complete__icon"></i>
+    </div>
+
+    <h2 class="reg-complete__title" id="complete-heading">
+      가입 신청이 완료되었습니다
+    </h2>
+
+    <p class="reg-complete__desc">
+      가입하신 이메일로 이메일 인증이 전송되었습니다.<br>
+      메일함에서 <strong>검증 링크를</strong> 클릭하시면 자동으로 승인됩니다.<br>
+      메일 검증의 유효 기간은 +2일 뒤 23시 59분까지입니다.
+    </p>
+
+    <div class="reg-complete__info">
+      <dl class="reg-complete__dl">
+        <dt>신청 계정</dt>
+        <dd id="complete-userid">—</dd>
+        <dt>신청 일시</dt>
+        <dd id="complete-date">—</dd>
+        <dt>처리 상태</dt>
+        <dd><span class="badge badge--amber">심사 대기 중</span></dd>
+      </dl>
+    </div>
+
+    <div class="reg-complete__actions">
+      <a th:href="@{/}" class="btn-primary">
+        <i class="fas fa-home" aria-hidden="true"></i> 메인 화면으로 이동
+      </a>
+      <a th:href="@{/auth/login}" class="btn-secondary">
+        로그인 페이지
+      </a>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

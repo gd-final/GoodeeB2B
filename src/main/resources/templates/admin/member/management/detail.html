@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{fragments/mypage-sidebar :: mypageSidebar})}">
+<head>
+    <title th:text="${detail.name} + ' 상세 - 회원 관리'">회원 상세</title>
+
+    <th:block th:fragment="extraHead">
+        <link rel="stylesheet" href="/css/admin-common.css"/>
+        <link rel="stylesheet" href="/css/fragments/mypage-sidebar.css"/>
+        <link rel="stylesheet" href="/css/management/management-list.css"/>
+        <link rel="stylesheet" href="/css/management/management-detail.css"/>
+
+        <!-- 계정별 제재 카운트 데이터 (JS 필터링용) -->
+        <script th:inline="javascript">
+            window.SANCTION_COUNT_BY_MEMBER = /*[[${detail.sanctionCountByMember}]]*/ {};
+        </script>
+
+        <script src="/js/admin-common.js"></script>
+        <script src="/js/fragments/mypage-sidebar.js"></script>
+        <script src="/js/management/management-detail.js" defer></script>
+    </th:block>
+</head>
+<body>
+<main>
+    <section class="mypage-content">
+
+        <!-- 페이지 헤더 -->
+        <div class="page-hd">
+            <div>
+                <h2 class="page-hd__title">
+                    <a th:href="@{/admin/member/management}" class="page-hd__back">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                    <span th:text="${detail.name}">회원 이름</span>
+
+                    <span th:with="s=${detail.status?.name()}"
+                          th:class="'status-badge status-badge--' + ${s?.toLowerCase() ?: 'none'}"
+                          th:text="${s == 'ACTIVE'}     ? '활성' :
+                              (${s == 'SUSPENDED'}  ? '정지' :
+                              (${s == 'DORMANT'}    ? '휴면' : '-'))">
+                    상태
+                </span>
+
+                </h2>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════
+             섹션 1: 기본 정보
+             ═══════════════════════════════════════ -->
+        <section class="detail-section">
+            <header class="detail-section__head">
+                <i class="fas fa-id-card"></i>
+                <h3>기본 정보</h3>
+            </header>
+            <div class="detail-grid">
+                <div class="detail-field">
+                    <dt>회원 이름</dt>
+                    <dd th:text="${detail.name ?: '-'}">-</dd>
+                </div>
+                <div class="detail-field">
+                    <dt>이메일</dt>
+                    <dd th:text="${detail.email ?: '-'}">-</dd>
+                </div>
+                <div class="detail-field">
+                    <dt>사업자명</dt>
+                    <dd th:text="${detail.bizName ?: '-'}">-</dd>
+                </div>
+                <div class="detail-field">
+                    <dt>사업자번호</dt>
+                    <dd th:text="${detail.bizNo ?: '-'}">-</dd>
+                </div>
+                <div class="detail-field">
+                    <dt>대표자</dt>
+                    <dd th:text="${detail.bizCeo ?: '-'}">-</dd>
+                </div>
+                <div class="detail-field">
+                    <dt>업종</dt>
+                    <dd th:text="${detail.bizSector ?: '-'}">-</dd>
+                </div>
+                <div class="detail-field detail-field--full">
+                    <dt>사업장 주소</dt>
+                    <dd th:text="${detail.bizAddress ?: '-'}">-</dd>
+                </div>
+                <div class="detail-field">
+                    <dt>사업장 전화</dt>
+                    <dd th:text="${detail.bizTel ?: '-'}">-</dd>
+                </div>
+                <div class="detail-field">
+                    <dt>국가</dt>
+                    <dd th:text="${detail.nation ?: '-'}">-</dd>
+                </div>
+                <div class="detail-field">
+                    <dt>담당자</dt>
+                    <dd th:text="${detail.managerName ?: '-'}">-</dd>
+                </div>
+                <div class="detail-field">
+                    <dt>담당자 연락처</dt>
+                    <dd th:text="${detail.managerPhone ?: '-'}">-</dd>
+                </div>
+                <div class="detail-field">
+                    <dt>가입일</dt>
+                    <dd th:text="${detail.created != null ? #temporals.format(detail.created, 'yyyy-MM-dd HH:mm') : '-'}">-</dd>
+                </div>
+                <div class="detail-field">
+                    <dt>최종 수정일</dt>
+                    <dd th:text="${detail.updated != null ? #temporals.format(detail.updated, 'yyyy-MM-dd HH:mm') : '-'}">-</dd>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════
+             섹션 2: 권한 & 등급
+             ═══════════════════════════════════════ -->
+        <section class="detail-section">
+            <header class="detail-section__head">
+                <i class="fas fa-user-shield"></i>
+                <h3>권한 · 등급</h3>
+            </header>
+            <div class="detail-grid">
+                <div class="detail-field">
+                    <dt>권한</dt>
+                    <dd>
+                        <span class="auth-chip" th:text="${detail.authorityName ?: '없음'}">BUYER</span>
+                    </dd>
+                </div>
+                <div class="detail-field">
+                    <dt>구매 등급</dt>
+                    <dd th:text="${detail.buyerGradeName ?: '-'}">-</dd>
+                </div>
+                <div class="detail-field">
+                    <dt>판매 등급</dt>
+                    <dd th:text="${detail.sellerGradeName ?: '-'}">-</dd>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════
+             섹션 4: 자식 계정
+             ═══════════════════════════════════════ -->
+        <section class="detail-section" th:if="${!detail.childMembers.isEmpty()}">
+            <header class="detail-section__head">
+                <i class="fas fa-sitemap"></i>
+                <h3>자식 계정</h3>
+                <span class="detail-count" th:text="${detail.childMembers.size()} + '개'">0개</span>
+            </header>
+            <div class="data-table-wrap">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>회원번호</th>
+                        <th>이름</th>
+                        <th>이메일</th>
+                        <th>담당자</th>
+                        <th>권한</th>
+                        <th>상태</th>
+                        <th>가입일</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${detail.childMembers}">
+                        <td th:text="'#' + ${c.id}">2</td>
+                        <td th:text="${c.name ?: '-'}">-</td>
+                        <td th:text="${c.email ?: '-'}">-</td>
+                        <td th:text="${c.managerName ?: '-'}">-</td>
+                        <td>
+                            <span class="auth-chip auth-chip--sm"
+                                  th:text="${c.authorityName ?: '-'}">-</span>
+                        </td>
+                        <td>
+                            <span th:with="s=${c.status?.name()}"
+                                  th:class="'status-badge status-badge--' + ${s?.toLowerCase() ?: 'none'}"
+                                  th:text="${s == 'ACTIVE'}     ? '활성' :
+                                          (${s == 'SUSPENDED'}  ? '정지' :
+                                          (${s == 'DORMANT'}    ? '휴면' : '-'))">
+                                -
+                            </span>
+                        </td>
+                        <td th:text="${c.created != null ? #temporals.format(c.created, 'yyyy-MM-dd') : '-'}">-</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════
+        섹션 3: 제재 요약
+        ═══════════════════════════════════════ -->
+        <section class="detail-section">
+            <header class="detail-section__head">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h3>제재 현황</h3>
+            </header>
+            <div class="sanction-summary">
+                <div class="sanction-stat">
+                    <span class="sanction-stat__label">경고</span>
+                    <strong class="sanction-stat__value" id="statWarning"
+                    th:text="${detail.warningCount}">0</strong>
+                </div>
+                <div class="sanction-stat">
+                    <span class="sanction-stat__label">남은 정지일</span>
+                    <strong class="sanction-stat__value" id="statSuspend"
+                    th:text="${detail.suspendDays} + '일'">0일</strong>
+                </div>
+                <div class="sanction-stat">
+                    <span class="sanction-stat__label">구매자 귀책</span>
+                    <strong class="sanction-stat__value" id="statBuyerFault"
+                    th:text="${detail.buyerFault}">0</strong>
+                </div>
+                <div class="sanction-stat">
+                    <span class="sanction-stat__label">판매자 귀책</span>
+                    <strong class="sanction-stat__value" id="statSellerFault"
+                    th:text="${detail.sellerFault}">0</strong>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ═══════════════════════════════════════
+     섹션 5: 제재 이력 (부모 + 자식 통합)
+     ═══════════════════════════════════════ -->
+        <section class="detail-section">
+            <header class="detail-section__head">
+                <i class="fas fa-gavel"></i>
+                <h3>제재 이력</h3>
+                <span class="detail-count"
+                      th:text="${detail.sanctionHistories.size()} + '건'"
+                      id="sanctionCountLabel">0건</span>
+
+                <!-- 계정 필터 -->
+                <select id="sanctionMemberFilter" class="sanction-filter-select"
+                        onchange="filterSanctionByMember()">
+                    <option value="">전체 계정</option>
+                    <option th:value="${detail.id}" th:text="${detail.name} + ' (부모)'">부모</option>
+                    <option th:each="c : ${detail.childMembers}"
+                            th:value="${c.id}"
+                            th:text="${c.name}">자식</option>
+                </select>
+            </header>
+
+            <div th:if="${detail.sanctionHistories.isEmpty()}" class="detail-empty">
+                <i class="fas fa-inbox"></i>
+                <p>제재중인 이력이 없습니다.</p>
+            </div>
+
+            <div class="history-list" id="sanctionHistoryList"
+                 th:unless="${detail.sanctionHistories.isEmpty()}">
+                <div th:each="h : ${detail.sanctionHistories}"
+                     class="history-item"
+                     th:classappend="${h.complained} ? ' is-released' : ''"
+                     th:attr="data-member-id=${h.targetMemberId}">
+
+                    <div class="history-item__top">
+                <span th:with="desc=${h.sanctionLevelDesc ?: h.sanctionLevel}"
+                      class="sanction-chip"
+                      th:classappend="${h.sanctionLevel?.name() == 'WARNING' ? ' warn' :
+                      (h.sanctionLevel?.name()?.startsWith('SUSPEND') ? ' suspend' : ' revoke')}"
+                      th:text="${desc ?: '-'}">제재 수위</span>
+                        <!-- 진행중 -->
+                        <span th:unless="${h.complained}"
+                              class="status-chip active"
+                              th:text="'진행중'">진행중</span>
+
+                        <!-- 해제됨 - 관리자/자동 구분 -->
+                        <th:block th:if="${h.complained}">
+                            <!-- 관리자 해제: releaseDate가 null이거나, MAX(영구)거나, 아직 미래인 경우 -->
+                            <span th:if="${h.releaseDate == null
+                                  or h.releaseDate.year >= 9999
+                                  or #temporals.createNow().isBefore(h.releaseDate)}"
+                                  class="status-chip released manual"
+                                  th:text="'관리자 해제'">관리자 해제</span>
+
+                            <!-- 기한 만료: releaseDate가 이미 지난 경우 -->
+                            <span th:if="${h.releaseDate != null
+                                  and h.releaseDate.year &lt; 9999
+                                  and !#temporals.createNow().isBefore(h.releaseDate)}"
+                                  class="status-chip released expired"
+                                  th:text="'기한 만료'">기한 만료</span>
+                        </th:block>
+                        <!-- 어느 계정의 제재인지 표시 -->
+                        <span class="member-tag"
+                              th:text="${h.targetMemberName}">회원명</span>
+                    </div>
+
+                    <p class="history-item__reason" th:text="${h.reason ?: '-'}">사유</p>
+
+                    <div class="history-item__meta">
+                <span th:if="${h.faultPosition != null}"
+                      th:text="'포지션: ' + ${h.faultPosition}">포지션</span>
+                        <span th:if="${h.revokeAuth != null}"
+                              th:text="'회수 권한: ' + ${h.revokeAuth}">회수</span>
+                        <span th:if="${h.releaseDate != null}"
+                              th:text="'해제 예정: ' + ${#temporals.format(h.releaseDate, 'yyyy-MM-dd')}">해제예정</span>
+                        <span th:text="'처리자: ' + ${h.deciderName ?: '-'}">처리자</span>
+                        <span th:text="'처리일: ' + ${#temporals.format(h.createdAt, 'yyyy-MM-dd HH:mm')}">처리일</span>
+                    </div>
+
+                    <div class="history-item__actions" th:if="${!h.complained}">
+                        <button type="button"
+                                class="btn-primary btn-sm"
+                                th:attr="data-history-id=${h.id}, data-member-name=${h.targetMemberName}"
+                                onclick="confirmRelease(this)">
+                            <i class="fas fa-unlock"></i> 해제
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 토스트 -->
+        <div class="preg-toast" id="detailToast" role="alert" aria-live="polite" aria-atomic="true">
+            <i class="fas fa-check-circle"></i>
+            <span class="preg-toast__msg" id="detailToastMsg"></span>
+        </div>
+
+    </section>
+</main>
+</body>
+</html>

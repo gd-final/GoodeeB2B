@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{fragments/mypage-sidebar :: mypageSidebar})}">
+<head>
+    <title>배송 상세</title>
+
+    <th:block th:fragment="extraHead">
+        <link rel="stylesheet" href="/css/admin-common.css"/>
+        <link rel="stylesheet" href="/css/delivery/delivery-detail.css"/>
+        <link rel="stylesheet" href="/css/fragments/mypage-sidebar.css"/>
+
+        <script th:inline="javascript">
+            const DELIVERY_ID      = /*[[${delivery.deliveryId}]]*/ null;
+            const TRACKING_NO      = /*[[${delivery.trackingNumber}]]*/ null;
+            const STATUS           = /*[[${delivery.statusCode?.name()}]]*/ null;
+            const DELIVERY_TYPE    = /*[[${delivery.deliveryType?.name()}]]*/ null;
+            const ITEM_TOTAL_PRICE = /*[[${delivery.finalTotalPrice ?: 0}]]*/ 0;
+            const ITEM_QUANTITY    = /*[[${delivery.items != null and !delivery.items.isEmpty() ? delivery.items[0].quantity : 1}]]*/ 1;
+        </script>
+        <script src="/js/admin-common.js"></script>
+        <script src="/js/fragments/mypage-sidebar.js"></script>
+        <script src="/js/delivery/delivery-seller-detail.js"></script>
+    </th:block>
+</head>
+<body>
+<main>
+    <section class="mypage-content">
+
+        <!-- 페이지 헤더 -->
+        <div class="page-hd">
+            <h2 class="page-hd__title">배송 상세</h2>
+            <a th:href="@{/mypage/delivery/seller}" class="page-hd__back">
+                <i class="fas fa-list"></i> 목록으로
+            </a>
+        </div>
+
+        <!-- 진행 상태 -->
+        <div class="panel" style="margin-bottom:16px;">
+
+            <!-- 일반 배송 스텝 -->
+            <div class="status-steps"
+                 th:if="${delivery.statusCode?.name() != 'REFUND_IN_PROGRESS' and delivery.statusCode?.name() != 'REFUNDED'}">
+                <div th:with="s=${delivery.statusCode?.name()}"
+                     th:class="'status-step ' + (${s == 'READY'} ? 'is-current' : 'is-done')">
+                    <div class="status-step__circle">
+                        <i th:if="${s != 'READY'}" class="fas fa-check"></i>
+                        <span th:if="${s == 'READY'}">1</span>
+                    </div>
+                    <p>배송 준비중</p>
+                </div>
+                <div th:with="s=${delivery.statusCode?.name()}"
+                     th:class="'status-step__line ' + (${s != 'READY'} ? 'is-done' : '')"></div>
+
+                <div th:with="s=${delivery.statusCode?.name()}"
+                     th:class="'status-step ' + (${s == 'PREPARED'} ? 'is-current' :
+                       (${s != 'READY' and s != 'PREPARED'} ? 'is-done' : ''))">
+                    <div class="status-step__circle">
+                        <i th:if="${s != 'READY' and s != 'PREPARED'}" class="fas fa-check"></i>
+                        <span th:if="${s == 'READY' or s == 'PREPARED'}">2</span>
+                    </div>
+                    <p>출고 처리</p>
+                </div>
+                <div th:with="s=${delivery.statusCode?.name()}"
+                     th:class="'status-step__line ' + (${s == 'ACCEPTED' or s == 'DELIVERED' or s == 'RETURNED'} ? 'is-done' : '')"></div>
+
+                <div th:with="s=${delivery.statusCode?.name()}"
+                     th:class="'status-step ' + (${s == 'ACCEPTED'} ? 'is-current' :
+                       (${s == 'DELIVERED' or s == 'RETURNED'} ? 'is-done' : ''))">
+                    <div class="status-step__circle">
+                        <i th:if="${s == 'DELIVERED' or s == 'RETURNED'}" class="fas fa-check"></i>
+                        <span th:unless="${s == 'DELIVERED' or s == 'RETURNED'}">3</span>
+                    </div>
+                    <p>배송중</p>
+                </div>
+                <div th:with="s=${delivery.statusCode?.name()}"
+                     th:class="'status-step__line ' + (${s == 'DELIVERED' or s == 'RETURNED'} ? 'is-done' : '')"></div>
+
+                <div th:with="s=${delivery.statusCode?.name()}"
+                     th:class="'status-step ' + (${s == 'DELIVERED'} ? 'is-done' :
+                       (${s == 'RETURNED'} ? 'is-error' : ''))">
+                    <div class="status-step__circle">
+                        <i th:if="${s == 'DELIVERED'}" class="fas fa-check"></i>
+                        <i th:if="${s == 'RETURNED'}" class="fas fa-times"></i>
+                        <span th:unless="${s == 'DELIVERED' or s == 'RETURNED'}">4</span>
+                    </div>
+                    <p th:text="${s == 'RETURNED'} ? '반송' : '배송완료'">배송완료</p>
+                </div>
+            </div>
+
+            <!-- 반품 스텝 -->
+            <div class="status-steps"
+                 th:if="${delivery.statusCode?.name() == 'REFUND_IN_PROGRESS' or delivery.statusCode?.name() == 'REFUNDED'}"
+                 th:with="rs=${refunds != null and !refunds.isEmpty() ? refunds[0].refundStatus?.name() : 'REQUESTED'}">
+
+                <div th:class="'status-step ' + (${rs == 'REQUESTED'} ? 'is-current' : 'is-done')">
+                    <div class="status-step__circle">
+                        <i th:if="${rs != 'REQUESTED'}" class="fas fa-check"></i>
+                        <span th:if="${rs == 'REQUESTED'}">1</span>
+                    </div>
+                    <p>반품 신청</p>
+                </div>
+                <div th:class="'status-step__line ' + (${rs != 'REQUESTED'} ? 'is-done' : '')"></div>
+
+                <div th:class="'status-step ' + (${rs == 'COLLECTING'} ? 'is-current' :
+                       (${rs == 'REVIEWING' or rs == 'APPROVED' or rs == 'REJECTED' or rs == 'RE_DELIVERING' or rs == 'DISPOSED'} ? 'is-done' : ''))">
+                    <div class="status-step__circle">
+                        <i th:if="${rs == 'REVIEWING' or rs == 'APPROVED' or rs == 'REJECTED' or rs == 'RE_DELIVERING' or rs == 'DISPOSED'}"
+                           class="fas fa-check"></i>
+                        <span th:unless="${rs == 'REVIEWING' or rs == 'APPROVED' or rs == 'REJECTED' or rs == 'RE_DELIVERING' or rs == 'DISPOSED'}">2</span>
+                    </div>
+                    <p>회수중</p>
+                </div>
+                <div th:class="'status-step__line ' + (${rs == 'REVIEWING' or rs == 'APPROVED' or rs == 'REJECTED' or rs == 'RE_DELIVERING' or rs == 'DISPOSED'} ? 'is-done' : '')"></div>
+
+                <div th:class="'status-step ' + (${rs == 'REVIEWING'} ? 'is-current' :
+                       (${rs == 'APPROVED' or rs == 'REJECTED' or rs == 'RE_DELIVERING' or rs == 'DISPOSED'} ? 'is-done' : ''))">
+                    <div class="status-step__circle">
+                        <i th:if="${rs == 'APPROVED' or rs == 'REJECTED' or rs == 'RE_DELIVERING' or rs == 'DISPOSED'}"
+                           class="fas fa-check"></i>
+                        <span th:unless="${rs == 'APPROVED' or rs == 'REJECTED' or rs == 'RE_DELIVERING' or rs == 'DISPOSED'}">3</span>
+                    </div>
+                    <p>검토</p>
+                </div>
+                <div th:class="'status-step__line ' + (${rs == 'APPROVED' or rs == 'REJECTED' or rs == 'RE_DELIVERING' or rs == 'DISPOSED'} ? 'is-done' : '')"></div>
+
+                <div th:class="'status-step ' + (${rs == 'APPROVED'} ? 'is-done' :
+                       (${rs == 'REJECTED' or rs == 'RE_DELIVERING' or rs == 'DISPOSED'} ? 'is-error' : ''))">
+                    <div class="status-step__circle">
+                        <i th:if="${rs == 'APPROVED'}" class="fas fa-check"></i>
+                        <i th:if="${rs == 'REJECTED' or rs == 'RE_DELIVERING' or rs == 'DISPOSED'}" class="fas fa-times"></i>
+                        <span th:unless="${rs == 'APPROVED' or rs == 'REJECTED' or rs == 'RE_DELIVERING' or rs == 'DISPOSED'}">4</span>
+                    </div>
+                    <p th:text="${rs == 'REJECTED' or rs == 'RE_DELIVERING' or rs == 'DISPOSED'} ? '반려' : '반품 완료'">반품 완료</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- READY: 운송장 방식 선택 -->
+        <div th:if="${delivery.statusCode?.name() == 'READY'}"
+             class="panel dld-ship-panel" style="margin-bottom:16px;">
+            <div class="dld-ship-hd">
+                <div class="dld-ship-badge"><i class="fas fa-box-open"></i></div>
+                <div>
+                    <p class="dld-ship-title">상품 준비</p>
+                    <p class="dld-ship-desc">운송장 등록 방식을 선택하고 상품 준비완료 버튼을 눌러주세요.</p>
+                </div>
+            </div>
+            <div class="dld-type-select" style="margin-bottom:16px;">
+                <button class="dld-type-btn" id="btnSelf" onclick="selectType('SELF')">
+                    <i class="fas fa-user"></i>
+                    <span class="dld-type-btn__title">직접 등록</span>
+                    <span class="dld-type-btn__desc">판매자가 직접 운송장을 입력합니다.</span>
+                </button>
+                <button class="dld-type-btn" id="btnPlatform" onclick="selectType('PLATFORM')">
+                    <i class="fas fa-building"></i>
+                    <span class="dld-type-btn__title">플랫폼 위임</span>
+                    <span class="dld-type-btn__desc">관리자에게 운송장 등록을 요청합니다.</span>
+                </button>
+            </div>
+            <div class="dld-ship-action">
+                <button class="btn-primary" id="prepareBtn" disabled onclick="prepareDelivery()">
+                    <i class="fas fa-check"></i> 상품 준비완료
+                </button>
+            </div>
+        </div>
+
+        <!-- PREPARED + SELF: 운송장 입력폼 -->
+        <div th:if="${delivery.statusCode?.name() == 'PREPARED' and delivery.deliveryType?.name() == 'SELF'}"
+             class="panel dld-ship-panel" style="margin-bottom:16px;">
+            <div class="dld-ship-hd">
+                <div class="dld-ship-badge"><i class="fas fa-truck-loading"></i></div>
+                <div>
+                    <p class="dld-ship-title">출고 처리</p>
+                    <p class="dld-ship-desc">운송장 번호를 입력하면 출고 처리가 완료됩니다.</p>
+                </div>
+            </div>
+            <div class="dld-ship-form">
+                <div class="dld-ship-field field">
+                    <label class="field__label">택배사 <span class="required">*</span></label>
+                    <select class="field__select" id="shipCarrier">
+                        <option value="">택배사 선택</option>
+                        <option>CJ대한통운</option>
+                        <option>로젠택배</option>
+                        <option>한진택배</option>
+                        <option>우체국택배</option>
+                        <option>롯데택배</option>
+                    </select>
+                </div>
+                <div class="dld-ship-field field">
+                    <label class="field__label">운송장 번호 <span class="required">*</span></label>
+                    <input type="text" class="field__input" id="shipTrackingNo"
+                           placeholder="운송장 번호 입력" maxlength="30"/>
+                    <p class="dld-tracking-hint" id="trackingHint"></p>
+                </div>
+                <div class="dld-ship-action">
+                    <button class="btn-primary" id="shipBtn" disabled onclick="registerTracking()">
+                        <i class="fas fa-truck-loading"></i> 출고 처리
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PREPARED + PLATFORM: 관리자 위임 대기 -->
+        <div th:if="${delivery.statusCode?.name() == 'PREPARED' and delivery.deliveryType?.name() == 'PLATFORM'}"
+             class="alert-banner alert-banner--blue" style="margin-bottom:16px;">
+            <i class="fas fa-info-circle"></i>
+            <span>관리자에게 운송장 등록을 요청했습니다. 관리자가 운송장을 등록하면 배송이 시작됩니다.</span>
+        </div>
+
+        <!-- ACCEPTED: 배송중 -->
+        <div th:if="${delivery.statusCode?.name() == 'ACCEPTED'}"
+             class="alert-banner alert-banner--blue" style="margin-bottom:16px;">
+            <i class="fas fa-shipping-fast"></i>
+            <span>현재 배송이 진행 중입니다. 아래 배송 추적에서 실시간 현황을 확인하세요.</span>
+        </div>
+
+        <!-- DELIVERED: 배송완료 -->
+        <div th:if="${delivery.statusCode?.name() == 'DELIVERED'}"
+             class="dld-done-panel" style="display:block; margin-bottom:16px;">
+            <div class="dld-done-banner">
+                <div class="dld-done-banner__icon"><i class="fas fa-check-circle"></i></div>
+                <div class="dld-done-banner__body">
+                    <p class="dld-done-banner__title">배송 완료</p>
+                    <p class="dld-done-banner__meta">
+                        <span><i class="fas fa-map-marker-alt"></i>
+                            <th:block th:text="${delivery.receiveAddress ?: '-'}"/>
+                        </span>
+                    </p>
+                </div>
+                <div class="dld-done-banner__badge"
+                     th:text="${delivery.confirmedAt != null} ? '구매확정' : '배송완료'">배송완료</div>
+            </div>
+            <div th:if="${delivery.confirmedAt != null}"
+                 class="dld-done-result dld-done-result--confirm">
+                <i class="fas fa-check-circle"></i>
+                <div>
+                    <p class="dld-done-result__title">구매 확정 완료</p>
+                    <p class="dld-done-result__desc"
+                       th:text="'확정일: ' + ${#temporals.format(delivery.confirmedAt, 'yyyy-MM-dd HH:mm')}"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 반품 진행중 - 회수 운송장 등록 -->
+        <!-- 반품 진행중 - 회수 운송장 미등록 시만 패널 표시 -->
+        <div th:if="${delivery.statusCode?.name() == 'REFUND_IN_PROGRESS' and refunds != null and !refunds.isEmpty() and refunds[0].trackingNumber == null}"
+             class="panel dld-ship-panel" style="margin-bottom:16px;">
+            <div th:each="refund : ${refunds}">
+                <div class="dld-ship-hd">
+                    <div class="dld-ship-badge" style="background:#fff3e0; color:#e65100;">
+                        <i class="fas fa-undo-alt"></i>
+                    </div>
+                    <div>
+                        <p class="dld-ship-title">반품 신청됨</p>
+                        <p class="dld-ship-desc" th:text="'사유: ' + ${refund.reason}"></p>
+                    </div>
+                </div>
+                <div class="dld-ship-form" style="margin-top:16px;">
+                    <input type="hidden" id="refundId" th:value="${refund.id}"/>
+                    <div class="dld-ship-field field">
+                        <label class="field__label">택배사 <span class="required">*</span></label>
+                        <select class="field__select" id="refundCarrier">
+                            <option value="">택배사 선택</option>
+                            <option>CJ대한통운</option>
+                            <option>로젠택배</option>
+                            <option>한진택배</option>
+                            <option>우체국택배</option>
+                            <option>롯데택배</option>
+                        </select>
+                    </div>
+                    <div class="dld-ship-field field">
+                        <label class="field__label">회수 운송장 번호 <span class="required">*</span></label>
+                        <input type="text" class="field__input" id="refundTrackingNo"
+                               placeholder="회수 운송장 번호 입력" maxlength="30"/>
+                    </div>
+                    <div class="dld-ship-action">
+                        <button class="btn-primary" onclick="registerRefundTracking()">
+                            <i class="fas fa-truck-loading"></i> 회수 운송장 등록
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 반품 검토중 - 승인/반려 -->
+        <div th:if="${refunds != null and !refunds.isEmpty() and refunds[0].refundStatus?.name() == 'REVIEWING'}"
+             class="panel dld-ship-panel" style="margin-bottom:16px;">
+            <div th:each="refund : ${refunds}">
+                <div class="dld-ship-hd">
+                    <div class="dld-ship-badge" style="background:#fff3e0; color:#e65100;">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <div>
+                        <p class="dld-ship-title">반품 검토</p>
+                        <p class="dld-ship-desc" th:text="'사유: ' + ${refund.reason}"></p>
+                    </div>
+                </div>
+                <div class="dld-done-actions" style="margin-top:16px;">
+                    <button class="dld-action-card dld-action-card--confirm"
+                            th:onclick="'openApproveModal(' + ${refund.id} + ', ' + ${refund.refundQuantity} + ')'">
+                        <div class="dld-action-card__icon"><i class="fas fa-check-circle"></i></div>
+                        <div class="dld-action-card__body">
+                            <p class="dld-action-card__title">반품 승인</p>
+                            <p class="dld-action-card__desc">환불 금액을 확인하고 승인합니다.</p>
+                        </div>
+                        <i class="fas fa-chevron-right dld-action-card__arrow"></i>
+                    </button>
+                    <button class="dld-action-card dld-action-card--return"
+                            th:onclick="'openRejectModal(' + ${refund.id} + ')'">
+                        <div class="dld-action-card__icon"><i class="fas fa-times-circle"></i></div>
+                        <div class="dld-action-card__body">
+                            <p class="dld-action-card__title">반품 반려</p>
+                            <p class="dld-action-card__desc">반려 사유를 입력합니다.</p>
+                        </div>
+                        <i class="fas fa-chevron-right dld-action-card__arrow"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 반품 완료 -->
+        <div th:if="${delivery.statusCode?.name() == 'REFUNDED'}"
+             class="dld-done-panel" style="display:block; margin-bottom:16px;">
+            <div th:each="refund : ${refunds}">
+                <div class="dld-done-banner">
+                    <div class="dld-done-banner__icon" style="color:#0f766e;"><i class="fas fa-check-circle"></i></div>
+                    <div class="dld-done-banner__body">
+                        <p class="dld-done-banner__title">반품 완료</p>
+                        <p class="dld-done-banner__meta"
+                           th:text="${refund.refundAmount != null} ? '환불 금액: ' + ${#numbers.formatInteger(refund.refundAmount, 3, 'COMMA')} + '원' : ''"></p>
+                    </div>
+                    <div class="dld-done-banner__badge" style="background:#ccfbf1; color:#0f766e;">환불신청</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 반송 안내 -->
+        <div th:if="${delivery.statusCode?.name() == 'RETURNED'}"
+             class="alert-banner alert-banner--red" style="margin-bottom:16px;">
+            <i class="fas fa-exclamation-circle"></i>
+            <span>상품이 반송되었습니다. 관리자에게 문의하세요.</span>
+        </div>
+
+        <!-- 배송 정보 + 수령인 정보 -->
+        <div class="dld-grid">
+            <!-- 일반 배송 정보 -->
+            <div class="panel" th:if="${delivery.statusCode?.name() != 'REFUND_IN_PROGRESS' and delivery.statusCode?.name() != 'REFUNDED'}">
+                <h3 class="panel__title">배송 정보</h3>
+                <div class="detail-list">
+                    <div class="detail-item">
+                        <label>주문번호</label>
+                        <span th:text="'#' + ${delivery.ordermentId}">-</span>
+                    </div>
+                    <div class="detail-item" th:if="${delivery.seq > 1}">
+                        <label>분할 배송</label>
+                        <span th:text="${delivery.seq} + '번 배송지'">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>배송 유형</label>
+                        <span th:text="${delivery.deliveryType?.name() == 'SELF'} ? '직접 등록' : '플랫폼 위임'">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>택배사</label>
+                        <span th:text="${delivery.carrier ?: '미등록'}">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>운송장번호</label>
+                        <span class="tracking-num" th:text="${delivery.trackingNumber ?: '미등록'}">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>배송상태</label>
+                        <span th:with="s=${delivery.statusCode?.name()}"
+                              th:text="${s == 'READY'}     ? '배송 준비중'  :
+                                       (${s == 'PREPARED'} ? '상품 준비완료':
+                                       (${s == 'ACCEPTED'} ? '배송중'       :
+                                       (${s == 'DELIVERED'}? '배송 완료'    :
+                                       (${s == 'RETURNED'} ? '반송'         : '-'))))">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>등록일</label>
+                        <span th:text="${delivery.created != null ? #temporals.format(delivery.created, 'yyyy-MM-dd') : '-'}">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 반품 정보 -->
+            <div class="panel"
+                 th:if="${delivery.statusCode?.name() == 'REFUND_IN_PROGRESS' or delivery.statusCode?.name() == 'REFUNDED'}"
+                 th:with="refund=${refunds != null and !refunds.isEmpty() ? refunds[0] : null}">
+                <h3 class="panel__title">반품 정보</h3>
+                <div class="detail-list">
+                    <div class="detail-item">
+                        <label>주문번호</label>
+                        <span th:text="'#' + ${delivery.ordermentId}">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>반품 상태</label>
+                        <span th:if="${refund != null}" th:with="rs=${refund.refundStatus?.name()}"
+                              th:text="${rs == 'REQUESTED'}      ? '반품 신청'  :
+                                       (${rs == 'COLLECTING'}    ? '회수중'      :
+                                       (${rs == 'REVIEWING'}     ? '검토중'      :
+                                       (${rs == 'APPROVED'}      ? '환불 완료'   :
+                                       (${rs == 'REJECTED'}      ? '반려'        :
+                                       (${rs == 'RE_DELIVERING'} ? '재배송 요청' :
+                                       (${rs == 'DISPOSED'}      ? '폐기'        : '-'))))))">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>반품 사유</label>
+                        <span th:text="${refund != null ? refund.reason : '-'}">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>반품 수량</label>
+                        <span th:text="${refund != null ? refund.refundQuantity + '개' : '-'}">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>회수 택배사</label>
+                        <span th:text="${refund != null and refund.carrier != null ? refund.carrier : '미등록'}">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>회수 운송장</label>
+                        <span class="tracking-num"
+                              th:text="${refund != null and refund.trackingNumber != null ? refund.trackingNumber : '미등록'}">-</span>
+                    </div>
+                    <div class="detail-item" th:if="${refund != null and refund.refundAmount != null}">
+                        <label>환불 금액</label>
+                        <span th:text="${#numbers.formatInteger(refund.refundAmount, 3, 'COMMA')} + '원'">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>신청일</label>
+                        <span th:text="${refund != null and refund.created != null ? #dates.format(refund.created, 'yyyy-MM-dd') : '-'}">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 수령인 / 배송지 (공통) -->
+            <div class="panel">
+                <h3 class="panel__title">수령인 / 배송지</h3>
+                <div class="detail-list">
+                    <div class="detail-item">
+                        <label>수령인</label>
+                        <span th:text="${delivery.receiverName ?: '-'}">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>우편번호</label>
+                        <span th:text="${delivery.receiverZipcode ?: '-'}">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>주소</label>
+                        <span th:text="${delivery.receiveAddress ?: '-'}">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>배송 메모</label>
+                        <span th:text="${delivery.deliveryMemo ?: '-'}">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>발송인</label>
+                        <span th:text="${delivery.senderName ?: '-'}">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>발송지</label>
+                        <span th:text="${delivery.sendAddress ?: '-'}">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 상품 정보 -->
+        <div class="panel" style="margin-top:16px;">
+            <h3 class="panel__title">상품 정보</h3>
+            <div class="detail-list">
+                <div th:each="item, stat : ${delivery.items}">
+                    <div th:style="${!stat.last} ? 'border-bottom:1px solid var(--p-border); padding-bottom:14px; margin-bottom:14px;' : ''">
+                        <div class="detail-item">
+                            <label>상품명</label>
+                            <span th:text="${item.productDisplayName ?: '-'}">-</span>
+                        </div>
+                        <div class="detail-item" th:if="${item.formattedOption != null}">
+                            <label>옵션</label>
+                            <span th:text="${item.formattedOption}">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>수량</label>
+                            <span th:text="${item.quantity} + '개'">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>결제 금액</label>
+                            <span th:text="${#numbers.formatInteger(delivery.finalTotalPrice, 3, 'COMMA') + '원'}">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 배송/회수 추적 타임라인 -->
+        <div class="panel" style="margin-top:16px;"
+             th:if="${delivery.trackingNumber != null or (refunds != null and !refunds.isEmpty() and refunds[0].trackingNumber != null)}">
+
+            <!-- 일반 배송 추적 -->
+            <div th:if="${delivery.trackingNumber != null}">
+                <h3 class="panel__title">배송 추적</h3>
+                <div class="tracking-timeline" id="trackingTimeline">
+                    <div class="tracking-event is-current">
+                        <div class="tracking-event__dot"></div>
+                        <div class="tracking-event__body">
+                            <p class="tracking-event__time">조회 중...</p>
+                            <p class="tracking-event__desc">배송 정보를 불러오는 중입니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 회수 추적 -->
+            <div th:if="${refunds != null and !refunds.isEmpty() and refunds[0].trackingNumber != null}">
+                <h3 class="panel__title" th:style="${delivery.trackingNumber != null} ? 'margin-top:20px;' : ''">회수 추적</h3>
+                <input type="hidden" id="refundTrackingId" th:value="${refunds[0].id}"/>
+                <div class="tracking-timeline" id="refundTrackingTimeline">
+                    <div class="tracking-event is-current">
+                        <div class="tracking-event__dot"></div>
+                        <div class="tracking-event__body">
+                            <p class="tracking-event__time">조회 중...</p>
+                            <p class="tracking-event__desc">회수 정보를 불러오는 중입니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+
+    </section>
+
+    <!-- 반품 승인 모달 -->
+    <div class="modal-overlay" id="modalApprove">
+        <div class="modal">
+            <div class="modal__header">
+                <h3 class="modal__title">
+                    <i class="fas fa-check-circle" style="color:var(--p-blue);margin-right:6px;"></i>반품 승인
+                </h3>
+                <button class="modal__close" onclick="closeApproveModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal__body">
+                <input type="hidden" id="approveRefundId"/>
+                <div class="dld-confirm-summary" style="margin-bottom:14px;">
+                    <div class="dld-confirm-row">
+                        <span>반품 수량</span>
+                        <strong id="approveRefundQty">-</strong>
+                    </div>
+                    <div class="dld-confirm-row">
+                        <span>계산된 환불 금액</span>
+                        <strong id="approveCalcAmount" style="color:var(--p-blue);">-</strong>
+                    </div>
+                </div>
+                <div class="field">
+                    <label class="field__label">환불 금액 <span class="required">*</span></label>
+                    <input type="number" class="field__input" id="refundAmount"
+                           placeholder="환불 금액 입력 (수정 가능)" min="0"
+                           style="width:100%; box-sizing:border-box;"/>
+                    <p style="font-size:12px; color:var(--p-muted); margin-top:4px;">
+                        계산된 금액이 자동 입력됩니다. 필요 시 수정하세요.
+                    </p>
+                </div>
+            </div>
+            <div class="modal__footer">
+                <button class="btn-ghost" onclick="closeApproveModal()">취소</button>
+                <button class="btn-primary" onclick="approveRefund()">
+                    <i class="fas fa-check"></i> 승인
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 반품 반려 모달 -->
+    <div class="modal-overlay" id="modalReject">
+        <div class="modal">
+            <div class="modal__header">
+                <h3 class="modal__title">
+                    <i class="fas fa-times-circle" style="color:#e53e3e;margin-right:6px;"></i>반품 반려
+                </h3>
+                <button class="modal__close" onclick="closeRejectModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal__body">
+                <input type="hidden" id="rejectRefundId"/>
+                <div class="field">
+                    <label class="field__label">반려 사유 <span class="required">*</span></label>
+                    <textarea class="field__textarea" id="rejectReason" rows="3"
+                              placeholder="반려 사유를 입력해주세요."></textarea>
+                </div>
+            </div>
+            <div class="modal__footer">
+                <button class="btn-ghost" onclick="closeRejectModal()">취소</button>
+                <button class="btn-danger" onclick="rejectRefund()">
+                    <i class="fas fa-times"></i> 반려
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 토스트 -->
+    <div class="preg-toast" id="listToast" role="alert">
+        <i class="fas fa-check-circle"></i>
+        <span id="listToastMsg"></span>
+    </div>
+
+</main>
+</body>
+</html>

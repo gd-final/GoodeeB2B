@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+    <title>내 주문서 조회 - Goodee B2B</title>
+
+    <th:block th:fragment="extraHead">
+        <link rel="stylesheet" th:href="@{/css/my/mypage.css}">
+        <link rel="stylesheet" th:href="@{/css/fragments/mypage-sidebar.css}">
+        <link rel="stylesheet" th:href="@{/css/fragments/pagination.css}">
+        <link rel="stylesheet" th:href="@{/css/mypage/orderment/list.css}">
+        <script th:src="@{/js/fragments/mypage-sidebar.js}" defer></script>
+        <script th:src="@{/js/mypage/orderment/buyerOrdermentList.js}" defer></script>
+    </th:block>
+</head>
+<body>
+<main class="page-content order-page">
+    <nav class="breadcrumb" aria-label="현재 위치">
+        <ol class="breadcrumb__list">
+            <li><a th:href="@{/}">홈</a></li>
+            <li><a th:href="@{/mypage}">마이페이지</a></li>
+            <li aria-current="page">내 주문서 조회</li>
+        </ol>
+    </nav>
+
+    <div class="mp-layout">
+        <div th:replace="~{fragments/mypage-sidebar :: mypageSidebar}"></div>
+
+        <div class="mp-body order-page__body">
+            <div class="page-title-row">
+                <h1 class="page-title">내 주문서 조회</h1>
+                <p class="page-title-sub">결제가 완료된 주문을 기준으로 주문 상태와 수령 정보를 한 번에 확인할 수 있습니다.</p>
+            </div>
+
+            <section class="panel order-search-panel">
+                <form method="get" th:action="@{/mypage/order/myOrders}" class="order-search-form">
+                    <div class="order-search-form__fields">
+                        <div class="order-search-field">
+                            <label for="status">상태 태그</label>
+                            <select id="status" name="status" class="field__select">
+                                <option value="">전체</option>
+                                <option value="ORDER_APPROVED"
+                                        th:selected="${searchDto != null and searchDto.status != null and searchDto.status.name() == 'ORDER_APPROVED'}">주문 승인</option>
+                                <option value="ORDER_DELIVERY"
+                                        th:selected="${searchDto != null and searchDto.status != null and searchDto.status.name() == 'ORDER_DELIVERY'}">배송 중</option>
+                                <option value="ORDER_DELIVERY_COMPLETE"
+                                        th:selected="${searchDto != null and searchDto.status != null and searchDto.status.name() == 'ORDER_DELIVERY_COMPLETE'}">배송 완료</option>
+                                <option value="ORDER_REFUND"
+                                        th:selected="${searchDto != null and searchDto.status != null and searchDto.status.name() == 'ORDER_REFUND'}">환불</option>
+                                <option value="ORDER_REFUND_CANCEL"
+                                        th:selected="${searchDto != null and searchDto.status != null and searchDto.status.name() == 'ORDER_REFUND_CANCEL'}">반품 반려</option>
+                                <option value="ORDER_COMPLETE"
+                                        th:selected="${searchDto != null and searchDto.status != null and searchDto.status.name() == 'ORDER_COMPLETE'}">구매확정</option>
+
+                            </select>
+                        </div>
+
+                        <div class="order-search-field">
+                            <label for="createdFrom">주문 생성기간</label>
+                            <div class="order-search-field__dates">
+                                <input id="createdFrom" name="createdFrom" type="date" class="field__input"
+                                       th:value="${searchDto.createdFrom}">
+                                <span>~</span>
+                                <input id="createdTo" name="createdTo" type="date" class="field__input"
+                                       th:value="${searchDto.createdTo}">
+                            </div>
+
+                        </div>
+
+                        <div class="order-search-field">
+                            <label for="productName">제품 이름</label>
+                            <input id="productName" name="productName" type="text" class="field__input"
+                                   th:value="${searchDto.productName}" placeholder="제품 이름으로 검색">
+                        </div>
+                    </div>
+
+                    <div class="order-search-form__actions">
+                        <button type="submit" class="btn-primary">검색</button>
+                        <a th:href="@{/mypage/order/myOrders}" class="btn-ghost">초기화</a>
+                    </div>
+                </form>
+            </section>
+
+
+            <section class="panel order-list-panel" aria-labelledby="orderListTitle">
+                <div class="order-list-panel__head">
+                    <div>
+                        <h2 class="panel__title" id="orderListTitle">
+                            <i class="fas fa-receipt" aria-hidden="true"></i>
+                            구매자 주문 목록
+                        </h2>
+                        <p class="order-list-panel__sub">주문일 기준으로 최근 주문부터 확인할 수 있습니다.</p>
+                    </div>
+                    <span class="order-list-panel__count">총 <strong th:text="${totalCount ?: 0}">0</strong>건</span>
+                </div>
+
+                <div class="order-cards" th:if="${orders != null and !#lists.isEmpty(orders)}">
+                    <article class="order-card" th:each="order : ${orders}">
+                        <div class="order-card__head">
+                            <div class="order-card__date">
+                                <div class="order-card__title-row">
+                                    <strong th:text="${order.completedAt != null ? #temporals.format(order.completedAt, 'yyyy. M. d') : '-'} + ' 주문'">2026. 4. 8 주문</strong>
+                                    <span class="order-card__status-badge order-card__status-badge--done"
+                                          th:if="${order.orderStatus == 'ORDER_APPROVED'}">주문승인</span>
+
+                                    <span class="order-card__status-badge order-card__status-badge--delivery"
+                                          th:if="${order.orderStatus == 'ORDER_DELIVERY'}">배송 중</span>
+
+                                    <span class="order-card__status-badge"
+                                          th:if="${order.orderStatus == 'ORDER_DELIVERY_COMPLETE'}">배송 완료</span>
+
+                                    <span class="order-card__status-badge order-card__status-badge--return"
+                                          th:if="${order.orderStatus == 'ORDER_REFUND'}">환불</span>
+
+                                    <span class="order-card__status-badge order-card__status-badge--return"
+                                          th:if="${order.orderStatus == 'ORDER_REFUND_CANCEL'}">반품 반려</span>
+
+                                    <span class="order-card__status-badge order-card__status-badge--done"
+                                          th:if="${order.orderStatus == 'ORDER_COMPLETE'}">구매확정</span>
+                                    <span class="pd-info__badge"
+                                          th:if="${order.nation != null and order.nation != 'KR'}">
+                                        <span class="pd-info__badge-icon" aria-hidden="true">✈️</span>
+                                        <span class="pd-info__badge-text">수입상품</span>
+                                    </span>
+
+                                </div>
+
+                            </div>
+                            <a class="order-card__detail"
+                               th:href="@{/mypage/order/myOrder/{orderId}(orderId=${order.orderId})}">
+                                주문 상세보기
+                                <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                            </a>
+                        </div>
+
+                        <div class="order-card__body">
+                            <div class="order-card__main">
+                                <div class="order-card__content">
+                                    <div class="order-product">
+                                        <div class="order-product__thumb">
+                                            <img th:if="${order.productImage != null and !#strings.isEmpty(order.productImage)}"
+                                                 th:src="@{|/upload/${order.productImage}|}"
+                                                 th:alt="${order.productDisplayName ?: order.productName}"
+                                                 loading="lazy">
+                                            <i th:unless="${order.productImage != null and !#strings.isEmpty(order.productImage)}"
+                                               class="fas fa-box-open" aria-hidden="true"></i>
+                                        </div>
+
+                                        <div class="order-product__meta">
+                                            <div class="order-product__title">
+                                                <a th:if="${order.productId != null}"
+                                                   th:href="@{/products/{productId}(productId=${order.productId})}"
+                                                   th:text="${order.productDisplayName ?: order.productName ?: '상품명 없음'}">상품명</a>
+                                                <strong th:unless="${order.productId != null}"
+                                                        th:text="${order.productDisplayName ?: order.productName ?: '상품명 없음'}">상품명</strong>
+                                            </div>
+                                            <p th:text="${order.optionSummary ?: '옵션 정보 없음'}">옵션 정보 없음</p>
+                                            <div class="order-product__price-row">
+                                                <em class="order-product__price"
+                                                    th:text="${order.finalTotalPrice != null ? #numbers.formatInteger(order.finalTotalPrice, 0, 'COMMA') + '원' : '-'}">0원</em>
+                                                <span th:text="${(order.quantity ?: 0) + '개'}">0개</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="order-receiver"
+                                         th:with="deliveryList=${deliveryMap[order.orderId]}">
+                                        <strong>배송지 정보</strong>
+                                        <div class="order-receiver__item"
+                                             th:if="${deliveryList != null and !#lists.isEmpty(deliveryList)}"
+                                             th:each="delivery : ${deliveryList}">
+                                            <span th:text="${'배송지 ' + (delivery.seq ?: '-')}">배송지 1</span>
+                                            <p th:text="${delivery.receiveAddress ?: '배송지 정보 없음'}">배송지 정보 없음</p>
+                                        </div>
+                                        <p th:if="${deliveryList == null or #lists.isEmpty(deliveryList)}">배송지 정보 없음</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="order-card__actions">
+                                <a class="btn-ghost order-actions__btn"
+                                   th:href="@{/mypage/delivery(ordermentId=${order.orderId}, role='BUY')}">배송 조회</a>
+                                <div class="return-request-menu"
+                                     data-return-request-menu
+                                     th:with="deliveryList=${deliveryMap[order.orderId]},
+                                              refundableDeliveries=${deliveryList != null ? deliveryList.?[statusCode != null and statusCode.name() == 'DELIVERED' and confirmedAt == null] : null}">
+                                    <button class="btn-ghost order-actions__btn return-request-menu__summary"
+                                            type="button"
+                                            data-return-request-toggle
+                                            aria-expanded="false">
+                                        교환, 반품 신청
+                                    </button>
+                                    <div class="return-request-menu__panel" data-return-request-panel aria-hidden="true">
+                                        <p class="return-request-menu__title">무엇을 환불하시겠습니까?</p>
+                                        <div class="return-request-menu__list"
+                                             th:if="${refundableDeliveries != null and !#lists.isEmpty(refundableDeliveries)}">
+                                            <div class="return-request-menu__item"
+                                                 th:each="delivery : ${refundableDeliveries}">
+                                                <div>
+                                                    <p class="return-request-menu__name"
+                                                       th:text="${'배송지 ' + (delivery.seq ?: '-') + '번'}">배송지 1번</p>
+                                                    <p class="return-request-menu__meta"
+                                                       th:text="${delivery.receiveAddress ?: '배송지 정보 없음'}">배송지 정보 없음</p>
+                                                    <p class="return-request-menu__meta"
+                                                       th:text="${delivery.statusCode != null ? delivery.statusCode.name() : '-'}">배송 상태</p>
+                                                </div>
+                                                <a class="return-request-menu__link"
+                                                   th:href="@{/mypage/delivery/detail(deliveryId=${delivery.deliveryId})}">
+                                                    상세보기
+                                                </a>
+                                            </div>
+                                        </div>
+                                        <p class="return-request-menu__empty"
+                                           th:if="${refundableDeliveries == null or #lists.isEmpty(refundableDeliveries)}">
+                                            환불 신청 가능한 배송 정보가 없습니다.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="order-inquiry-menu" data-order-inquiry-menu>
+                                    <div class="order-inquiry-menu__panel" data-order-inquiry-panel aria-hidden="true">
+                                        <a class="order-inquiry-menu__link" th:href="@{/mypage/chat/buyer}">
+                                            <span>1대1채팅</span>
+                                            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                                        </a>
+                                        <a class="order-inquiry-menu__link" th:href="@{/cs/qna/write}">
+                                            <span>1대1문의</span>
+                                            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                                        </a>
+                                    </div>
+                                    <button class="btn-ghost order-actions__btn" type="button"
+                                            data-order-inquiry-toggle
+                                            aria-expanded="false">
+                                        제품 문의
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </article>
+                </div>
+
+                <div class="order-empty" th:if="${orders == null or #lists.isEmpty(orders)}">
+                    <div class="order-empty__icon">
+                        <i class="fas fa-receipt" aria-hidden="true"></i>
+                    </div>
+                    <strong>조회된 주문서가 없습니다.</strong>
+                    <p>견적 승인 후 주문이 완료되면 이 페이지에서 주문 내역을 확인할 수 있습니다.</p>
+                    <a class="btn-primary" th:href="@{/products}">상품 보러가기</a>
+                </div>
+
+                <div id="pagination" th:if="${page != null and page.totalPages > 1}">
+                    <nav>
+                        <ul class="pagination"
+                            th:with="start=${T(java.lang.Math).floor(page.number / 5) * 5},
+                                     last=${start + 4 < page.totalPages ? start + 4 : page.totalPages - 1}">
+                            <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+                                <a class="page-link" th:href="${page.first} ? '#' : @{/mypage/order/myOrders(page=${page.number - 1}, status=${searchDto.status}, createdFrom=${searchDto.createdFrom}, createdTo=${searchDto.createdTo}, productName=${searchDto.productName})}"
+                                >&laquo;</a>
+                            </li>
+                            <li th:each="pageNumber : ${#numbers.sequence(start, last)}"
+                                class="page-item"
+                                th:classappend="${pageNumber == page.number} ? 'active'">
+                                <a class="page-link"
+                                   th:text="${pageNumber + 1}"
+                                   th:href="@{/mypage/order/myOrders(page=${pageNumber}, status=${searchDto.status}, createdFrom=${searchDto.createdFrom}, createdTo=${searchDto.createdTo}, productName=${searchDto.productName})}"
+                                >1</a>
+                            </li>
+                            <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+                                <a class="page-link"
+                                   th:href="${page.last} ? '#' : @{/mypage/order/myOrders(page=${page.number + 1}, status=${searchDto.status}, createdFrom=${searchDto.createdFrom}, createdTo=${searchDto.createdTo}, productName=${searchDto.productName})}"
+                                >&raquo;</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+</body>
+</html>

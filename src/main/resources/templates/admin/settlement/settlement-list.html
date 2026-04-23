@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{fragments/mypage-sidebar :: mypageSidebar})}">
+<head>
+    <title>정산 관리</title>
+    <th:block th:fragment="extraHead">
+        <link rel="stylesheet" href="/css/admin-common.css"/>
+        <link rel="stylesheet" href="/css/settlement/settlement-list.css"/>
+        <link rel="stylesheet" href="/css/fragments/mypage-sidebar.css"/>
+        <link rel="stylesheet" href="/css/fragments/pagination.css"/>
+        <script src="/js/admin-common.js"></script>
+        <script src="/js/fragments/mypage-sidebar.js"></script>
+        <script src="/js/settlement/admin-settlement-list.js"></script>
+    </th:block>
+</head>
+<body>
+<main>
+    <section class="mypage-content">
+        <div class="page-hd">
+            <div>
+                <h2 class="page-hd__title">정산 관리</h2>
+                <p class="page-hd__sub">판매자별 월 정산 현황을 확인합니다.</p>
+            </div>
+        </div>
+
+        <!-- KPI -->
+        <div class="kpi-grid kpi-grid--5 mb-16">
+            <button type="button" class="kpi-card kpi-card--blue kpi-card-button"
+                    onclick="fetchFilter(0, '')">
+                <div class="kpi-card__icon"><i class="fas fa-file-invoice-dollar"></i></div>
+                <div class="kpi-card__body">
+                    <p class="kpi-card__label">전체</p>
+                    <p class="kpi-card__value" th:text="${statusCounts['total'] ?: 0}">0</p>
+                </div>
+            </button>
+            <button type="button" class="kpi-card kpi-card--amber kpi-card-button"
+                    onclick="fetchFilter(0, 'PENDING')">
+                <div class="kpi-card__icon"><i class="fas fa-clock"></i></div>
+                <div class="kpi-card__body">
+                    <p class="kpi-card__label">대기</p>
+                    <p class="kpi-card__value" th:text="${statusCounts['PENDING'] ?: 0}">0</p>
+                </div>
+            </button>
+            <button type="button" class="kpi-card kpi-card--sky kpi-card-button"
+                    onclick="fetchFilter(0, 'PROCESSING')">
+                <div class="kpi-card__icon"><i class="fas fa-spinner"></i></div>
+                <div class="kpi-card__body">
+                    <p class="kpi-card__label">처리중</p>
+                    <p class="kpi-card__value" th:text="${statusCounts['PROCESSING'] ?: 0}">0</p>
+                </div>
+            </button>
+            <button type="button" class="kpi-card kpi-card--teal kpi-card-button"
+                    onclick="fetchFilter(0, 'COMPLETED')">
+                <div class="kpi-card__icon"><i class="fas fa-check-circle"></i></div>
+                <div class="kpi-card__body">
+                    <p class="kpi-card__label">완료</p>
+                    <p class="kpi-card__value" th:text="${statusCounts['COMPLETED'] ?: 0}">0</p>
+                </div>
+            </button>
+            <button type="button" class="kpi-card kpi-card--red kpi-card-button"
+                    onclick="fetchFilter(0, 'DISPUTED')">
+                <div class="kpi-card__icon"><i class="fas fa-exclamation-circle"></i></div>
+                <div class="kpi-card__body">
+                    <p class="kpi-card__label">이의신청중</p>
+                    <p class="kpi-card__value" th:text="${statusCounts['DISPUTED'] ?: 0}">0</p>
+                </div>
+            </button>
+        </div>
+
+        <!-- 필터 -->
+        <div class="panel" style="padding: 14px 20px;">
+            <div class="prod-filter" style="flex-wrap:nowrap; gap:10px; padding:0; align-items:flex-end;">
+
+                <div class="prod-filter__item">
+                    <label class="prod-filter__label">정산월</label>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <input type="month" class="field__input" id="startDate"
+                               style="height:34px; font-size:13px;"
+                               th:value="${searchDto.startDate != null ? #temporals.format(searchDto.startDate, 'yyyy-MM') : ''}"/>
+                        <span style="color:var(--p-muted); font-size:12px;">~</span>
+                        <input type="month" class="field__input" id="endDate"
+                               style="height:34px; font-size:13px;"
+                               th:value="${searchDto.endDate != null ? #temporals.format(searchDto.endDate, 'yyyy-MM') : ''}"/>
+                    </div>
+                </div>
+
+                <div class="prod-filter__item">
+                    <label class="prod-filter__label">판매자</label>
+                    <input type="text" class="field__input" id="sellerName" placeholder="판매자 이름"
+                           style="height:34px; font-size:13px; min-width:130px;"
+                           th:value="${searchDto.sellerName}"/>
+                </div>
+
+                <div class="prod-filter__item">
+                    <label class="prod-filter__label">금액 검색</label>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <select id="amountType" class="field__input"
+                                style="height:34px; font-size:13px; min-width:110px;"
+                                onchange="toggleAmountInputs()">
+                            <option value="">선택 안함</option>
+                            <option value="sale"       th:selected="${searchDto.minSaleAmount != null or searchDto.maxSaleAmount != null}">매출 범위</option>
+                            <option value="settlement" th:selected="${searchDto.minSettlementAmount != null or searchDto.maxSettlementAmount != null}">정산금 범위</option>
+                        </select>
+                        <input type="number" class="field__input" id="amountMin" placeholder="최소"
+                               style="height:34px; font-size:13px; width:120px; display:none;"
+                               th:value="${searchDto.minSaleAmount != null ? searchDto.minSaleAmount : searchDto.minSettlementAmount}"/>
+                        <span id="amountSep" style="color:var(--p-muted); font-size:12px; display:none;">~</span>
+                        <input type="number" class="field__input" id="amountMax" placeholder="최대"
+                               style="height:34px; font-size:13px; width:120px; display:none;"
+                               th:value="${searchDto.maxSaleAmount != null ? searchDto.maxSaleAmount : searchDto.maxSettlementAmount}"/>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:6px; margin-left:auto; align-self:flex-end;">
+                    <button class="btn-primary" type="button" onclick="fetchFilter(0)"
+                            style="height:34px; padding:0 16px; font-size:13px;">
+                        <i class="fas fa-search"></i> 검색
+                    </button>
+                    <button class="btn-ghost" type="button" onclick="resetFilter()"
+                            style="height:34px; width:34px; padding:0; justify-content:center;">
+                        <i class="fas fa-rotate-left"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 테이블 -->
+        <div class="panel mt-16">
+            <div class="table-toolbar">
+                <div class="table-toolbar__left">
+                    <span class="table-toolbar__count">
+                        총 <strong th:text="${page.totalElements}">0</strong>건
+                    </span>
+                </div>
+            </div>
+            <div class="data-table-wrap">
+                <table class="data-table" id="settlementTable">
+                    <thead>
+                    <tr>
+                        <th>정산월</th>
+                        <th>판매자</th>
+                        <th>합산 매출</th>
+                        <th>합산 정산금</th>
+                        <th>상태</th>
+                        <th>지급일</th>
+                        <th>관리</th>
+                    </tr>
+                    </thead>
+                    <tbody id="settlementTableBody">
+                    <tr th:if="${page.isEmpty()}">
+                        <td colspan="7" class="empty-row">정산 내역이 없습니다.</td>
+                    </tr>
+                    <tr th:each="s : ${page.content}">
+                        <td th:text="${s.settlementDate != null ? #temporals.format(s.settlementDate, 'yyyy-MM') : '-'}">2026-03</td>
+                        <td th:text="${s.parentSellerName ?: '-'}">판매자명</td>
+                        <td th:text="${#numbers.formatInteger(s.totalSaleAmount, 0, 'COMMA') + '원'}">0원</td>
+                        <td><span class="settlement-amount" th:text="${#numbers.formatInteger(s.settlementAmount, 0, 'COMMA') + '원'}">0원</span></td>
+                        <td>
+                            <span th:with="st=${s.settlementStatus?.name()}"
+                                  th:class="${st == 'PENDING'}    ? 'stl-status stl-pending'    :
+                                            (${st == 'PROCESSING'} ? 'stl-status stl-processing' :
+                                            (${st == 'COMPLETED'}  ? 'stl-status stl-completed'  :
+                                            (${st == 'DISPUTED'}   ? 'stl-status stl-disputed'   : 'stl-status')))"
+                                  th:text="${st == 'PENDING'}    ? '대기'       :
+                                            (${st == 'PROCESSING'} ? '처리중'     :
+                                            (${st == 'COMPLETED'}  ? '완료'       :
+                                            (${st == 'DISPUTED'}   ? '이의신청중' : '-')))">
+                                상태
+                            </span>
+                        </td>
+                        <td th:text="${s.paidAt != null
+                                ? #temporals.format(s.paidAt, 'yyyy-MM-dd')
+                                : (s.settlementDate != null
+                                    ? #temporals.format(s.settlementDate.plusMonths(1).withDayOfMonth(11), 'yyyy-MM-dd')
+                                    : '-')}">-</td>
+                        <td>
+                            <div class="tbl-actions">
+                                <a th:href="@{/admin/settlement/{id}(id=${s.parentSellerId}, yearMonth=${#temporals.format(s.settlementDate, 'yyyy-MM')})}"
+                                   class="btn-ghost btn-sm">상세</a>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div th:replace="~{pagination/pagination :: pagination}"></div>
+        </div>
+
+        <div class="preg-toast" id="listToast" role="alert" aria-live="polite" aria-atomic="true">
+            <i class="fas fa-check-circle"></i>
+            <span class="preg-toast__msg" id="listToastMsg"></span>
+        </div>
+
+    </section>
+</main>
+</body>
+</html>

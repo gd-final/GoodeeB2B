@@ -1,0 +1,130 @@
+/* ==========================================================
+   find-pw.css — TradeHub Supply 비밀번호 찾기
+   공통 reg-* 스타일은 common.css 에서 커버.
+   이 파일: find-pw 전용 추가 스타일만 정의.
+   ========================================================== */
+
+/* ── 비밀번호 필드 ── */
+.reg-pw-wrap { position: relative; }
+.reg-pw-wrap .field__input { padding-right: 44px; width: 100%; }
+.reg-pw-toggle {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer;
+  color: var(--p-muted); font-size: 14px; padding: 4px;
+  transition: var(--t);
+}
+.reg-pw-toggle:hover { color: var(--p-sub); }
+
+/* ── 비밀번호 강도 ── */
+.reg-pw-strength { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+.reg-pw-strength__bar { display: flex; gap: 3px; flex: 1; max-width: 160px; }
+.reg-pw-strength__seg {
+  flex: 1; height: 4px; border-radius: 2px;
+  background: var(--p-border); transition: background 0.25s;
+}
+.reg-pw-strength__seg[data-level="1"].is-on { background: var(--p-red); }
+.reg-pw-strength__seg[data-level="2"].is-on { background: var(--p-amber); }
+.reg-pw-strength__seg[data-level="3"].is-on { background: var(--p-sky); }
+.reg-pw-strength__seg[data-level="4"].is-on { background: var(--p-teal); }
+.reg-pw-strength__label { font-size: 11px; font-weight: 700; color: var(--p-muted); }
+
+/* ── Step 4 제출 버튼 ── */
+.find-pw-submit-btn {
+  height: 48px !important;
+  font-size: 15px !important;
+  padding: 0 32px !important;
+}
+
+/* ── 이메일 인증 코드 영역 ── */
+.reg-auth-code {
+  margin-top: 20px;
+  border: 1.5px solid var(--p-border);
+  border-radius: var(--r10);
+  overflow: hidden;
+  animation: panelIn 0.2s ease;
+}
+.reg-auth-code__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 20px;
+  background: #eff6ff;
+  border-bottom: 1px solid var(--p-border);
+}
+.reg-auth-code__icon  { font-size: 22px; color: var(--p-blue); flex-shrink: 0; margin-top: 2px; }
+.reg-auth-code__title { font-size: 14px; font-weight: 700; color: var(--p-text); margin-bottom: 4px; }
+.reg-auth-code__desc  { font-size: 13px; color: var(--p-sub); line-height: 1.6; }
+.reg-auth-code__desc strong { color: var(--p-blue); }
+.reg-grid--narrow { padding: 20px; }
+
+/* 타이머 강조 */
+#auth-timer { color: var(--p-blue); font-variant-numeric: tabular-nums; font-weight: 700; }
+#auth-timer.is-urgent { color: var(--p-red); }
+
+/* ── 완료 화면 ── */
+.find-pw-complete { border-color: #a7f3d0; }
+.find-pw-complete__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 12px 0 8px;
+}
+.find-pw-complete__icon-wrap {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--p-blue) 0%, var(--p-teal) 100%);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 20px;
+  box-shadow: var(--s-md);
+}
+.find-pw-complete__icon-wrap i { font-size: 30px; color: #fff; }
+.find-pw-complete__title {
+  font-size: 20px; font-weight: 800; color: var(--p-text);
+  letter-spacing: -0.3px; margin-bottom: 10px;
+}
+.find-pw-complete__desc {
+  font-size: 14px; color: var(--p-sub); line-height: 1.8; margin-bottom: 24px;
+}
+.find-pw-complete__desc strong { color: var(--p-text); }
+
+/* 이메일 카드 */
+.find-pw-email-card {
+  display: flex; align-items: center; gap: 16px;
+  width: 100%; max-width: 440px;
+  background: var(--p-surface);
+  border: 1.5px solid var(--p-border);
+  border-radius: var(--r10);
+  padding: 18px 22px; margin-bottom: 20px;
+}
+.find-pw-email-card__icon { font-size: 22px; color: var(--p-blue); flex-shrink: 0; }
+.find-pw-email-card__label {
+  font-size: 11.5px; font-weight: 700; color: var(--p-muted);
+  text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;
+}
+.find-pw-email-card__value { font-size: 16px; font-weight: 800; color: var(--p-text); word-break: break-all; }
+
+/* 주의 안내 목록 */
+.find-pw-notice {
+  list-style: none;
+  width: 100%; max-width: 440px;
+  display: flex; flex-direction: column; gap: 8px;
+  margin-bottom: 28px; text-align: left;
+}
+.find-pw-notice li {
+  display: flex; align-items: flex-start; gap: 8px;
+  font-size: 13px; color: var(--p-sub); line-height: 1.5;
+}
+.find-pw-notice li i { font-size: 12px; color: var(--p-amber); flex-shrink: 0; margin-top: 2px; }
+.find-pw-notice li strong { color: var(--p-text); }
+
+.find-pw-complete__actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+/* ── 반응형 ── */
+@media (max-width: 768px) {
+  .find-pw-complete__inner { padding: 0; }
+}
+@media (max-width: 480px) {
+  .find-pw-complete__actions { flex-direction: column; width: 100%; }
+  .find-pw-complete__actions a,
+  .find-pw-complete__actions button { width: 100%; }
+}

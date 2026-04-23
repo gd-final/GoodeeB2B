@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ko"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+    <title>1:1 문의 상세 - TradeHub Supply</title>
+
+    <th:block th:fragment="extraHead">
+        <link href="../../css/cs/qna/qna-common.css" rel="stylesheet" th:href="@{/css/cs/qna/qna-common.css}">
+        <link href="../../css/cs/qna/qna_answer_detail.css" rel="stylesheet" th:href="@{/css/cs/qna/qna_answer_detail.css}">
+        <script defer src="../../js/cs/v3-common.js" th:src="@{/js/cs/v3-common.js}"></script>
+        <script defer src="../../js/cs/qna/qna_answer_detail.js" th:src="@{/js/cs/qna/qna_answer_detail.js}"></script>
+    </th:block>
+</head>
+<body>
+<main class="page-content" th:attr="data-is-admin=${isAdmin}">
+    <nav aria-label="현재 위치" class="breadcrumb">
+        <ol class="breadcrumb__list">
+            <li><a href="/" th:href="@{/}">홈</a></li>
+            <li><a href="/cs" th:href="@{/cs}">고객센터</a></li>
+            <li><a th:href="@{${listUrl}}">1:1 문의 목록</a></li>
+            <li aria-current="page">문의 상세</li>
+        </ol>
+    </nav>
+
+    <div class="page-title-row">
+        <h1 class="page-title">1:1 문의 상세</h1>
+        <p class="page-title-sub">문의 내용과 댓글을 확인할 수 있습니다.</p>
+    </div>
+
+    <!-- 문의글 상세 영역 -->
+    <section class="panel qnad-view">
+        <div class="qnad-view__status-wrap">
+            <span class="qnad-view__status-badge qnad-view__status-badge--done"
+                  th:if="${inquiry.inquiryStatus == 'COMPLETED'}"
+                  th:text="${inquiry.inquiryStatusLabel}">답변 완료</span>
+            <span class="qnad-view__status-badge qnad-view__status-badge--requestion"
+                  th:if="${inquiry.inquiryStatus == 'REQUESTION'}"
+                  th:text="${inquiry.inquiryStatusLabel}">재질문</span>
+            <span class="qnad-view__status-badge qnad-view__status-badge--closed"
+                  th:if="${inquiry.inquiryStatus == 'CLOSED'}"
+                  th:text="${inquiry.inquiryStatusLabel}">마감</span>
+            <span class="qnad-view__status-badge qnad-view__status-badge--waiting"
+                  th:if="${inquiry.inquiryStatus != 'COMPLETED' and inquiry.inquiryStatus != 'REQUESTION' and inquiry.inquiryStatus != 'CLOSED'}"
+                  th:text="${inquiry.inquiryStatusLabel}">대기</span>
+        </div>
+
+        <div class="qnad-view__grid">
+            <div class="qnad-view__label">문의자</div>
+            <div class="qnad-view__content">
+                <div class="field qnad-view__field">
+                    <input class="field__input" readonly th:value="${inquiry.writerName}" type="text">
+                </div>
+            </div>
+
+            <div class="qnad-view__label">문의 유형</div>
+            <div class="qnad-view__content">
+                <div class="field qnad-view__field">
+                    <input class="field__input" id="inquiryType" readonly th:value="${inquiry.typeLabel}" type="text">
+                </div>
+            </div>
+
+            <div class="qnad-view__label">제목</div>
+            <div class="qnad-view__content">
+                <div class="field qnad-view__field">
+                    <input class="field__input" id="inquiryTitle" readonly th:value="${inquiry.title}" type="text">
+                </div>
+            </div>
+
+            <div class="qnad-view__label">내용</div>
+            <div class="qnad-view__content">
+                <div class="field qnad-view__field">
+                    <textarea class="field__textarea qnad-view__textarea" id="inquiryContent" readonly th:text="${inquiry.content}"></textarea>
+                </div>
+            </div>
+
+            <div class="qnad-view__label">첨부 파일</div>
+            <div class="qnad-view__content qnad-view__content--file">
+                <div class="qnad-file-list" th:if="${!#lists.isEmpty(attachmentList)}">
+                    <div class="qnad-file" th:each="file : ${attachmentList}">
+                        <div class="qnad-file__meta">
+                            <span class="qnad-file__name" th:text="${file.originalName}">첨부파일</span>
+                        </div>
+                        <a class="btn-secondary" th:href="@{/cs/qna/file/{fileId}(fileId=${file.id})}">다운로드</a>
+                    </div>
+                </div>
+                <div class="qnad-file--empty" th:if="${#lists.isEmpty(attachmentList)}">첨부 파일이 없습니다.</div>
+            </div>
+
+            <div class="qnad-view__label">이메일</div>
+            <div class="qnad-view__content">
+                <div class="field qnad-view__field">
+                    <input class="field__input" readonly th:value="${inquiry.email}" type="text">
+                </div>
+            </div>
+
+            <div class="qnad-view__label">답변 상태</div>
+            <div class="qnad-view__content">
+                <div class="field qnad-view__field">
+                    <input class="field__input" readonly th:value="${inquiry.inquiryStatusLabel}" type="text">
+                </div>
+            </div>
+        </div>
+
+        <div class="qnad-view__actions">
+            <a class="btn-ghost" th:href="@{${listUrl}}">목록</a>
+            <th:block th:if="${!isAdmin}">
+                <a class="btn-secondary"
+                   th:if="${inquiry.canEdit}"
+                   th:href="@{/cs/qna/edit/{id}(id=${inquiry.inquiryId})}">수정</a>
+                <form method="post" onsubmit="return confirm('삭제하시겠습니까?');" th:action="@{/cs/qna/delete/{id}(id=${inquiry.inquiryId})}">
+                    <input th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden">
+                    <button class="btn-danger" type="submit">삭제</button>
+                </form>
+            </th:block>
+        </div>
+
+        <div class="qnad-view__label">답변 완료상태가 되었을시 답변 완료일 기준 10일뒤 자동으로 마감됩니다.</div>
+            <div class="field qnad-view__field">
+                <p th:text="${inquiry.autoCloseAt != null ? '자동마감 처리일 : ' + #temporals.format(inquiry.autoCloseAt, 'yyyy-MM-dd HH:mm') : ''}"></p>
+            </div>
+
+
+
+    </section>
+
+    <section class="panel qnad-closed" th:if="${inquiry.inquiryStatus == 'CLOSED'}">
+        <p>마감된 문의입니다. 더이상 댓글 등록 및 문의 수정이 불가능합니다.</p>
+    </section>
+
+    <!--    해결 여부-->
+    <section class="panel qnad-resolution"
+             th:if="${!isAdmin and inquiry.showResolutionPrompt}">
+        <div class="qnad-resolution__inner">
+            <h2 class="qnad-resolution__title">답변이 완료되었습니다</h2>
+            <p class="qnad-resolution__lead">답변이 해결되었습니까?</p>
+            <p class="qnad-resolution__desc">
+                답변 내용을 확인하신 뒤 해결 여부를 선택해 주세요.
+                해결되지 않았다면 재질문을 통해 담당자에게 다시 요청할 수 있습니다.
+            </p>
+        </div>
+
+        <div class="qnad-resolution__actions">
+            <form method="post"
+                  th:action="@{/cs/qna/detail/{id}/close(id=${inquiry.inquiryId})}"
+                  onsubmit="return confirm('더이상 이 게시글에는 추가질문이 불가능합니다. 정말로 이 게시글을 마감처리 하겠습니까?');">
+                <input th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden">
+                <button class="btn-primary" type="submit">네</button>
+            </form>
+
+            <form method="post"
+                  th:action="@{/cs/qna/detail/{id}/requestion(id=${inquiry.inquiryId})}"
+                  onsubmit="return confirm('담당자에게 알림이 갑니다. 추가질문을 댓글에 남겨주시면 담당자가 추가 답변을 해줍니다. 알림을 보내시겠습니까?');">
+                <input th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden">
+                <button class="btn-secondary" type="submit">아니오</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="panel qnad-resolution"
+             th:if="${isAdmin and inquiry.inquiryStatus != 'CLOSED'}">
+        <div class="qnad-resolution__inner">
+            <h2 class="qnad-resolution__title" th:if="${isAdmin and inquiry.inquiryStatus == 'COMPLETED'}">답변이 완료되었습니다</h2>
+            <p class="qnad-resolution__lead">관리자의 권한으로 해당 유저의 문의를 마감처리 하시겠습니까?</p>
+            <p class="qnad-resolution__desc">
+                답변 내용을 확인하신 뒤 해결 여부를 선택해 주세요.
+            </p>
+        </div>
+
+        <div class="qnad-resolution__actions">
+            <form method="post"
+                  th:action="@{/cs/admin/qna/detail/{id}/close(id=${inquiry.inquiryId})}"
+                  onsubmit="return confirm('관리자의 권한으로 이 게시글을 마감처리 하겠습니까?');">
+                <input th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden">
+                <button class="btn-primary" type="submit">네</button>
+            </form>
+
+        </div>
+    </section>
+
+
+    <!-- 댓글 작성 영역 -->
+    <section class="panel qnad-reply-form"
+             th:if="${(isAdmin and inquiry.inquiryStatus != 'CLOSED') or (!isAdmin and inquiry.inquiryStatus != 'CLOSED')}">
+        <div class="panel__header">
+            <h2 class="panel__title">댓글 작성</h2>
+            <p class="qnad-reply-form__meta"
+               th:text="${isAdmin ? '관리자가 댓글을 등록하면 문의 상태가 답변완료로 변경됩니다.' : '유저 댓글은 상태를 바꾸지 않습니다.'}">
+                댓글 안내
+            </p>
+        </div>
+        <form method="post" th:action="@{${answerActionPath}}">
+            <input th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden">
+            <div class="field">
+                <label class="field__label" for="replyContent">댓글 내용</label>
+                <textarea class="field__textarea qnad-reply-form__textarea" data-reply-input id="replyContent" maxlength="1000" name="content" required></textarea>
+            </div>
+            <div class="qnad-reply-form__footer">
+                <span class="qnad-reply-form__count" data-reply-count>0 / 1000</span>
+                <button class="btn-primary" type="submit">댓글 등록</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- 댓글 목록 영역 -->
+    <section class="panel qnad-reply-list">
+        <div class="panel__header">
+            <h2 class="panel__title">댓글 목록</h2>
+            <p class="qnad-reply-list__meta">등록된 댓글을 시간순으로 보여줍니다.</p>
+        </div>
+
+        <div class="qnad-comment-list" th:if="${!#lists.isEmpty(replyList)}">
+            <article class="qnad-comment" th:each="reply : ${replyList}" th:attr="data-comment-id=${reply.commentId}">
+                <div class="qnad-comment__head">
+                    <div class="qnad-comment__meta">
+                        <strong class="qnad-comment__author" th:text="${reply.writerName}">작성자</strong>
+                        <span class="qnad-comment__date" th:text="${#temporals.format(reply.createdAt, 'yyyy-MM-dd HH:mm')}">2026-03-30 12:00</span>
+                        <span class="qnad-comment__edited"
+                              th:classappend="${reply.updatedAt != null} ? ' is-visible' : ''"
+                              th:text="${reply.updatedAt != null ? '(수정됨)' : ''}"></span>
+                    </div>
+                    <span class="qnad-comment__badge"
+                          th:text="${isAdmin and reply.memberId == currentUserId ? '내 댓글' : (!isAdmin and reply.memberId == currentUserId ? '내 댓글' : '등록 댓글')}">등록 댓글</span>
+                </div>
+
+                <p class="qnad-comment__body" data-comment-body th:text="${reply.content}">댓글 내용</p>
+
+                <div class="qnad-comment-editor"
+                     data-comment-editor
+                     hidden
+                     th:if="${reply.memberId == currentUserId}">
+                    <div class="qnad-comment-editor__header">
+                        <strong>댓글 수정</strong>
+                        <span>수정한 내용은 바로 반영됩니다.</span>
+                    </div>
+                    <textarea class="field__textarea qnad-comment-editor__textarea"
+                              data-comment-editor-input
+                              maxlength="1000"
+                              placeholder="댓글을 수정해 주세요."
+                              th:id="${'commentEditor-' + reply.commentId}"
+                              th:text="${reply.content}"></textarea>
+                    <div class="qnad-comment-editor__footer">
+                        <span class="qnad-comment-editor__count" data-comment-editor-count>0 / 1000</span>
+                        <div class="qnad-comment-editor__buttons">
+                            <button class="btn-primary"
+                                    data-comment-save
+                                    th:attr="data-update-url=${isAdmin ? '/cs/admin/qna/detail/' + inquiry.inquiryId + '/comment/' + reply.commentId + '/update-async' : '/cs/qna/detail/' + inquiry.inquiryId + '/comment/' + reply.commentId + '/update-async'}"
+                                    type="button">수정 저장</button>
+                            <button class="btn-ghost" data-comment-cancel type="button">취소</button>
+                        </div>
+                    </div>
+                    <p class="qnad-comment-editor__message" data-comment-editor-message></p>
+                </div>
+
+                <div class="qnad-comment__actions">
+                    <th:block th:if="${reply.memberId == currentUserId and inquiry.inquiryStatus != 'CLOSED'}">
+                        <button class="btn-ghost" data-comment-edit-toggle type="button">수정</button>
+                    </th:block>
+                    <th:block th:if="${!isAdmin and reply.memberId == currentUserId}">
+                        <form method="post" th:action="@{/cs/qna/detail/{id}/comment/{commentId}/delete(id=${inquiry.inquiryId},commentId=${reply.commentId})}" th:if="${inquiry.inquiryStatus != 'CLOSED'}">
+                            <input th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden">
+                            <button class="btn-danger" type="submit">삭제</button>
+                        </form>
+                    </th:block>
+                    <th:block th:if="${isAdmin}">
+                        <form method="post" th:action="@{/cs/admin/qna/detail/{id}/comment/{commentId}/delete(id=${inquiry.inquiryId},commentId=${reply.commentId})}">
+                            <input th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden">
+                            <button class="btn-danger" type="submit">삭제</button>
+                        </form>
+                    </th:block>
+                </div>
+            </article>
+        </div>
+
+        <div class="qnad-empty" th:if="${#lists.isEmpty(replyList)}">
+            <i aria-hidden="true" class="fas fa-comment-dots"></i>
+            <strong>등록된 댓글이 없습니다.</strong>
+            <p th:text="${isAdmin ? '관리자가 댓글을 등록하면 여기에 표시됩니다.' : '댓글을 등록하면 여기에 표시됩니다.'}">댓글 안내</p>
+        </div>
+    </section>
+</main>
+</body>
+</html>

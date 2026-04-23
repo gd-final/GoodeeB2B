@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+    <title>공지사항 상세 - TradeHub Supply</title>
+
+    <th:block th:fragment="extraHead">
+        <link rel="stylesheet" th:href="@{/css/cs/cs-common.css}">
+        <link rel="stylesheet" th:href="@{/css/cs/notice/notice_detail.css}">
+        <script defer th:src="@{/js/cs/v3-common.js}"></script>
+    </th:block>
+</head>
+<body>
+<main class="page-content notice-detail-page" data-notice-current-tag="delivery">
+    <nav aria-label="현재 위치" class="breadcrumb">
+        <ol class="breadcrumb__list">
+            <li><a href="/test" th:href="@{/test}">홈</a></li>
+            <li><a href="/cs/guid" th:href="@{/cs}">고객센터</a></li>
+            <li><a href="/cs/notice" th:href="@{/notice}">공지사항</a></li>
+            <li aria-current="page">상세보기</li>
+        </ol>
+    </nav>
+
+    <div class="notice-detail-title">
+        <h1 class="notice-detail-title__main">공지사항</h1>
+        <p class="notice-detail-title__sub">Goodee B2B 최신 소식과 운영 정책 변경 사항을 안내드립니다.</p>
+    </div>
+
+    <section aria-label="공지 태그" class="notice-detail-tabs" role="tablist">
+        <button class="notice-detail-tabs__item" data-notice-detail-href="/notice" data-notice-detail-tab="all"
+                type="button">전체
+        </button>
+        <button class="notice-detail-tabs__item is-active" data-notice-detail-href="/notice?tag=delivery"
+                data-notice-detail-tab="delivery"
+                type="button">배송
+        </button>
+        <button class="notice-detail-tabs__item" data-notice-detail-href="/notice?tag=operation"
+                data-notice-detail-tab="operation"
+                type="button">운영
+        </button>
+        <button class="notice-detail-tabs__item" data-notice-detail-href="/notice?tag=system"
+                data-notice-detail-tab="system"
+                type="button">시스템안내
+        </button>
+    </section>
+
+    <article class="notice-detail-view">
+
+        <header class="notice-detail-view__head">
+            <div class="notice-detail-view__subject">
+                <span class="notice-detail-view__tag" th:text="${notice.tag}"></span>
+                <strong th:text="${notice.title}"></strong>
+            </div>
+            <div class="notice-detail-view__meta">
+                <span th:text="${notice.createdAt != null ? #temporals.format(notice.createdAt, 'yyyy-MM-dd') : '2026-03-20'}"></span>
+            </div>
+        </header>
+        <div class="notice-detail-view__body">
+            <div class="notice-detail-view__content"
+                 th:if="${notice != null}"
+                 th:utext="${notice.content}">
+            </div>
+            <div class="notice-detail-empty" th:if="${notice == null}">
+                <i aria-hidden="true" class="fas fa-circle-info"></i>
+                <strong>표시할 공지 내용이 없습니다.</strong>
+                <p>목록으로 돌아가 다른 공지사항을 확인해 주세요.</p>
+            </div>
+
+            <div class="notice-detail-view__attach" th:if="${!#lists.isEmpty(attachmentList)}">
+                <div class="notice-detail-view__attach-title">
+                    첨부파일(<span th:text="${#lists.size(attachmentList)}">0</span>개)
+                </div>
+                <ul class="notice-detail-view__attach-list">
+                    <li th:each="file : ${attachmentList}">
+                        <a th:href="@{/cs/notice/file/{fileId}(fileId=${file.id})}"
+                           th:text="${file.originalName}">첨부파일</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </article>
+
+    <section class="notice-detail-nav">
+        <div class="notice-detail-nav__row" th:if="${nextNotice != null}">
+            <strong>다음글</strong>
+            <a th:href="@{/cs/notice/detail/{id}(id=${nextNotice.noticeId})}"
+               th:text="${nextNotice.title}"></a>
+        </div>
+
+        <div class="notice-detail-nav__row notice-detail-nav__row--empty" th:unless="${nextNotice != null}">
+            <strong>다음글</strong>
+            <span>다음 글이 없습니다.</span>
+        </div>
+
+        <div class="notice-detail-nav__row" th:if="${prevNotice != null}">
+            <strong>이전글</strong>
+            <a th:href="@{/cs/notice/detail/{id}(id=${prevNotice.noticeId})}"
+               th:text="${prevNotice.title}"></a>
+        </div>
+
+        <div class="notice-detail-nav__row notice-detail-nav__row--empty" th:unless="${prevNotice != null}">
+            <strong>이전글</strong>
+            <span>이전 글이 없습니다.</span>
+        </div>
+    </section>
+
+    <div class="notice-detail-actions">
+        <a class="btn-ghost" href="/notice" th:href="@{/cs/notice}">목록</a>
+        <div class="notice-detail-actions__admin" sec:authorize="hasAnyAuthority('ADMIN','MEMBER_APPROVAL','ORDER_MANAGER','PRODUCT_MANAGER','MASTER')">
+            <a class="btn-ghost" href="/notice" th:href="@{/cs/admin/notice/update/{id}(id=${notice.noticeId})}">수정</a>
+            <form method="post"
+                  onsubmit="return confirm('삭제하시겠습니까?');"
+                  th:action="@{/cs/admin/notice/delete/{id}(id=${notice.noticeId})}">
+                <input th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden"/>
+                <button class="btn-danger" type="submit">삭제</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ko" th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>구매 견적서 조회 - Goodee B2B</title>
+
+    <th:block th:fragment="extraHead">
+        <link rel="stylesheet" th:href="@{/css/my/mypage.css}">
+        <link rel="stylesheet" th:href="@{/css/fragments/mypage-sidebar.css}">
+        <link rel="stylesheet" th:href="@{/css/fragments/pagination.css}">
+        <link rel="stylesheet" th:href="@{/css/mypage/estimate/list.css}">
+        <link rel="stylesheet" th:href="@{/css/product/product-detail.css}">
+        <link rel="stylesheet" th:href="@{/css/quote-modal/quote-modal.css}">
+        <link rel="stylesheet" th:href="@{/css/estimate/quote-shared.css}">
+        <style>
+            .page-content.quote-page {
+                max-width: 1320px;
+                margin: 0 auto;
+                padding: 32px 24px 72px;
+                box-sizing: border-box;
+            }
+
+            @media (max-width: 768px) {
+                .page-content.quote-page {
+                    padding: 24px 16px 56px;
+                }
+            }
+
+            .estimate-detail-modal--readonly .est-input[readonly],
+            .estimate-detail-modal--readonly .estimate-request-textarea[readonly] {
+                cursor: default;
+            }
+
+            .estimate-detail-modal--readonly .event-date-wrapper__input input[disabled],
+            .estimate-detail-modal--readonly .notify-option__check input[disabled] {
+                opacity: 1;
+                cursor: default;
+            }
+
+            .estimate-detail-modal--readonly .btn-est--readonly-hidden {
+                display: none;
+            }
+
+            .btn-est--danger {
+                border-color: #d64545;
+                color: #d64545;
+                background: #fff;
+            }
+
+            .btn-est--danger:hover,
+            .btn-est--danger:focus {
+                border-color: #c53030;
+                color: #c53030;
+                background: #fff2f2;
+            }
+
+            .btn-est--danger:disabled {
+                border-color: #e5bcbc;
+                color: #e5bcbc;
+                background: #fff;
+            }
+        </style>
+        <script defer th:src="@{/js/fragments/mypage-sidebar.js}"></script>
+        <script defer th:src="@{/js/estimate/quote-shared.js}"></script>
+        <script defer th:src="@{/js/mypage/estimate/buyerEstimateList.js}"></script>
+    </th:block>
+</head>
+<body>
+<main class="page-content quote-page">
+    <nav aria-label="현재 위치" class="breadcrumb">
+        <ol class="breadcrumb__list">
+            <li><a th:href="@{/}">홈</a></li>
+            <li><a th:href="@{/mypage}">마이페이지</a></li>
+            <li aria-current="page">구매 견적서 조회</li>
+        </ol>
+    </nav>
+
+    <div class="mp-layout">
+        <div th:replace="~{fragments/mypage-sidebar :: mypageSidebar}"></div>
+
+        <div class="mp-body quote-page__body">
+            <div class="page-title-row">
+                <h1 class="page-title">구매 견적서 조회</h1>
+                <p class="page-title-sub">구매자로 요청한 견적서를 상태별로 확인하고, 승인된 건은 바로 주문으로 이어갈 수 있습니다.</p>
+            </div>
+
+            <section class="panel quote-search-panel">
+                <form class="quote-search-form" method="get" th:action="@{/mypage/quote/myQuotes}">
+                    <div class="quote-search-form__fields">
+                        <div class="quote-search-field">
+                            <label class="quote-search-field__label" for="status">견적서 상태</label>
+                            <select class="field__select" id="status" name="status">
+                                <option value="">전체</option>
+                                <option value="REQUESTED" th:selected="${searchDto.status?.name() == 'REQUESTED'}">요청</option>
+                                <option value="PROPOSED" th:selected="${searchDto.status?.name() == 'PROPOSED'}">제안</option>
+                                <option value="APPROVED" th:selected="${searchDto.status?.name() == 'APPROVED'}">승인</option>
+                                <option value="REJECTED" th:selected="${searchDto.status?.name() == 'REJECTED'}">반려</option>
+                                <option value="WITHDRAWN" th:selected="${searchDto.status?.name() == 'WITHDRAWN'}">철회</option>
+                            </select>
+                        </div>
+
+                        <div class="quote-search-field">
+                            <label class="quote-search-field__label" for="createdFrom">견적서 생성기간</label>
+                            <div class="quote-search-field__dates">
+                                <input class="field__input" id="createdFrom" name="createdFrom" th:value="${searchDto.createdFrom}" type="date">
+                                <span>~</span>
+                                <input class="field__input" id="createdTo" name="createdTo" th:value="${searchDto.createdTo}" type="date">
+                            </div>
+                        </div>
+
+                        <div class="quote-search-field quote-search-field--grow">
+                            <label class="quote-search-field__label" for="productName">상품 이름</label>
+                            <input class="field__input" id="productName" name="productName"
+                                   placeholder="상품 이름으로 검색" th:value="${searchDto.productName}" type="text">
+                        </div>
+                    </div>
+
+                    <div class="quote-search-form__actions">
+                        <button class="btn-primary" type="submit">검색</button>
+                        <a class="btn-ghost" th:href="@{/mypage/quote/myQuotes}">초기화</a>
+                    </div>
+                </form>
+            </section>
+
+            <section aria-labelledby="quoteListTitle" class="panel quote-list-panel">
+                <div class="quote-list-panel__head">
+                    <div>
+                        <h2 class="panel__title" id="quoteListTitle">
+                            <i aria-hidden="true" class="fas fa-file-invoice"></i>
+                            구매 견적서 목록
+                        </h2>
+                        <p class="quote-list-panel__sub">최근 요청한 견적서를 한눈에 확인할 수 있습니다.</p>
+                    </div>
+                    <span class="quote-list-panel__count">총 <strong th:text="${totalCount ?: 0}">0</strong>건</span>
+                </div>
+
+                <div class="quote-table-wrap" th:if="${estimates != null and !#lists.isEmpty(estimates)}">
+                    <table class="quote-table">
+                        <thead>
+                        <tr>
+                            <th>견적번호</th>
+                            <th>상품 정보</th>
+                            <th>요청 정보</th>
+                            <th>상태</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="estimate : ${estimates}">
+                            <td>
+                                <div class="quote-id">
+
+                                    <strong th:text="'#' + ${estimate.estimateId}">#1024</strong>
+                                    <span th:text="${estimate.productId != null ? '상품번호 : ' + estimate.productId : '상품번호 없음'}">상품번호 없음</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="quote-product">
+                                    <div class="quote-product__thumb">
+                                        <img loading="lazy"
+                                             th:if="${estimate.productImg != null and !#strings.isEmpty(estimate.productImg)}"
+                                             th:src="${#strings.startsWith(estimate.productImg, 'http') or #strings.startsWith(estimate.productImg, '/upload/') ? estimate.productImg : '/upload/' + estimate.productImg}"
+                                             th:alt="${estimate.productDisplayName ?: estimate.productName}">
+                                        <i aria-hidden="true" class="fas fa-box-open"
+                                           th:unless="${estimate.productImg != null and !#strings.isEmpty(estimate.productImg)}"></i>
+                                    </div>
+                                    <div class="quote-product__meta">
+                                        <div class="quote-product__title">
+                                            <a th:if="${estimate.productId != null}"
+                                               th:href="@{/products/{productId}(productId=${estimate.productId})}"
+                                               th:text="${estimate.productDisplayName ?: estimate.productName ?: '상품명 없음'}">상품명</a>
+                                            <strong th:unless="${estimate.productId != null}"
+                                                    th:text="${estimate.productDisplayName ?: estimate.productName ?: '상품명 없음'}">상품명</strong>
+
+                                        </div>
+                                        <em class="quote-product__price"
+                                            th:text="${estimate.finalTotalPrice != null ? #numbers.formatInteger(estimate.finalTotalPrice, 0, 'COMMA') + '원' : '-'}">0원</em>
+                                        <span th:text="${'총 수량 ' + (estimate.totalQuantity ?: 0) + '개'}">총 수량 0개</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="quote-request">
+                                    <strong th:text="${estimate.managerName ?: '-'}">담당자</strong>
+                                    <span th:text="${estimate.phone ?: '-'}">010-0000-0000</span>
+                                    <p th:text="${estimate.requestNote ?: '요청사항 없음'}">요청사항 없음</p>
+                                    <strong th:text="${estimate.createdAt != null ? '요청일자 : ' + #temporals.format(estimate.createdAt, 'yyyy-MM-dd') : '-'}">요청일자</strong>
+                                    <span th:text="${estimate.scheduleAt != null ? '희망 일정 ' + #temporals.format(estimate.scheduleAt, 'MM-dd') : '희망 일정 미입력'}">희망 일정 미입력</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="quote-status">
+                                    <span class="quote-status__badge quote-status__badge--requested"
+                                          th:if="${estimate.estimateStatus?.name() == 'REQUESTED'}">요청</span>
+                                    <span class="quote-status__badge quote-status__badge--proposed"
+                                          th:if="${estimate.estimateStatus?.name() == 'PROPOSED'}">제안</span>
+                                    <span class="quote-status__badge quote-status__badge--approved"
+                                          th:if="${estimate.estimateStatus?.name() == 'APPROVED'}">승인</span>
+                                    <span class="quote-status__badge quote-status__badge--rejected"
+                                          th:if="${estimate.estimateStatus?.name() == 'REJECTED'}">반려</span>
+                                    <span class="quote-status__badge quote-status__badge--withdrawn"
+                                          th:if="${estimate.estimateStatus?.name() == 'WITHDRAWN'}">철회</span>
+                                    <p th:text="${estimate.sellerNote ?: estimate.description ?: '상태 메시지가 없습니다.'}">상태 메시지가 없습니다.</p>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="quote-actions">
+                                    <button class="btn-ghost quote-actions__btn js-order-action-btn" type="button"
+                                       th:if="${estimate.estimateStatus?.name() == 'APPROVED'}"
+                                       th:attr="data-estimate-id=${estimate.estimateId},
+                                                data-order-url=@{/order/estimate/{estimateId}(estimateId=${estimate.estimateId})}">
+                                        주문하기
+                                    </button>
+                                    <button class="btn-ghost quote-actions__btn" type="button"
+                                            th:unless="${estimate.estimateStatus?.name() == 'APPROVED'}" disabled>
+                                        처리 대기
+                                    </button>
+                                    <button class="btn-ghost quote-actions__btn js-open-estimate-modal"
+                                            type="button"
+                                            th:attr="data-estimate-id=${estimate.estimateId}">
+                                        견적서 확인
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="quote-empty" th:if="${estimates == null or #lists.isEmpty(estimates)}">
+                    <div class="quote-empty__icon">
+                        <i aria-hidden="true" class="fas fa-file-circle-xmark"></i>
+                    </div>
+                    <strong>조회할 견적서가 없습니다.</strong>
+                    <p>상품 상세에서 견적서를 작성하면 이 페이지에서 진행 상태를 확인할 수 있습니다.</p>
+                    <a class="btn-primary" th:href="@{/products}">상품 보러가기</a>
+                </div>
+
+                <div id="pagination" th:if="${page != null and page.totalPages > 1}">
+                    <nav>
+                        <ul class="pagination"
+                            th:with="start=${T(java.lang.Math).floor(page.number / 5) * 5},
+                                     last=${start + 4 < page.totalPages ? start + 4 : page.totalPages - 1}">
+                            <li class="page-item">
+                                <a class="page-link"
+                                   th:href="${page.first} ? '#' : @{/mypage/quote/myQuotes(page=${page.number - 1}, status=${searchDto.status}, createdFrom=${searchDto.createdFrom}, createdTo=${searchDto.createdTo}, productName=${searchDto.productName})}">&laquo;</a>
+                            </li>
+                            <li class="page-item"
+                                th:each="pageNumber : ${#numbers.sequence(start, last)}"
+                                th:classappend="${pageNumber == page.number} ? 'active'">
+                                <a class="page-link"
+                                   th:href="@{/mypage/quote/myQuotes(page=${pageNumber}, status=${searchDto.status}, createdFrom=${searchDto.createdFrom}, createdTo=${searchDto.createdTo}, productName=${searchDto.productName})}"
+                                   th:text="${pageNumber + 1}">1</a>
+                            </li>
+                            <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+                                <a class="page-link"
+                                   th:href="${page.last} ? '#' : @{/mypage/quote/myQuotes(page=${page.number + 1}, status=${searchDto.status}, createdFrom=${searchDto.createdFrom}, createdTo=${searchDto.createdTo}, productName=${searchDto.productName})}">&raquo;</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div id="quoteModal" class="estimate-detail-modal estimate-detail-modal--readonly" aria-hidden="true">
+        <div class="estimate-detail-modal__dialog">
+            <div class="estimate-detail-modal-header">
+                <span class="estimate-detail-modal-header__title">온라인 견적서</span>
+                <button type="button" class="estimate-detail-modal-header__close" id="quoteModalClose" aria-label="견적서 닫기">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div th:replace="~{estimate/quote-form-fragments :: quoteContainer('qm', false, false, false, 'multiDelivery', false, 'qmRequestOpenBtn', '요구사항 적기', '')}">
+                <div class="estimate-title">
+                    <div class="estimate-title__spacer"></div>
+                    <h2 class="estimate-title__text">견적서</h2>
+                    <div class="estimate-title__brand">
+                        <i class="fas fa-building estimate-title__brand-icon"></i>
+                        <span class="estimate-title__brand-name">Goodee B2B</span>
+                    </div>
+                </div>
+
+                <div class="requester-wrapper">
+                    <div class="requester-table">
+                        <p class="requester-table__intro">아래와 같이 견적합니다.</p>
+                        <table>
+                            <tbody>
+                            <tr>
+                                <th>기업명</th>
+                                <td><input type="text" class="est-input" id="qmCompany" placeholder="기업명을 입력해주세요."></td>
+                            </tr>
+                            <tr>
+                                <th>담당자명</th>
+                                <td><input type="text" class="est-input" id="qmContact" placeholder="담당자명을 입력해주세요."></td>
+                            </tr>
+                            <tr>
+                                <th>이메일</th>
+                                <td><input type="email" class="est-input" id="qmEmail" placeholder="이메일을 입력해주세요."></td>
+                            </tr>
+                            <tr>
+                                <th>연락처</th>
+                                <td>
+                                    <div class="est-tel-row">
+                                        <input type="text" class="est-input est-input--tel" id="qmTel1" placeholder="010" maxlength="4">
+                                        <span>-</span>
+                                        <input type="text" class="est-input est-input--tel" id="qmTel2" placeholder="0000" maxlength="4">
+                                        <span>-</span>
+                                        <input type="text" class="est-input est-input--tel" id="qmTel3" placeholder="0000" maxlength="4">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>견적일자</th>
+                                <td><span id="qmDate"></span></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="requester-company-table">
+                        <div class="requester-company-table__stamp">직인<br>생략</div>
+                        <table>
+                            <tbody>
+                            <tr><th>사업자명</th><td>(주)구디비투비</td></tr>
+                            <tr><th>대표자명</th><td>최지희</td></tr>
+                            <tr><th>업태</th><td>서비스</td></tr>
+                            <tr><th>종목</th><td>소프트웨어 개발, 통신판매업 외</td></tr>
+                            <tr><th>소재지</th><td>서울시 금천구 가산디지털2로 95 3층 305호 (08505)</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="event-date-wrapper">
+                    <p class="event-date-wrapper__label">
+                        <span class="label-main">
+                            정확한 가격 견적을 위해 사용 예정일을 선택해주세요
+                            <span class="est-required">(필수)</span>
+                            <span class="tooltip-wrap">
+                                <i class="fas fa-info-circle tooltip-icon"></i>
+                                <span class="tooltip-box">
+                                    <strong>안내</strong>
+                                    사용 예정일이 당일 제외 평일 3일 이내인 경우 다음 영업일부터 선택 가능하며 주말은 선택할 수 없습니다.<br>
+                                    견적서 관련 안내가 필요한 경우 고객센터 및 1:1 채팅을 통해 문의 바랍니다.
+                                </span>
+                            </span>
+                        </span>
+                        <span class="label-sub">견적 유효기간은 발행일로부터 7일입니다.</span>
+                    </p>
+                    <div class="event-date-wrapper__input">
+                        <i class="fas fa-calendar-alt"></i>
+                        <input type="date" id="qmDeliveryDate">
+                    </div>
+                </div>
+
+                <th:block th:replace="~{estimate/request-fragments :: requestSection('', '구매자 요구사항', 'qmRequestOpenBtn', '요구사항 적기', 'qmRequest', '', '요구사항을 입력해주세요. (예: 인쇄 방식, 패키지 요청 등)', true)}"></th:block>
+
+                <div class="estimate-text-group">
+                    <span class="estimate-text-group__label">최종 견적금액</span>
+                    <strong class="estimate-text-group__value" id="qmTotalVal">₩0</strong>
+                    <span class="estimate-text-group__note">(공급가액 부가세 포함)</span>
+                </div>
+
+                <table class="estimate-product-table">
+                    <thead>
+                    <tr>
+                        <th>품명</th>
+                        <th>수량</th>
+                        <th>단가</th>
+                        <th>공급가액</th>
+                        <th>부가세</th>
+                        <th>합계금액 (부가세포함)</th>
+                    </tr>
+                    </thead>
+                    <tbody id="qmTableBody"></tbody>
+                    <tfoot>
+                    <tr id="qmDiscountRow" hidden>
+                        <td colspan="5">할인가</td>
+                        <td class="tfoot-total" id="qmFootDiscount">-0원</td>
+                    </tr>
+                    <tr>
+                        <td colspan="3">합계</td>
+                        <td id="qmFootSupply">0원</td>
+                        <td id="qmFootVat">0원</td>
+                        <td class="tfoot-total" id="qmFootTotal">0원</td>
+                    </tr>
+                    </tfoot>
+                </table>
+
+                <div class="notify-header">
+                    <p class="notify-title">Goodee B2B 온라인 구매안내</p>
+                    <div class="notify-option">
+                        <span class="notify-option__text">분할 배송 여부</span>
+                        <span class="notify-option__required">(선택)</span>
+                        <span class="tooltip-wrap notify-option__tooltip">
+                            <i class="fas fa-info-circle tooltip-icon"></i>
+                            <span class="tooltip-box tooltip-box--sm tooltip-box--right">
+                                <strong>분할 배송 안내</strong>
+                                분할 배송을 요청하시면 배송 일정이 나뉘거나 추가 비용이 발생할 수 있으며 최종 배송 조건은 판매자 견적 확인 후 고객님께 안내해드립니다.
+                            </span>
+                        </span>
+                        <label class="notify-option__check" for="multiDelivery">
+                            <input type="checkbox" id="multiDelivery" name="multiDelivery">
+                            <span>요청</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="notification-box-container">
+                    <ul>
+                        <li>본 견적은 <span class="discount-rate" id="qmDiscountRate">0%</span> 할인율이 반영된 견적입니다.</li>
+                        <li>견적서 확인 후 문의사항은 고객센터 문의, 1:1 채팅을 이용해주세요.</li>
+                        <li>기본 배송 외에 추가 요청이 포함된 경우, 추가 비용이 발생하고 견적 금액에 반영될 수 있습니다.</li>
+                        <li>별도의 제작 요청에 따라 견적 금액은 변경될 수 있습니다.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="button-group" aria-hidden="true">
+                <button type="button" class="btn-est btn-est--ghost request-history-btn" id="buyerRequestHistoryBtn" tabindex="-1" hidden>
+                    과거 요청사항
+                </button>
+<!--                <button type="button" class="btn-est btn-est&#45;&#45;ghost" id="qmEmailBtn" tabindex="-1">-->
+<!--                    <i class="fas fa-envelope"></i> 이메일 발송-->
+<!--                </button>-->
+                <button type="button" class="btn-est btn-est--ghost" id="qmPdfBtn" tabindex="-1">
+                    <i class="fas fa-file-pdf"></i> PDF 다운로드
+                </button>
+<!--                <button type="button" class="btn-est btn-est&#45;&#45;ghost" id="qmPrintBtn" tabindex="-1">-->
+<!--                    <i class="fas fa-print"></i> 인쇄-->
+<!--                </button>-->
+                <button type="button" class="btn-est btn-est--ghost btn-est--readonly-hidden" id="qmResubmitBtn" tabindex="-1">
+                    재요청
+                </button>
+                <button type="button" class="btn-est btn-est--ghost btn-est--danger btn-est--readonly-hidden" id="qmWithdrawBtn" tabindex="-1">
+                    주문취소
+                </button>
+                <button type="button" class="btn-est btn-est--primary btn-est--readonly-hidden" id="qmOrderBtn" tabindex="-1">
+                    견적서 접수
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <th:block th:replace="~{estimate/request-fragments :: requestModal('buyerRequestModal', 'buyerRequestModalClose', '구매자 요구사항 작성', '구매자 요구사항', 'buyerRequestEditor', '구매자 요구사항을 입력해주세요.', 'buyerRequestHistoryBtn', 'buyerRequestCancelBtn', 'buyerRequestApplyBtn')}"></th:block>
+
+    <th:block th:replace="~{estimate/request-fragments :: requestHistoryPanel('buyerRequestHistoryPanel', 'buyerRequestHistoryClose', 'buyerRequestHistoryList')}"></th:block>
+</main>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+  <title>신고 접수 채팅 - Goodee B2B Admin</title>
+
+  <th:block th:fragment="extraHead">
+    <link rel="stylesheet" th:href="@{/css/fragments/mypage-sidebar.css}">
+    <link rel="stylesheet" th:href="@{/css/my/admin-chat.css}">
+    <script th:src="@{/js/fragments/mypage-sidebar.js}" defer></script>
+    <script th:src="@{/js/my/admin-chat-report.js}" defer></script>
+  </th:block>
+</head>
+<body>
+<main class="page-content">
+
+  <nav class="breadcrumb" aria-label="현재 위치">
+    <ol class="breadcrumb__list">
+      <li><a href="/" th:href="@{/}">홈</a></li>
+      <li><a href="/mypage/admin" th:href="@{/mypage/admin}">관리자</a></li>
+      <li aria-current="page">신고 접수 채팅</li>
+    </ol>
+  </nav>
+
+  <div class="mp-layout">
+
+    <!-- 사이드바 -->
+    <div th:replace="~{fragments/mypage-sidebar :: mypageSidebar}"></div>
+
+    <!-- 우측 본문 -->
+    <div class="mp-body chat-page-body">
+
+      <div class="page-title-row">
+        <h1 class="page-title">신고 접수 채팅</h1>
+        <p class="page-title-sub">신고된 채팅을 조회하고 제재 조치를 취하세요.</p>
+      </div>
+
+      <!-- ════ 채팅 메인 컨테이너 ════ -->
+      <div class="chat-container">
+
+        <!-- ── 왼쪽: 현재 채팅방 영역 ── -->
+        <section class="chat-main" id="chatMain" aria-label="채팅방">
+
+          <!-- 채팅방 미선택 상태 -->
+          <div class="chat-empty-state" id="chatEmptyState">
+            <div class="chat-empty-state__icon">
+              <i class="fas fa-flag" aria-hidden="true"></i>
+            </div>
+            <p class="chat-empty-state__title">선택된 채팅방이 없습니다.</p>
+            <p class="chat-empty-state__desc">오른쪽 목록에서 신고된 채팅방을 더블클릭하여 조회하세요.</p>
+          </div>
+
+          <!-- 채팅방 활성 상태 -->
+          <div class="chat-room" id="chatRoom" hidden>
+
+            <!-- 채팅방 헤더 -->
+            <div class="chat-room__header" id="chatRoomHeader">
+              <div class="chat-room__header-info">
+                <div class="chat-room__product-thumb chat-room__product-thumb--report" id="chatRoomThumb">
+                  <i class="fas fa-flag" aria-hidden="true"></i>
+                </div>
+                <div>
+                  <p class="chat-room__product-name" id="chatRoomProductName">상품명</p>
+                  <p class="chat-room__partner" id="chatRoomPartner">상대방</p>
+                </div>
+              </div>
+              <div class="chat-room__header-actions">
+                <button type="button" class="chat-btn chat-btn--info" id="chatViewReportBtn">
+                  <i class="fas fa-file-alt" aria-hidden="true"></i> 신고내용 확인
+                </button>
+                <button type="button" class="chat-btn chat-btn--warning" id="chatSanctionBtn">
+                  <i class="fas fa-gavel" aria-hidden="true"></i> 신고 처리
+                </button>
+              </div>
+            </div>
+
+            <!-- 채팅 메시지 영역 (읽기 전용) -->
+            <div class="chat-room__messages" id="chatMessages" aria-live="polite" aria-label="채팅 메시지">
+            </div>
+
+            <!-- 읽기 전용 배너 -->
+            <div class="chat-room__readonly-banner" id="chatReadonlyBanner">
+              <i class="fas fa-eye" aria-hidden="true"></i>
+              <span>관리자는 신고 접수 채팅에서 메시지를 입력할 수 없습니다.</span>
+            </div>
+
+            <!-- 종료(resolved) 채팅방 안내 배너 -->
+            <div class="chat-room__closed-banner" id="chatClosedBanner">
+              <i class="fas fa-check-circle" aria-hidden="true"></i>
+              <span>처리 완료된 신고입니다. 채팅 기록은 계속 조회할 수 있습니다.</span>
+            </div>
+
+          </div><!-- /#chatRoom -->
+
+        </section><!-- /.chat-main -->
+
+        <!-- ── 오른쪽: 채팅방 리스트 ── -->
+        <aside class="chat-list-panel" aria-label="채팅방 목록">
+          <div class="chat-list-panel__head">
+            <span class="chat-list-panel__title">신고 채팅 목록</span>
+            <span class="chat-list-panel__count" id="chatListCount">0개</span>
+          </div>
+
+          <!-- 탭 영역 -->
+          <div class="chat-tab-bar">
+            <button type="button" class="chat-tab chat-tab--active" id="tabUnassigned" data-tab="unassigned">
+              <i class="fas fa-inbox" aria-hidden="true"></i> 미배정
+            </button>
+            <button type="button" class="chat-tab" id="tabMine" data-tab="mine">
+              <i class="fas fa-user-check" aria-hidden="true"></i> 내 채팅
+            </button>
+          </div>
+
+          <ul class="chat-list" id="chatList" role="list"></ul>
+          <div class="chat-list-panel__empty" id="chatListEmpty" hidden>
+            <i class="fas fa-flag" aria-hidden="true"></i>
+            <p id="chatListEmptyMsg">미배정 신고 채팅방이 없습니다.</p>
+          </div>
+        </aside><!-- /.chat-list-panel -->
+
+      </div><!-- /.chat-container -->
+
+    </div><!-- /.mp-body -->
+
+  </div><!-- /.mp-layout -->
+
+
+  <!-- ═══════════════════════════════════════════
+       신고내용 확인 모달
+       ═══════════════════════════════════════════ -->
+  <div class="mp-modal-backdrop" id="chatViewReportModal" hidden role="dialog" aria-modal="true" aria-labelledby="chatViewReportModalTitle">
+    <div class="mp-modal mp-modal--wide">
+      <div class="mp-modal__head">
+        <strong class="mp-modal__title" id="chatViewReportModalTitle">신고내용 확인</strong>
+        <button type="button" class="mp-modal__close" id="chatViewReportModalClose" aria-label="모달 닫기">
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="mp-modal__body">
+        <!-- 신고 경고 배너 재활용 -->
+        <div class="modal-report-warning">
+          <i class="fas fa-shield-alt" aria-hidden="true"></i>
+          <p>아래는 사용자가 접수한 신고 내용입니다. 채팅 내용을 확인한 후 적절한 조치를 취해주세요.</p>
+        </div>
+        <!-- 신고 유형 (읽기 전용) -->
+        <div class="field" style="margin-top: 16px;">
+          <label class="field__label">신고 유형</label>
+          <div class="report-view-field" id="viewReportType">-</div>
+        </div>
+        <!-- 신고자 -->
+        <div class="field" style="margin-top: 12px;">
+          <label class="field__label">신고자</label>
+          <div class="report-view-field" id="viewReporter">-</div>
+        </div>
+        <!-- 피신고자 -->
+        <div class="field" style="margin-top: 12px;">
+          <label class="field__label">피신고자</label>
+          <div class="report-view-field" id="viewTarget">-</div>
+        </div>
+        <!-- 신고 일시 -->
+        <div class="field" style="margin-top: 12px;">
+          <label class="field__label">신고 일시</label>
+          <div class="report-view-field" id="viewReportedAt">-</div>
+        </div>
+        <!-- 상세 내용 -->
+        <div class="field" style="margin-top: 12px;">
+          <label class="field__label">상세 내용</label>
+          <div class="report-view-field report-view-field--textarea" id="viewReportContent">-</div>
+        </div>
+      </div>
+      <div class="mp-modal__foot">
+        <button type="button" class="btn-ghost" id="chatViewReportModalClose2">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       신고 처리 모달
+       ═══════════════════════════════════════════ -->
+  <div class="mp-modal-backdrop" id="chatSanctionModal" hidden role="dialog" aria-modal="true" aria-labelledby="chatSanctionModalTitle">
+    <div class="mp-modal mp-modal--wide">
+      <div class="mp-modal__head">
+        <strong class="mp-modal__title" id="chatSanctionModalTitle">신고 처리</strong>
+        <button type="button" class="mp-modal__close" id="chatSanctionModalClose" aria-label="모달 닫기">
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="mp-modal__body">
+        <div class="modal-report-warning" style="background:#fff7ed; border-color:#fed7aa; color:#92400e;">
+          <i class="fas fa-gavel" aria-hidden="true"></i>
+          <p>제재 조치는 되돌릴 수 없습니다. 채팅 내용을 충분히 검토한 후 처리하세요.</p>
+        </div>
+        <!-- 제재 대상자 -->
+        <div class="field" style="margin-top: 16px;">
+          <label class="field__label" for="sanctionTarget">제재 대상자</label>
+          <select id="sanctionTarget" class="field__select">
+            <option value="">불러오는 중...</option>
+          </select>
+        </div>
+        <!-- 제재 수위 -->
+        <div class="field" style="margin-top: 12px;">
+          <label class="field__label" for="sanctionLevel">제재 수위</label>
+          <select id="sanctionLevel" class="field__select">
+            <option value="">제재 수위를 선택하세요</option>
+            <option th:each="sanction : ${sanctionLevels}"
+                    th:value="${sanction.name()}"
+                    th:text="${sanction.description}"></option>
+          </select>
+        </div>
+        <!-- 제재 사유 -->
+        <div class="field" style="margin-top: 12px;">
+          <label class="field__label" for="sanctionReason">제재 사유</label>
+          <textarea
+            id="sanctionReason"
+            class="field__textarea"
+            rows="4"
+            placeholder="제재 사유를 상세히 입력해주세요."
+          ></textarea>
+        </div>
+      </div>
+      <div class="mp-modal__foot">
+        <button type="button" class="btn-danger" id="chatSanctionConfirm">처리 완료</button>
+        <button type="button" class="btn-ghost" id="chatSanctionModalCancel">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 채팅방 리스트 아이템 '...' 미니 팝업 -->
+  <div class="chat-item-popup" id="chatItemPopup" hidden role="menu">
+    <button type="button" class="chat-item-popup__btn" id="chatItemOrderBtn" role="menuitem">
+      <i class="fas fa-receipt" aria-hidden="true"></i> 주문 내역 보기
+    </button>
+  </div>
+
+</main>
+</body>
+</html>

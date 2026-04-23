@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+  <title>기업 회원가입 - TradeHub Supply</title>
+  <!-- 공통 + 스텝별 CSS -->
+  <th:block th:fragment="extraHead">
+    <link rel="stylesheet" th:href="@{/css/auth/common.css}">
+    <link rel="stylesheet" th:href="@{/css/auth/step1.css}">
+    <link rel="stylesheet" th:href="@{/css/auth/step2.css}">
+    <link rel="stylesheet" th:href="@{/css/auth/step3.css}">
+    <!-- 카카오 우편번호 API -->
+    <script src="//t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+    <script src="/js/api/address-search.js"></script>
+    <!-- 공통 유틸 → 스텝별 순서로 로드 -->
+    <script th:src="@{/js/api/business_api.js}"></script>
+    <script th:src="@{/js/auth/signup_common.js}"></script>
+    <script th:src="@{/js/auth/step1.js}" defer></script>
+    <script th:src="@{/js/auth/step2.js}" defer></script>
+    <script th:src="@{/js/auth/step3.js}" defer></script>
+    <script th:src="@{/js/auth/init.js}" defer></script>
+  </th:block>
+
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+
+<main class="page-content">
+  <nav class="breadcrumb" aria-label="현재 위치">
+    <ol class="breadcrumb__list">
+      <li><a th:href="@{/}">홈</a></li>
+      <li aria-current="page">기업 회원가입</li>
+    </ol>
+  </nav>
+
+  <div class="page-title-row">
+    <h1 class="page-title">기업 회원가입</h1>
+    <p class="page-title-sub">TradeHub Supply의 기업 회원이 되어 전용 혜택과 기업 단가를 이용하세요.</p>
+  </div>
+
+  <!-- 스텝 인디케이터 -->
+  <div th:fragment="stepper" class="reg-stepper" role="list" aria-label="가입 진행 단계">
+
+    <div class="reg-stepper__item is-active" role="listitem" data-step="1" id="step-indicator-1">
+      <div class="reg-stepper__circle" aria-hidden="true">
+        <span class="reg-stepper__num">1</span>
+        <i class="fas reg-stepper__check" aria-hidden="true" id="step-check-1"></i>
+      </div>
+      <div class="reg-stepper__label">
+        <span class="reg-stepper__title">사업자번호 확인</span>
+        <span class="reg-stepper__sub">유효성 검증</span>
+      </div>
+    </div>
+
+    <div class="reg-stepper__line" aria-hidden="true"></div>
+
+    <div class="reg-stepper__item" role="listitem" data-step="2" id="step-indicator-2">
+      <div class="reg-stepper__circle" aria-hidden="true">
+        <span class="reg-stepper__num">2</span>
+        <i class="fas reg-stepper__check" aria-hidden="true" id="step-check-2"></i>
+      </div>
+      <div class="reg-stepper__label">
+        <span class="reg-stepper__title">사업자 정보 확인</span>
+        <span class="reg-stepper__sub">진위 여부 판별</span>
+      </div>
+    </div>
+
+    <div class="reg-stepper__line" aria-hidden="true"></div>
+
+    <div class="reg-stepper__item" role="listitem" data-step="3" id="step-indicator-3">
+      <div class="reg-stepper__circle" aria-hidden="true">
+        <span class="reg-stepper__num">3</span>
+        <i class="fas reg-stepper__check" aria-hidden="true" id="step-check-3"></i>
+      </div>
+      <div class="reg-stepper__label">
+        <span class="reg-stepper__title">계정 정보 입력</span>
+        <span class="reg-stepper__sub">아이디 · 비밀번호</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Step 1 -->
+  <div th:replace="~{fragments/auth/biz-no :: biz-no}"></div>
+
+  <!-- Step 2 -->
+  <div th:replace="~{fragments/auth/biz-info :: biz-info}"></div>
+
+  <!-- Step 3 -->
+  <div th:replace="~{fragments/auth/member-info :: member-info}"></div>
+
+  <!-- 완료 화면 -->
+  <div th:replace="~{fragments/auth/complete :: complete}"></div>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "version": "2.0",
+  "lastUpdated": "2026-04-20T01:20:26.425Z",
+  "activeFeatures": [],
+  "primaryFeature": null,
+  "features": {},
+  "pipeline": {
+    "currentPhase": 1,
+    "level": "Dynamic",
+    "phaseHistory": []
+  },
+  "session": {
+    "startedAt": "2026-04-20T01:20:26.425Z",
+    "onboardingCompleted": false,
+    "lastActivity": "2026-04-20T01:20:26.425Z"
+  },
+  "history": []
+}

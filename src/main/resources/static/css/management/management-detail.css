@@ -1,0 +1,357 @@
+/* ═══════════════════════════════════════════════════════════
+   management-detail.css — 회원 상세 페이지
+   ═══════════════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════
+   페이지 헤더
+   ══════════════════════════════════════════ */
+.page-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.page-hd__back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    color: var(--p-muted);
+    text-decoration: none;
+    transition: all 0.15s;
+    margin-right: 8px;
+    vertical-align: middle;
+}
+.page-hd__back:hover {
+    background: var(--p-surface);
+    color: var(--p-text);
+}
+
+.detail-id {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--p-muted);
+    margin-left: 8px;
+}
+
+.page-hd__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ══════════════════════════════════════════
+   섹션
+   ══════════════════════════════════════════ */
+.detail-section {
+    background: var(--p-white);
+    border: 1px solid var(--p-border);
+    border-radius: var(--r8);
+    padding: 20px 24px;
+    margin-bottom: 16px;
+}
+
+.detail-section__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--p-border);
+}
+
+.detail-section__head i {
+    color: #2563eb;
+    font-size: 16px;
+}
+
+.detail-section__head h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--p-text);
+    flex: 1;
+}
+
+.detail-count {
+    font-size: 12px;
+    color: var(--p-muted);
+    font-weight: 500;
+    background: var(--p-surface);
+    padding: 2px 10px;
+    border-radius: 10px;
+}
+
+/* ══════════════════════════════════════════
+   필드 그리드 (카드 스타일)
+   ══════════════════════════════════════════ */
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.detail-field {
+    background: var(--p-surface);
+    border: 1px solid var(--p-border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: all 0.15s ease;
+}
+
+.detail-field:hover {
+    border-color: var(--p-border-h);
+    background: var(--p-white);
+}
+
+.detail-field--full {
+    grid-column: 1 / -1;
+}
+
+.detail-field dt {
+    font-size: 11px;
+    color: var(--p-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.detail-field dd {
+    font-size: 14px;
+    color: var(--p-text);
+    font-weight: 600;
+    margin: 0;
+    padding: 0;
+    border: none;
+    word-break: break-all;
+}
+
+/* ══════════════════════════════════════════
+   권한 칩
+   ══════════════════════════════════════════ */
+.auth-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #e0e7ff;
+    color: #3730a3;
+}
+.auth-chip--sm {
+    font-size: 11px;
+    padding: 2px 8px;
+}
+
+/* ══════════════════════════════════════════
+   제재 요약
+   ══════════════════════════════════════════ */
+.sanction-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.sanction-stat {
+    background: var(--p-surface);
+    border-radius: var(--r8);
+    padding: 16px;
+    text-align: center;
+}
+
+.sanction-stat__label {
+    display: block;
+    font-size: 12px;
+    color: var(--p-muted);
+    margin-bottom: 6px;
+}
+
+.sanction-stat__value {
+    display: block;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--p-text);
+}
+
+/* ══════════════════════════════════════════
+   빈 상태
+   ══════════════════════════════════════════ */
+.detail-empty {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--p-muted);
+    font-size: 13px;
+}
+.detail-empty i {
+    font-size: 28px;
+    display: block;
+    margin-bottom: 8px;
+    opacity: 0.5;
+}
+
+/* ══════════════════════════════════════════
+   제재 이력 카드
+   ══════════════════════════════════════════ */
+.history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.history-item {
+    border: 1px solid var(--p-border);
+    border-radius: var(--r8);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.history-item.is-released {
+    background: #f9fafb;
+    opacity: 0.75;
+}
+
+.history-item__top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.history-item__reason {
+    font-size: 13px;
+    color: var(--p-sub);
+    margin: 0;
+    padding: 10px;
+    background: var(--p-surface);
+    border-radius: 4px;
+    line-height: 1.5;
+}
+
+.history-item__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--p-muted);
+}
+
+.history-item__actions {
+    display: flex;
+    justify-content: flex-end;
+    border-top: 1px dashed var(--p-border);
+    padding-top: 10px;
+}
+
+/* 계정 필터 드롭다운 */
+.sanction-filter-select {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 12px;
+    border: 1px solid var(--p-border-h);
+    border-radius: 4px;
+    background: var(--p-white);
+    cursor: pointer;
+    outline: none;
+    margin-left: auto;
+}
+
+/* 회원 태그 (어느 계정 제재인지) */
+.member-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    background: var(--p-surface);
+    color: var(--p-sub);
+    margin-left: auto;
+}
+
+/* ══════════════════════════════════════════
+   반응형
+   ══════════════════════════════════════════ */
+@media (max-width: 1024px) {
+    .detail-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+    .sanction-summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* ══════════════════════════════════════════
+   회원 상태 배지
+   ══════════════════════════════════════════ */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+.status-badge--active {
+    background: #dcfce7;
+    color: #166534;
+}
+.status-badge--suspended {
+    background: #fee2e2;
+    color: #991b1b;
+}
+.status-badge--dormant {
+    background: #f3f4f6;
+    color: #4b5563;
+}
+.status-badge--none {
+    background: #f3f4f6;
+    color: #9ca3af;
+}
+
+
+.history-item.is-released {
+    opacity: 0.65;
+}
+
+.history-item.is-released .history-item__reason,
+.history-item.is-released .history-item__meta,
+.history-item.is-released .sanction-chip,
+.history-item.is-released .member-tag {
+    text-decoration: line-through;
+    color: #999;
+}
+
+.history-item.is-released .status-chip {
+    text-decoration: none;
+}
+
+/* 기한 만료 - 회색톤 */
+.status-chip.released.expired {
+    background: #e0e0e0;
+    color: #666;
+}
+
+/* 관리자 해제 - 파란톤 */
+.status-chip.released.manual {
+    background: #d6e7fa;
+    color: #1c3d5a;
+}

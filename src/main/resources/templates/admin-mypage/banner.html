@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+    <title>배너 관리 - Goodee B2B</title>
+    <th:block th:fragment="extraHead">
+        <link rel="stylesheet" th:href="@{/css/admin-mypage/banner.css}">
+        <link rel="stylesheet" th:href="@{/css/fragments/mypage-sidebar.css}">
+        <script th:src="@{/js/fragments/mypage-sidebar.js}" defer></script>
+        <script th:src="@{/js/admin-mypage/banner.js}" defer></script>
+    </th:block>
+</head>
+<body>
+<main class="page-content banner-page">
+    <nav class="breadcrumb" aria-label="현재 위치">
+        <ol class="breadcrumb__list">
+            <li><a href="/" th:href="@{/}">홈</a></li>
+            <li><a href="/mypage" th:href="@{/mypage}">마이페이지</a></li>
+            <li aria-current="page">배너 관리</li>
+        </ol>
+    </nav>
+
+    <div class="mp-layout">
+        <aside th:replace="~{fragments/mypage-sidebar :: mypageSidebar}"></aside>
+
+        <section class="banner-section" id="bannerPageRoot" aria-label="배너 관리 메인 영역">
+            <div class="page-title-row">
+                <h1 class="page-title">배너 관리</h1>
+                <p class="page-title-sub">배너 노출,대기중인 경우 삭제가 불가능합니다. 먼저 중지해주세요.</p>
+            </div>
+
+            <section class="banner-main-panel" aria-label="배너 목록 조회">
+                <div class="panel-head">
+                    <h2 class="panel-title">배너 목록 조회</h2>
+                    <div class="page-actions" aria-label="배너 관리 바로가기">
+                        <label class="banner-filter" for="bannerStateFilter">
+                            <select id="bannerStateFilter" class="banner-filter__select" aria-label="배너 상태 필터">
+                                <option value="">전체</option>
+                                <option value="ACTIVE">노출중</option>
+                                <option value="PENDING">대기중</option>
+                                <option value="STOPPED">중지</option>
+                                <option value="EXPIRED">만료</option>
+                            </select>
+                        </label>
+                        <a class="page-action page-action--current" th:href="@{/mypage/banners}">목록</a>
+                        <a class="page-action" th:href="@{/mypage/banners/new}">등록</a>
+                        <a class="page-action" th:href="@{/mypage/banners/order}">순서</a>
+                        <a class="page-action page-action--danger" th:href="@{/mypage/banners/delete}">삭제</a>
+                    </div>
+                </div>
+
+                <div class="banner-table-wrap">
+                    <table class="banner-table">
+                        <thead>
+                        <tr>
+                            <th scope="col" class="col-order">순서</th>
+                            <th scope="col" class="col-title">배너명</th>
+                            <th scope="col" class="col-period">노출기간</th>
+                            <th scope="col" class="col-state">상태</th>
+                            <th scope="col" class="col-manage">관리</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(banners)}">
+                            <td colspan="5" class="banner-table__empty">등록된 배너가 없습니다.</td>
+                        </tr>
+                        <tr th:each="banner : ${banners}">
+                            <td class="col-order" th:text="${banner.sortNo}">1</td>
+                            <td class="col-title">
+                                <a class="banner-link"
+                                   th:href="@{/mypage/banners/{bannerId}(bannerId=${banner.id})}"
+                                   th:text="${banner.title}">메인 시즌 배너</a>
+                            </td>
+                            <td class="banner-period col-period">
+                                <span th:text="${#temporals.format(banner.startAt, 'yyyy-MM-dd')}">2026-04-16</span>
+                                <span class="banner-period__dash">~</span>
+                                <span th:text="${#temporals.format(banner.endAt, 'yyyy-MM-dd')}">2026-04-30</span>
+                            </td>
+                            <td class="col-state">
+                                <span class="state-chip"
+                                      th:classappend="${banner.state.name() == 'ACTIVE'} ? ' state-chip--active' :
+                                                      (${banner.state.name() == 'PENDING'} ? ' state-chip--pending' :
+                                                      (${banner.state.name() == 'STOPPED'} ? ' state-chip--stopped' : ' state-chip--expired'))"
+                                      th:text="${banner.state.name() == 'ACTIVE'} ? '노출중' :
+                                                (${banner.state.name() == 'PENDING'} ? '대기중' :
+                                                (${banner.state.name() == 'STOPPED'} ? '중지' : '만료'))">노출중</span>
+                            </td>
+                            <td class="col-manage">
+                                <div class="banner-actions">
+                                    <a class="table-action"
+                                       th:href="@{/mypage/banners/{bannerId}/edit(bannerId=${banner.id})}">수정</a>
+                                    <button type="button"
+                                            class="table-action table-action--danger js-banner-delete"
+                                            th:if="${banner.state.name() == 'STOPPED' or banner.state.name() == 'EXPIRED'}"
+                                            th:attr="data-banner-id=${banner.id},data-banner-title=${banner.title}">
+                                        삭제
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
+    </div>
+</main>
+</body>
+</html>

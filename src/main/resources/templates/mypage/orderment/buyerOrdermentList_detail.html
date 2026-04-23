@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+    <title>주문상세 - Goodee B2B</title>
+
+    <th:block th:fragment="extraHead">
+        <link rel="stylesheet" th:href="@{/css/my/mypage.css}">
+        <link rel="stylesheet" th:href="@{/css/fragments/mypage-sidebar.css}">
+        <link rel="stylesheet" th:href="@{/css/mypage/orderment/list.css}">
+        <link rel="stylesheet" th:href="@{/css/mypage/orderment/detail.css}">
+        <link rel="stylesheet" th:href="@{/css/quote-modal/quote-modal.css}">
+        <style>
+            .order-product__meta-actions {
+                margin-top: 18px;
+            }
+
+            .order-product__meta-actions .order-actions__btn {
+                width: auto;
+                min-width: 124px;
+                padding: 10px 18px;
+            }
+
+            .order-detail-card__actions[data-quote-secondary] {
+                display: none;
+            }
+
+            .order-page .estimate-detail-modal {
+                position: fixed;
+                inset: 0;
+                z-index: 9999;
+                display: none;
+                align-items: flex-start;
+                justify-content: center;
+                padding: 24px 16px;
+                background: rgba(15, 23, 42, 0.46);
+                overflow-y: auto;
+            }
+
+            .order-page .estimate-detail-modal.is-open {
+                display: flex;
+            }
+
+            .order-page .estimate-detail-modal .estimate-detail-modal__dialog {
+                width: min(900px, calc(100vw - 32px));
+                max-width: 900px;
+                min-height: auto;
+                margin: 0 auto;
+                overflow: visible;
+            }
+
+            .order-page .estimate-detail-modal .estimate-detail-container {
+                padding: 24px 28px;
+                overflow: visible;
+            }
+
+            .order-page .estimate-detail-modal .button-group {
+                justify-content: center;
+                gap: 12px;
+                flex-wrap: wrap;
+                padding: 18px 24px;
+            }
+
+            .order-page .estimate-detail-modal .btn-est {
+                width: auto;
+                min-width: 132px;
+                flex: 0 0 auto;
+            }
+
+            .estimate-detail-modal--readonly .est-input[readonly],
+            .estimate-detail-modal--readonly .estimate-request-textarea[readonly] {
+                cursor: default;
+            }
+
+            .estimate-detail-modal--readonly .event-date-wrapper__input input[disabled],
+            .estimate-detail-modal--readonly .notify-option__check input[disabled] {
+                opacity: 1;
+                cursor: default;
+            }
+
+            .return-request-menu {
+                position: relative;
+            }
+
+            .return-request-menu__summary {
+                list-style: none;
+                cursor: pointer;
+            }
+
+            .return-request-menu__summary::-webkit-details-marker {
+                display: none;
+            }
+
+            .return-request-menu__panel {
+                position: absolute;
+                top: 50%;
+                right: calc(100% + 10px);
+                z-index: 30;
+                width: min(360px, calc(100vw - 40px));
+                padding: 14px;
+                border: 1px solid #d7dee8;
+                border-radius: 8px;
+                background: #fff;
+                box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+                opacity: 0;
+                pointer-events: none;
+                transform: translate(8px, -50%);
+                transition: opacity 0.18s ease, transform 0.18s ease;
+            }
+
+            .return-request-menu.is-open .return-request-menu__panel {
+                opacity: 1;
+                pointer-events: auto;
+                transform: translate(0, -50%);
+            }
+
+            .return-request-menu__title {
+                margin: 0 0 10px;
+                color: #1f2937;
+                font-size: 14px;
+                font-weight: 700;
+            }
+
+            .return-request-menu__list {
+                display: grid;
+                gap: 8px;
+            }
+
+            .return-request-menu__item {
+                display: grid;
+                grid-template-columns: 1fr auto;
+                gap: 10px;
+                align-items: center;
+                padding: 10px;
+                border: 1px solid #e5eaf1;
+                border-radius: 8px;
+                background: #f8fafc;
+            }
+
+            .return-request-menu__name {
+                margin: 0 0 4px;
+                color: #111827;
+                font-size: 13px;
+                font-weight: 700;
+            }
+
+            .return-request-menu__meta {
+                margin: 0;
+                color: #6b7280;
+                font-size: 12px;
+                line-height: 1.4;
+            }
+
+            .return-request-menu__link {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-width: 86px;
+                min-height: 36px;
+                padding: 8px 12px;
+                border: 1px solid #ef4444;
+                border-radius: 999px;
+                color: #dc2626;
+                font-size: 12px;
+                font-weight: 700;
+                text-decoration: none;
+                background: #fff;
+            }
+
+            .return-request-menu__empty {
+                margin: 0;
+                padding: 10px;
+                border-radius: 8px;
+                color: #6b7280;
+                font-size: 13px;
+                background: #f3f4f6;
+            }
+
+            @media (max-width: 640px) {
+                .return-request-menu {
+                    width: 100%;
+                }
+
+                .return-request-menu__summary {
+                    width: 100%;
+                }
+
+                .return-request-menu__panel {
+                    position: static;
+                    width: 100%;
+                    margin-top: 8px;
+                    transform: translateY(-6px);
+                }
+
+                .return-request-menu.is-open .return-request-menu__panel {
+                    transform: translateY(0);
+                }
+            }
+        </style>
+        <script th:src="@{/js/fragments/mypage-sidebar.js}" defer></script>
+        <script th:src="@{/js/mypage/orderment/buyerOrdermentList_detail.js}" defer></script>
+    </th:block>
+</head>
+<body>
+<main class="page-content order-page"
+      th:attr="data-estimate-id=${order.estimateId}">
+    <nav class="breadcrumb" aria-label="현재 위치">
+        <ol class="breadcrumb__list">
+            <li><a th:href="@{/}">홈</a></li>
+            <li><a th:href="@{/mypage}">마이페이지</a></li>
+            <li><a th:href="@{/order/myOrders}">주문내역</a></li>
+            <li aria-current="page">주문상세</li>
+        </ol>
+    </nav>
+
+    <div class="mp-layout">
+        <div th:replace="~{fragments/mypage-sidebar :: mypageSidebar}"></div>
+
+        <div class="mp-body order-page__body">
+            <div class="page-title-row">
+                <h1 class="page-title">주문상세</h1>
+                <p class="page-title-sub">주문 상품과 수령 정보, 결제 내역을 한 번에 확인할 수 있습니다.</p>
+            </div>
+
+            <section class="panel order-detail-panel">
+                <div class="order-detail-panel__head">
+                    <div class="order-detail-panel__title">
+                        <div class="order-detail-panel__title-row">
+                            <strong th:text="${order.completedAt != null ? #temporals.format(order.completedAt, 'yyyy. M. d') : '-'} + ' 주문'">2026. 4. 3 주문</strong>
+                            <span class="order-detail-card__badge"
+                                  th:if="${order.orderStatus == 'ORDER_REQUESTED'}">주문 요청</span>
+                            <span class="order-detail-card__badge order-detail-card__badge--mod"
+                                  th:if="${order.orderStatus == 'ORDER_MODIFIED'}">주문 수정</span>
+                            <span class="order-detail-card__badge order-detail-card__badge--done"
+                                  th:if="${order.orderStatus == 'ORDER_APPROVED'}">주문 승인</span>
+                            <span class="order-detail-card__badge order-detail-card__badge--delivery"
+                                  th:if="${order.orderStatus == 'ORDER_DELIVERY'}">배송 중</span>
+                            <span class="order-detail-card__badge order-detail-card__badge--return"
+                                  th:if="${order.orderStatus == 'ORDER_RETURNED'}">반려</span>
+                            <span class="pd-info__badge"
+                                  th:if="${order.nation != null and order.nation != 'KR'}">
+                                <span class="pd-info__badge-icon" aria-hidden="true">✈️</span>
+                                <span class="pd-info__badge-text">수입상품</span>
+                            </span>
+                        </div>
+                        <span th:text="${'주문번호 ' + (order.orderId ?: 0)}">주문번호 0</span>
+                    </div>
+                    <a class="order-detail-panel__back" th:href="@{/mypage/order/myOrders}">
+                        <i class="fas fa-list" aria-hidden="true"></i>
+                        목록으로
+                    </a>
+                </div>
+
+                <div class="order-detail-card">
+                    <div class="order-detail-card__main">
+                        <div class="order-detail-card__content">
+                            <div class="order-product">
+                                <div class="order-product__thumb order-detail-card__thumb">
+                                    <img th:if="${order.productImage != null and !#strings.isEmpty(order.productImage)}"
+                                         th:src="@{|/upload/${order.productImage}|}"
+                                         th:alt="${order.productDisplayName ?: order.productName}"
+                                         loading="lazy">
+                                    <i th:unless="${order.productImage != null and !#strings.isEmpty(order.productImage)}"
+                                       class="fas fa-box-open" aria-hidden="true"></i>
+                                </div>
+
+                                <div class="order-product__meta">
+                                    <div class="order-product__title">
+                                        <strong th:text="${order.productDisplayName ?: order.productName ?: '상품명 없음'}">상품명</strong>
+                                    </div>
+                                    <p th:text="${order.optionSummary ?: '옵션 정보 없음'}">옵션 정보 없음</p>
+                                    <div class="order-product__price-row">
+                                        <em class="order-product__price"
+                                            th:text="${order.finalTotalPrice != null ? #numbers.formatInteger(order.finalTotalPrice, 0, 'COMMA') + '원' : '-'}">0원</em>
+                                        <span th:text="${(order.quantity ?: 0) + '개'}">0개</span>
+                                    </div>
+                                    <div class="order-product__meta-actions">
+                                        <button class="btn-ghost order-actions__btn" type="button" data-open-quote-detail>견적서상세</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="order-detail-card__actions">
+                        <a class="btn-ghost order-actions__btn"
+                           th:href="@{/mypage/delivery(ordermentId=${order.orderId}, role='BUY')}">배송 조회</a>
+
+                        <div class="return-request-menu"
+                             data-return-request-menu
+                             th:with="refundableDeliveries=${deliveries != null ? deliveries.?[statusCode != null and statusCode.name() == 'DELIVERED' and confirmedAt == null] : null}">
+                            <button class="btn-ghost order-actions__btn return-request-menu__summary"
+                                    type="button"
+                                    data-return-request-toggle
+                                    aria-expanded="false">
+                                교환, 반품 신청
+                            </button>
+                            <div class="return-request-menu__panel" data-return-request-panel aria-hidden="true">
+                                <p class="return-request-menu__title">무엇을 환불하시겠습니까?</p>
+                                <div class="return-request-menu__list"
+                                     th:if="${refundableDeliveries != null and !#lists.isEmpty(refundableDeliveries)}">
+                                    <div class="return-request-menu__item"
+                                         th:each="delivery : ${refundableDeliveries}">
+                                        <div>
+                                            <p class="return-request-menu__name"
+                                               th:text="${'배송지 ' + (delivery.seq ?: '-') + '번'}">배송지 1번</p>
+                                            <p class="return-request-menu__meta"
+                                               th:text="${delivery.receiveAddress ?: '배송지 정보 없음'}">배송지 정보 없음</p>
+                                            <p class="return-request-menu__meta"
+                                               th:text="${delivery.statusCode != null ? delivery.statusCode.name() : '-'}">배송 상태</p>
+                                        </div>
+                                        <a class="return-request-menu__link"
+                                           th:href="@{/mypage/delivery/detail(deliveryId=${delivery.deliveryId})}">
+                                            상세보기
+                                        </a>
+                                    </div>
+                                </div>
+                                <p class="return-request-menu__empty"
+                                   th:if="${refundableDeliveries == null or #lists.isEmpty(refundableDeliveries)}">
+                                    환불 신청 가능한 배송 정보가 없습니다.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="order-inquiry-menu" data-order-inquiry-menu>
+                            <div class="order-inquiry-menu__panel" data-order-inquiry-panel aria-hidden="true">
+                                <a class="order-inquiry-menu__link" th:href="@{/mypage/chat/buyer}">
+                                    <span>1대1채팅</span>
+                                    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                                </a>
+                                <a class="order-inquiry-menu__link" th:href="@{/cs/qna/write}">
+                                    <span>1대1문의</span>
+                                    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                                </a>
+                            </div>
+                            <button class="btn-ghost order-actions__btn" type="button"
+                                    data-order-inquiry-toggle
+                                    aria-expanded="false">
+                                제품 문의
+                            </button>
+                        </div>
+                    </div>
+                    <div class="order-detail-card__actions" data-quote-secondary></div>
+                </div>
+            </section>
+
+            <section class="panel order-info-panel">
+                <div class="order-info-panel__head">
+                    <h2 class="panel__title">받는사람 정보</h2>
+                </div>
+
+                <div class="order-info-grid">
+                    <div class="order-info-delivery"
+                         th:if="${deliveries != null and !#lists.isEmpty(deliveries)}"
+                         th:each="delivery : ${deliveries}">
+                        <div class="order-info-row order-info-row--wide">
+                            <span>배송지</span>
+                            <div class="order-info-row__value">
+                                <strong th:text="${delivery.seq != null ? '배송지 ' + delivery.seq : '-'}">배송지 1</strong>
+                                <a class="order-info-row__link"
+                                   th:href="@{/mypage/delivery/detail(deliveryId=${delivery.deliveryId})}">
+                                    배송상세보기
+                                </a>
+                            </div>
+                        </div>
+                        <div class="order-info-row">
+                            <span>받는사람</span>
+                            <strong th:text="${delivery.receiverName ?: '-'}">-</strong>
+                        </div>
+                        <div class="order-info-row order-info-row--wide">
+                            <span>받는주소</span>
+                            <strong th:text="${delivery.receiveAddress ?: '배송지 정보 없음'}">배송지 정보 없음</strong>
+                        </div>
+                        <div class="order-info-row order-info-row--wide">
+                            <span>배송요청사항</span>
+                            <strong th:text="${delivery.deliveryMemo ?: '요청사항 없음'}">요청사항 없음</strong>
+                        </div>
+                    </div>
+                    <div class="order-info-row order-info-row--wide"
+                         th:if="${deliveries == null or #lists.isEmpty(deliveries)}">
+                        <span>배송지 정보</span>
+                        <strong>배송지 정보 없음</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel order-info-panel">
+                <div class="order-info-panel__head">
+                    <h2 class="panel__title">결제 정보</h2>
+                </div>
+
+                <div class="payment-summary">
+                    <div class="payment-summary__left">
+                        <div class="payment-summary__row">
+                            <span>결제수단</span>
+                            <strong th:text="${payment != null and payment.paymentMethod != null ? payment.paymentMethod.name() : (order.paymentMethod != null ? order.paymentMethod.name() : '-')}">CARD</strong>
+                        </div>
+                        <div class="payment-summary__actions">
+                            <button class="btn-ghost payment-summary__btn"
+                                    type="button"
+                                    data-open-statement>
+                                결제 상세보기
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="payment-summary__right">
+                        <div class="payment-summary__row">
+                            <span>총 상품가격</span>
+                            <strong th:text="${payment.supplyPrice != null ? #numbers.formatInteger(payment.supplyPrice + (payment.salePrice != null ? payment.salePrice : 0), 0, 'COMMA') + '원' : '0원'}">0원</strong>
+                        </div>
+                        <div class="payment-summary__row">
+                            <span>부가세</span>
+                            <strong th:text="${payment.vat != null ? '+' + #numbers.formatInteger(payment.vat, 0, 'COMMA') + '원' : '0원'}">0원</strong>
+                        </div>
+                        <div class="payment-summary__row">
+                            <span>할인금액</span>
+                            <strong th:text="${payment.salePrice != null ? '-' + #numbers.formatInteger(payment.salePrice, 0, 'COMMA') + '원' : '0원'}">0원</strong>
+                        </div>
+
+                        <div class="payment-summary__row payment-summary__row--total">
+                            <span>총 결제금액</span>
+                            <strong th:text="${payment.paidAmount != null ? #numbers.formatInteger(payment.paidAmount, 0, 'COMMA') + '원' : '0원'}">0원</strong>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div id="buyerOrderQuoteModal" class="estimate-detail-modal estimate-detail-modal--readonly" aria-hidden="true">
+        <div class="estimate-detail-modal__dialog">
+            <div class="estimate-detail-modal-header">
+                <span class="estimate-detail-modal-header__title">온라인 견적서</span>
+                <button type="button" class="estimate-detail-modal-header__close" id="buyerOrderQuoteModalClose" aria-label="견적서 닫기">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="estimate-detail-container"
+                 th:replace="~{estimate/quote-form-fragments :: quoteContainer('boqm', false, false, false, 'boqmMultiDelivery', true, '', '', '')}">
+                <div class="estimate-title">
+                    <div class="estimate-title__spacer"></div>
+                    <h2 class="estimate-title__text">견적서</h2>
+                    <div class="estimate-title__brand">
+                        <i class="fas fa-building estimate-title__brand-icon"></i>
+                        <span class="estimate-title__brand-name">Goodee B2B</span>
+                    </div>
+                </div>
+
+                <div class="requester-wrapper">
+                    <div class="requester-table">
+                        <p class="requester-table__intro">아래와 같이 견적합니다.</p>
+                        <table>
+                            <tbody>
+                            <tr>
+                                <th>기업명</th>
+                                <td><input type="text" class="est-input" id="boqmCompany" readonly></td>
+                            </tr>
+                            <tr>
+                                <th>담당자명</th>
+                                <td><input type="text" class="est-input" id="boqmContact" readonly></td>
+                            </tr>
+                            <tr>
+                                <th>이메일</th>
+                                <td><input type="email" class="est-input" id="boqmEmail" readonly></td>
+                            </tr>
+                            <tr>
+                                <th>연락처</th>
+                                <td>
+                                    <div class="est-tel-row">
+                                        <input type="text" class="est-input est-input--tel" id="boqmTel1" readonly>
+                                        <span>-</span>
+                                        <input type="text" class="est-input est-input--tel" id="boqmTel2" readonly>
+                                        <span>-</span>
+                                        <input type="text" class="est-input est-input--tel" id="boqmTel3" readonly>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>견적일자</th>
+                                <td><span id="boqmDate"></span></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="requester-company-table">
+                        <div class="requester-company-table__stamp">직인<br>생략</div>
+                        <table>
+                            <tbody>
+                            <tr><th>상호명</th><td>(주)구디비투비</td></tr>
+                            <tr><th>대표자명</th><td>최정민</td></tr>
+                            <tr><th>업태</th><td>서비스업</td></tr>
+                            <tr><th>종목</th><td>소프트웨어 개발, 통신판매업 등</td></tr>
+                            <tr><th>소재지</th><td>서울시 금천구 가산디지털2로 95 3층 305호 (08505)</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="event-date-wrapper">
+                    <p class="event-date-wrapper__label">
+                        <span class="label-main">
+                            정확한 가격 견적을 위해 사용 예정일을 선택해주세요
+                            <span class="est-required">(필수)</span>
+                        </span>
+                        <span class="label-sub">견적 유효기간은 발행일로부터 7일입니다.</span>
+                    </p>
+                    <div class="event-date-wrapper__input">
+                        <i class="fas fa-calendar-alt"></i>
+                        <input type="date" id="boqmDeliveryDate" disabled>
+                    </div>
+                </div>
+
+                <div class="estimate-request-wrapper">
+                    <p class="estimate-request-wrapper__label">요구사항</p>
+                    <textarea class="estimate-request-textarea" id="boqmRequest" readonly></textarea>
+                </div>
+
+                <div class="estimate-text-group">
+                    <span class="estimate-text-group__label">최종 견적금액</span>
+                    <strong class="estimate-text-group__value" id="boqmTotalVal">0원</strong>
+                    <span class="estimate-text-group__note">(공급가액+부가세 포함)</span>
+                </div>
+
+                <table class="estimate-product-table">
+                    <thead>
+                    <tr>
+                        <th>품명</th>
+                        <th>수량</th>
+                        <th>단가</th>
+                        <th>공급가액</th>
+                        <th>부가세</th>
+                        <th>합계금액 (부가세포함)</th>
+                    </tr>
+                    </thead>
+                    <tbody id="boqmTableBody"></tbody>
+                    <tfoot>
+                    <tr id="boqmDiscountRow" hidden>
+                        <td colspan="5">할인가</td>
+                        <td class="tfoot-total" id="boqmFootDiscount">-0원</td>
+                    </tr>
+                    <tr>
+                        <td colspan="3">합계</td>
+                        <td id="boqmFootSupply">0원</td>
+                        <td id="boqmFootVat">0원</td>
+                        <td class="tfoot-total" id="boqmFootTotal">0원</td>
+                    </tr>
+                    </tfoot>
+                </table>
+
+                <div class="notify-header">
+                    <p class="notify-title">Goodee B2B 온라인 구매안내</p>
+                    <div class="notify-option">
+                        <span class="notify-option__text">분할 배송 여부</span>
+                        <span class="notify-option__required">(선택)</span>
+                        <label class="notify-option__check" for="boqmMultiDelivery">
+                            <input type="checkbox" id="boqmMultiDelivery" disabled>
+                            <span>요청</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="notification-box-container">
+                    <ul>
+                        <li>본 견적은 <span class="discount-rate" id="boqmDiscountRate">0%</span> 할인이 반영된 견적입니다.</li>
+                        <li>견적서 확인 후 문의사항은 고객센터 문의, 1:1 채팅을 이용해주세요.</li>
+                        <li>기본 배송 외에 추가 요청이 포함된 경우, 추가 비용이 발생하고 견적 금액에 반영될 수 있습니다.</li>
+                        <li>별도 제작 요청에 따라 견적 금액은 변경될 수 있습니다.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="button-group" aria-hidden="true">
+<!--                <button type="button" class="btn-est btn-est&#45;&#45;ghost" id="boqmEmailBtn" tabindex="-1">-->
+<!--                    <i class="fas fa-envelope"></i> 이메일 발송-->
+<!--                </button>-->
+                <button type="button" class="btn-est btn-est--ghost" id="boqmPdfBtn" tabindex="-1">
+                    <i class="fas fa-file-pdf"></i> PDF 다운로드
+                </button>
+<!--                <button type="button" class="btn-est btn-est&#45;&#45;ghost" id="boqmPrintBtn" tabindex="-1">-->
+<!--                    <i class="fas fa-print"></i> 인쇄-->
+<!--                </button>-->
+            </div>
+        </div>
+    </div>
+
+    <div class="statement-modal"
+         data-statement-modal
+         hidden
+         aria-hidden="true">
+        <div class="statement-modal__backdrop" data-close-statement></div>
+        <section class="statement-modal__dialog"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="statement-modal-title"
+                 tabindex="-1">
+            <div class="statement-modal__head">
+                <h2 id="statement-modal-title">거래명세서</h2>
+                <div class="statement-modal__actions">
+                    <button type="button" class="statement-modal__print" onclick="window.print()">출력</button>
+                    <button type="button"
+                            class="statement-modal__close"
+                            data-close-statement
+                            aria-label="닫기">
+                        <i class="fas fa-times" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="statement-sheet">
+                <div class="statement-summary">
+                    <div class="statement-summary__card">
+                        <span class="statement-summary__label">주문번호</span>
+                        <strong class="statement-summary__value"
+                                th:text="${order.orderId ?: '-'}">6100178448874</strong>
+                    </div>
+                    <div class="statement-summary__card">
+                        <span class="statement-summary__label">결제수단</span>
+                        <strong class="statement-summary__value"
+                                th:text="${payment != null and payment.paymentMethod != null ? payment.paymentMethod.name() : (order.paymentMethod != null ? order.paymentMethod.name() : '-')}">CARD</strong>
+                    </div>
+                    <div class="statement-summary__card">
+                        <span class="statement-summary__label">주문상태</span>
+                        <strong class="statement-summary__value" th:switch="${order.orderStatus}">
+                            <span th:case="'ORDER_APPROVED'">주문승인</span>
+                            <span th:case="'ORDER_DELIVERY'">배송 중</span>
+                            <span th:case="'ORDER_DELIVERY_COMPLETE'">배송 완료</span>
+                            <span th:case="'ORDER_REFUND'">환불</span>
+                            <span th:case="'ORDER_REFUND_CANCEL'">반품 반려</span>
+                            <span th:case="'ORDER_COMPLETE'">구매확정</span>
+                            <span th:case="'ORDER_REQUESTED'">주문 요청</span>
+                            <span th:case="'ORDER_MODIFIED'">주문 수정</span>
+                            <span th:case="'ORDER_RETURNED'">반려</span>
+                            <span th:case="*" th:text="${order.orderStatus ?: '-'}">-</span>
+                        </strong>
+
+                    </div>
+                </div>
+
+                <table class="statement-table">
+                    <thead>
+                    <tr>
+                        <th>거래일시</th>
+                        <th>상품명</th>
+                        <th>수량</th>
+                        <th>거래액</th>
+                        <th>비고</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td th:text="${payment != null and payment.createdAt != null ? #temporals.format(payment.createdAt, 'yyyy-MM-dd HH:mm') : (order.completedAt != null ? #temporals.format(order.completedAt, 'yyyy-MM-dd HH:mm') : '-')}">2026-04-08 19:50</td>
+                        <td>
+                            <span th:text="${order.productDisplayName ?: order.productName ?: '-'}">상품명</span>
+                            <span class="pd-info__badge"
+                                  th:if="${order.nation != null and order.nation != 'KR'}">
+                                <span class="pd-info__badge-icon" aria-hidden="true">✈️</span>
+                                <span class="pd-info__badge-text">수입상품</span>
+                            </span>
+                        </td>
+                        <td th:text="${(order.quantity ?: 0) + '개'}">1개</td>
+                        <td th:text="${payment != null and payment.supplyPrice != null ? #numbers.formatInteger(payment.supplyPrice + (payment.salePrice != null ? payment.salePrice : 0), 0, 'COMMA') + '원' : (order.supplyPrice != null ? #numbers.formatInteger(order.supplyPrice + (order.salePrice != null ? order.salePrice : 0), 0, 'COMMA') + '원' : '0원')}">0원</td>
+                        <td th:text="${order.optionSummary ?: '-'}">비고</td>
+                    </tr>
+                    </tbody>
+                </table>
+
+                <div class="statement-foot">
+                    <div class="statement-note">
+                        <div class="statement-note__head">
+                            <strong class="statement-note__title">거래 안내</strong>
+                            <label class="statement-delivery-select"
+                                   th:if="${deliveries != null and !#lists.isEmpty(deliveries)}">
+                                <span>배송지 선택</span>
+                                <select data-statement-delivery-select>
+                                    <option th:each="delivery, stat : ${deliveries}"
+                                            th:value="${stat.index}"
+                                            th:text="${delivery.seq != null ? '배송지 ' + delivery.seq : '배송지'}">
+                                        배송지 1
+                                    </option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="statement-note__rows">
+                            <div class="statement-note__group"
+                                 th:if="${deliveries != null and !#lists.isEmpty(deliveries)}"
+                                 th:each="delivery, stat : ${deliveries}"
+                                 th:data-statement-delivery-panel="${stat.index}"
+                                 th:classappend="${stat.index == 0} ? ' is-active' : ''">
+                                <div class="statement-note__row">
+                                    <span>배송지</span>
+                                    <strong th:text="${delivery.seq != null ? '배송지 ' + delivery.seq : '-'}">배송지 1</strong>
+                                </div>
+                                <div class="statement-note__row">
+                                    <span>받는분</span>
+                                    <strong th:text="${delivery.receiverName ?: '-'}">홍길동</strong>
+                                </div>
+                                <div class="statement-note__row">
+                                    <span>배송지 주소</span>
+                                    <strong th:text="${delivery.receiveAddress ?: '배송지 정보 없음'}">서울시 금천구 가산동</strong>
+                                </div>
+                                <div class="statement-note__row">
+                                    <span>배송메모</span>
+                                    <strong th:text="${delivery.deliveryMemo ?: '요청사항 없음'}">요청사항 없음</strong>
+                                </div>
+                            </div>
+                            <div class="statement-note__row"
+                                 th:if="${deliveries == null or #lists.isEmpty(deliveries)}">
+                                <span>배송지 정보</span>
+                                <strong>배송지 정보 없음</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="statement-total">
+                        <div class="statement-total__row">
+                            <span>총 거래액 합계</span>
+                            <strong th:text="${payment != null and payment.supplyPrice != null ? #numbers.formatInteger(payment.supplyPrice + (payment.salePrice != null ? payment.salePrice : 0), 0, 'COMMA') + '원' : (order.supplyPrice != null ? #numbers.formatInteger(order.supplyPrice + (order.salePrice != null ? order.salePrice : 0), 0, 'COMMA') + '원' : '0원')}">0원</strong>
+                        </div>
+                        <div class="statement-total__row">
+                            <span>부가세</span>
+                            <strong th:text="${payment != null and payment.vat != null ? '+' + #numbers.formatInteger(payment.vat, 0, 'COMMA') + '원' : (order.vat != null ? '+' + #numbers.formatInteger(order.vat, 0, 'COMMA') + '원' : '+0원')}">+0원</strong>
+                        </div>
+                        <div class="statement-total__row">
+                            <span>할인금액</span>
+                            <strong th:text="${payment != null and payment.salePrice != null ? '-' + #numbers.formatInteger(payment.salePrice, 0, 'COMMA') + '원' : (order.salePrice != null ? '-' + #numbers.formatInteger(order.salePrice, 0, 'COMMA') + '원' : '-0원')}">-0원</strong>
+                        </div>
+                        <div class="statement-total__row statement-total__row--grand">
+                            <span>실제 총 결제금액</span>
+                            <strong th:text="${payment != null and payment.paidAmount != null ? #numbers.formatInteger(payment.paidAmount, 0, 'COMMA') + '원' : (order.finalTotalPrice != null ? #numbers.formatInteger(order.finalTotalPrice, 0, 'COMMA') + '원' : '0원')}">0원</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

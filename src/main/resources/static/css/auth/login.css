@@ -1,0 +1,879 @@
+/* ==========================================================
+   login.css — TradeHub Supply 로그인 페이지
+   네임스페이스: .login-*
+   ========================================================== */
+
+/* ── 공통 :root 변수 (v3-common.css가 없는 환경을 위해 포함) ── */
+:root {
+  --p-ink:      #1c3d5a;
+  --p-blue:     #0070c0;
+  --p-blue-dk:  #005da0;
+  --p-teal:     #00875a;
+  --p-amber:    #b45309;
+  --p-sky:      #0284c7;
+  --p-purple:   #6d28d9;
+  --p-green:    #15803d;
+  --p-red:      #c0392b;
+  --p-text:     #1e2a38;
+  --p-sub:      #4a5568;
+  --p-muted:    #8a95a3;
+  --p-bg:       #f4f5f8;
+  --p-white:    #ffffff;
+  --p-surface:  #eef0f4;
+  --p-border:   #dce0e8;
+  --p-border-h: #c5cad4;
+  --ff: 'Apple SD Gothic Neo', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+  --s-xs: 0 1px 3px rgba(28,61,90,0.06);
+  --s-sm: 0 2px 8px rgba(28,61,90,0.08);
+  --s-md: 0 6px 20px rgba(28,61,90,0.11);
+  --r3:  3px;
+  --r5:  5px;
+  --r7:  7px;
+  --r10: 10px;
+  --pill: 999px;
+  --t:   all 0.18s ease;
+  --gh-h:  68px;
+  --cat-h: 44px;
+}
+
+/* ── 리셋 & 기본 ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--ff); color: var(--p-text); background: var(--p-bg); }
+a { text-decoration: none; color: inherit; }
+button { font-family: var(--ff); }
+
+/* ────────────────────────────────────────────
+   글로벌 헤더 (gh)
+   ──────────────────────────────────────────── */
+.gh {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--gh-h);
+  background: var(--p-ink);
+  box-shadow: var(--s-sm);
+}
+.gh__wrap {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.gh__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+.gh__brand-name {
+  font-size: 17px;
+  font-weight: 400;
+  color: rgba(255,255,255,0.85);
+  letter-spacing: -0.2px;
+}
+.gh__brand-name strong {
+  font-weight: 800;
+  color: #fff;
+}
+.gh__search {
+  flex: 1;
+  max-width: 560px;
+}
+.gh__search-box {
+  display: flex;
+  align-items: center;
+  background: rgba(255,255,255,0.1);
+  border: 1.5px solid rgba(255,255,255,0.18);
+  border-radius: var(--r5);
+  height: 40px;
+  overflow: hidden;
+  transition: var(--t);
+}
+.gh__search-box:focus-within {
+  background: rgba(255,255,255,0.15);
+  border-color: rgba(255,255,255,0.4);
+}
+.gh__search-submit {
+  width: 40px;
+  height: 40px;
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.7);
+  cursor: pointer;
+  font-size: 14px;
+  flex-shrink: 0;
+  transition: var(--t);
+}
+.gh__search-submit:hover { color: #fff; }
+.gh__search-input {
+  flex: 1;
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 13.5px;
+  font-family: var(--ff);
+  outline: none;
+  min-width: 0;
+}
+.gh__search-input::placeholder { color: rgba(255,255,255,0.45); }
+.gh__search-divider {
+  width: 1px;
+  height: 20px;
+  background: rgba(255,255,255,0.2);
+  flex-shrink: 0;
+}
+.gh__search-select {
+  height: 40px;
+  border: none;
+  background: none;
+  color: rgba(255,255,255,0.75);
+  font-size: 12.5px;
+  font-family: var(--ff);
+  padding: 0 12px;
+  cursor: pointer;
+  outline: none;
+  flex-shrink: 0;
+}
+.gh__search-select option { background: var(--p-ink); color: #fff; }
+
+.gh__util {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.gh__util-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 10px;
+  border-radius: var(--r5);
+  color: rgba(255,255,255,0.75);
+  font-size: 11px;
+  font-weight: 500;
+  transition: var(--t);
+  position: relative;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.gh__util-btn:hover,
+.gh__util-btn.is-active { color: #fff; background: rgba(255,255,255,0.1); }
+.gh__util-btn i { font-size: 16px; }
+.gh__cart-badge {
+  position: absolute;
+  top: 4px; right: 6px;
+  background: #e74c3c;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  font-style: normal;
+  min-width: 16px;
+  height: 16px;
+  border-radius: var(--pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+}
+
+/* ────────────────────────────────────────────
+   카테고리 스트립 (cat-strip)
+   ──────────────────────────────────────────── */
+.cat-strip {
+  height: var(--cat-h);
+  background: var(--p-white);
+  border-bottom: 1px solid var(--p-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.cat-strip::-webkit-scrollbar { display: none; }
+.cat-strip__wrap {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.cat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 14px;
+  height: 30px;
+  border-radius: var(--pill);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--p-sub);
+  background: var(--p-surface);
+  white-space: nowrap;
+  transition: var(--t);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.cat-chip:hover { background: var(--p-blue); color: var(--p-white); }
+.cat-chip--accent { color: var(--p-teal); }
+.cat-chip--accent:hover { background: var(--p-teal); color: var(--p-white); }
+
+/* ────────────────────────────────────────────
+   공통 버튼
+   ──────────────────────────────────────────── */
+.btn-primary {
+  background: var(--p-blue);
+  color: var(--p-white);
+  height: 40px; padding: 0 22px;
+  border-radius: var(--r3);
+  font-size: 14px; font-weight: 700;
+  border: none; cursor: pointer;
+  transition: var(--t);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-primary:hover { background: var(--p-blue-dk); }
+.btn-primary:disabled {
+  background: var(--p-border-h);
+  cursor: not-allowed;
+}
+
+/* ────────────────────────────────────────────
+   브레드크럼
+   ──────────────────────────────────────────── */
+.breadcrumb { margin-bottom: 20px; }
+.breadcrumb__list {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  font-size: 13px;
+  color: var(--p-muted);
+}
+.breadcrumb__list li + li::before {
+  content: '/';
+  color: var(--p-border-h);
+  margin-right: 6px;
+}
+.breadcrumb__list a { color: var(--p-sub); transition: var(--t); }
+.breadcrumb__list a:hover { color: var(--p-blue); }
+.breadcrumb__list [aria-current] { color: var(--p-text); font-weight: 600; }
+
+/* ────────────────────────────────────────────
+   공통 폼 필드
+   ──────────────────────────────────────────── */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field__label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--p-sub);
+}
+.field__input {
+  height: 46px;
+  border: 1.5px solid var(--p-border-h);
+  border-radius: var(--r5);
+  padding: 0 14px;
+  font-size: 14px;
+  font-family: var(--ff);
+  color: var(--p-text);
+  background: var(--p-white);
+  outline: none;
+  transition: var(--t);
+  width: 100%;
+}
+.field__input:focus {
+  border-color: var(--p-blue);
+  box-shadow: 0 0 0 3px rgba(0,112,192,0.10);
+}
+.field__input.is-error {
+  border-color: var(--p-red);
+  box-shadow: 0 0 0 3px rgba(192,57,43,0.08);
+}
+.field__hint { font-size: 12px; color: var(--p-muted); }
+.field__error { font-size: 12px; color: var(--p-red); min-height: 16px; }
+
+/* 아이콘 내장 입력 필드 */
+.field__input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.field__icon {
+  position: absolute;
+  left: 14px;
+  color: var(--p-muted);
+  font-size: 14px;
+  pointer-events: none;
+  z-index: 1;
+}
+.field__input--icon {
+  padding-left: 40px;
+}
+.field__input--pw {
+  padding-right: 44px;
+}
+.field__pw-toggle {
+  position: absolute;
+  right: 12px;
+  background: none;
+  border: none;
+  color: var(--p-muted);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 4px;
+  transition: var(--t);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.field__pw-toggle:hover { color: var(--p-sub); }
+
+/* ────────────────────────────────────────────
+   로그인 레이아웃 (2컬럼)
+   ──────────────────────────────────────────── */
+.login-layout {
+  display: flex;
+  min-height: calc(100vh - var(--gh-h) - var(--cat-h));
+}
+
+/* ── 좌측 브랜드 패널 ── */
+.login-brand {
+  flex: 0 0 420px;
+  background: linear-gradient(150deg, var(--p-ink) 0%, #0a2640 60%, #0c3358 100%);
+  padding: 60px 48px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 배경 장식 */
+.login-brand::before {
+  content: '';
+  position: absolute;
+  top: -80px; right: -80px;
+  width: 280px; height: 280px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.04);
+}
+.login-brand::after {
+  content: '';
+  position: absolute;
+  bottom: -60px; left: -60px;
+  width: 220px; height: 220px;
+  border-radius: 50%;
+  background: rgba(77,166,232,0.08);
+}
+
+.login-brand__inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+
+.login-brand__logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 48px;
+}
+.login-brand__wordmark {
+  font-size: 20px;
+  font-weight: 400;
+  color: rgba(255,255,255,0.8);
+}
+.login-brand__wordmark strong {
+  font-weight: 800;
+  color: #fff;
+}
+
+.login-brand__headline {
+  font-size: 26px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.5px;
+  line-height: 1.3;
+  margin-bottom: 16px;
+}
+.login-brand__desc {
+  font-size: 14px;
+  color: rgba(255,255,255,0.65);
+  line-height: 1.75;
+  margin-bottom: 36px;
+}
+
+.login-brand__features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 48px;
+}
+.login-brand__features li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  color: rgba(255,255,255,0.75);
+}
+.login-brand__features li i {
+  color: #4da6e8;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.login-brand__stat-row {
+  display: flex;
+  gap: 0;
+  border-top: 1px solid rgba(255,255,255,0.12);
+  padding-top: 28px;
+}
+.login-brand__stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 16px;
+  border-right: 1px solid rgba(255,255,255,0.1);
+}
+.login-brand__stat:first-child { padding-left: 0; }
+.login-brand__stat:last-child { border-right: none; }
+.login-brand__stat strong {
+  font-size: 20px;
+  font-weight: 800;
+  color: #4da6e8;
+  letter-spacing: -0.5px;
+}
+.login-brand__stat span {
+  font-size: 11.5px;
+  color: rgba(255,255,255,0.5);
+}
+
+/* ── 우측 폼 패널 ── */
+.login-form-panel {
+  flex: 1;
+  background: var(--p-bg);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 52px 40px 60px;
+  overflow-y: auto;
+}
+.login-form-wrap {
+  width: 100%;
+  max-width: 440px;
+}
+
+/* ── STEP 공통 ── */
+.login-step__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.login-step__title {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--p-text);
+  letter-spacing: -0.3px;
+  margin-bottom: 6px;
+}
+.login-step__sub {
+  font-size: 13.5px;
+  color: var(--p-muted);
+  line-height: 1.6;
+}
+.login-back-btn {
+  flex-shrink: 0;
+  width: 36px; height: 36px;
+  border-radius: var(--r5);
+  border: 1.5px solid var(--p-border-h);
+  background: var(--p-white);
+  color: var(--p-sub);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: var(--t);
+  margin-top: 2px;
+}
+.login-back-btn:hover { background: var(--p-surface); border-color: var(--p-blue); color: var(--p-blue); }
+
+/* ── 알림 메시지 ── */
+.login-alert[hidden] { display: none; }
+.login-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--r7);
+  font-size: 13.5px;
+  margin-bottom: 20px;
+}
+.login-alert i { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+.login-alert--error {
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+}
+.login-alert--info {
+  background: #dbeafe;
+  border: 1px solid #93c5fd;
+  color: #1e40af;
+}
+.login-alert--success {
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  color: #166534;
+}
+
+/* ── 로그인 폼 ── */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ── 저장 옵션 행 ── */
+.login-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.login-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+.login-check input[type="checkbox"] { display: none; }
+.login-check__box {
+  width: 16px; height: 16px;
+  border: 1.5px solid var(--p-border-h);
+  border-radius: var(--r3);
+  background: var(--p-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: var(--t);
+}
+.login-check input:checked ~ .login-check__box {
+  background: var(--p-blue);
+  border-color: var(--p-blue);
+}
+.login-check input:checked ~ .login-check__box::after {
+  content: '';
+  width: 8px; height: 5px;
+  border-left: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: rotate(-45deg) translate(1px, -1px);
+  display: block;
+}
+.login-check__label {
+  font-size: 13px;
+  color: var(--p-sub);
+}
+.login-options__links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.login-link {
+  font-size: 13px;
+  color: var(--p-sub);
+  transition: var(--t);
+}
+.login-link:hover { color: var(--p-blue); }
+.login-link-divider {
+  font-size: 12px;
+  color: var(--p-border-h);
+}
+
+/* ── 로그인 버튼 ── */
+.login-submit {
+  width: 100%;
+  height: 48px;
+  font-size: 15px;
+  border-radius: var(--r7);
+  margin-top: 4px;
+}
+.login-submit__spinner { font-size: 15px; }
+
+/* ── 구분선 ── */
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--p-muted);
+  font-size: 12px;
+  margin: 4px 0;
+}
+.login-divider::before,
+.login-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--p-border);
+}
+
+/* ── 소셜 로그인 ── */
+.login-social {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.login-social__btn {
+  width: 100%;
+  height: 46px;
+  border-radius: var(--r5);
+  border: none;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: var(--ff);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: var(--t);
+}
+.login-social__btn--kakao {
+  background: #fee500;
+  color: #191919;
+}
+.login-social__btn--kakao:hover { background: #f0d800; }
+.login-social__btn--naver {
+  background: #03c75a;
+  color: #fff;
+}
+.login-social__btn--naver:hover { background: #02b350; }
+.login-social__naver-n {
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+/* ── 회원가입 안내 ── */
+.login-signup-prompt {
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--p-muted);
+  margin-top: 24px;
+  line-height: 1.6;
+}
+.login-signup-link {
+  color: var(--p-blue);
+  font-weight: 700;
+  margin-left: 6px;
+  transition: var(--t);
+}
+.login-signup-link:hover { color: var(--p-blue-dk); text-decoration: underline; }
+.login-signup-link i { font-size: 11px; margin-left: 2px; }
+
+/* ────────────────────────────────────────────
+   MFA (2차 인증) 전용
+   ──────────────────────────────────────────── */
+.mfa-code-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mfa-code-input {
+  flex: 1;
+  height: 56px;
+  border: 2px solid var(--p-border-h);
+  border-radius: var(--r7);
+  padding: 0 20px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 10px;
+  text-align: center;
+  color: var(--p-text);
+  font-family: 'Courier New', monospace;
+  background: var(--p-white);
+  outline: none;
+  transition: var(--t);
+}
+.mfa-code-input:focus {
+  border-color: var(--p-blue);
+  box-shadow: 0 0 0 3px rgba(0,112,192,0.12);
+}
+.mfa-code-input.is-error {
+  border-color: var(--p-red);
+  box-shadow: 0 0 0 3px rgba(192,57,43,0.08);
+}
+.mfa-code-input::placeholder {
+  color: var(--p-border);
+  letter-spacing: 6px;
+}
+
+.mfa-timer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+  min-width: 60px;
+}
+.mfa-timer i {
+  font-size: 18px;
+  color: var(--p-muted);
+}
+.mfa-timer #mfaTimerDisplay {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--p-text);
+  font-variant-numeric: tabular-nums;
+}
+.mfa-timer.is-urgent i,
+.mfa-timer.is-urgent #mfaTimerDisplay { color: var(--p-red); }
+
+/* 재발송 */
+.mfa-resend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--p-surface);
+  font-size: 13px;
+}
+.mfa-resend__label { color: var(--p-muted); }
+.mfa-resend__btn {
+  background: none;
+  border: none;
+  color: var(--p-blue);
+  font-size: 13px;
+  font-weight: 700;
+  font-family: var(--ff);
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: var(--t);
+}
+.mfa-resend__btn:hover:not(:disabled) { text-decoration: underline; }
+.mfa-resend__btn:disabled { color: var(--p-muted); cursor: not-allowed; }
+.mfa-resend__cooldown { font-weight: 400; color: var(--p-muted); }
+
+/* ────────────────────────────────────────────
+   글로벌 푸터 (gf)
+   ──────────────────────────────────────────── */
+.gf {
+  background: var(--p-ink);
+  padding: 36px 0 28px;
+  margin-top: auto;
+}
+.gf__wrap {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.gf__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.gf__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 400;
+  color: rgba(255,255,255,0.7);
+}
+.gf__brand strong { font-weight: 800; color: #fff; }
+.gf__links {
+  display: flex;
+  gap: 20px;
+}
+.gf__links a {
+  font-size: 13px;
+  color: rgba(255,255,255,0.55);
+  transition: var(--t);
+}
+.gf__links a:hover { color: #fff; }
+.gf__bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.gf__corp, .gf__addr, .gf__copy {
+  font-size: 12px;
+  color: rgba(255,255,255,0.4);
+  line-height: 1.6;
+}
+
+/* ────────────────────────────────────────────
+   트랜지션 (스텝 전환)
+   ──────────────────────────────────────────── */
+.login-step {
+  animation: stepIn 0.22s ease;
+}
+@keyframes stepIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ────────────────────────────────────────────
+   반응형 — 태블릿 768px
+   ──────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .login-layout {
+    flex-direction: column;
+  }
+  .login-brand {
+    flex: none;
+    padding: 36px 28px;
+  }
+  .login-brand__stat-row { gap: 0; }
+  .login-brand__headline { font-size: 20px; }
+  .login-form-panel {
+    padding: 36px 20px 48px;
+  }
+  .gh__search { display: none; }
+  .gh__util-btn span { display: none; }
+  .gh__util { gap: 0; }
+}
+
+/* ────────────────────────────────────────────
+   반응형 — 모바일 480px
+   ──────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .login-brand { display: none; }
+  .login-form-panel {
+    padding: 24px 16px 40px;
+  }
+  .login-form-wrap {
+    max-width: 100%;
+  }
+  .login-options {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .mfa-code-input {
+    font-size: 22px;
+    letter-spacing: 6px;
+  }
+  .gf__top { flex-direction: column; gap: 16px; align-items: flex-start; }
+  .gf__links { flex-wrap: wrap; gap: 12px; }
+}

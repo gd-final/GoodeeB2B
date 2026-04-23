@@ -1,0 +1,35 @@
+package com.goodee.b2b.utils.scheduler;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ScheduleRecord {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne
+    @JoinColumn(name = "schedule_id")
+    private ScheduleManage schedule;
+
+    // 실행 이력
+    private String scheduleStatus;
+    private int retryCount;
+    private LocalDateTime lastFireAt;
+    private LocalDateTime nextRetryAt;
+    private String errorMessage;
+
+}

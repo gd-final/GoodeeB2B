@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+  <title>1:1 채팅 문의 - Goodee B2B</title>
+
+  <th:block th:fragment="extraHead">
+    <link rel="stylesheet" th:href="@{/css/fragments/mypage-sidebar.css}">
+    <link rel="stylesheet" th:href="@{/css/my/chat.css}">
+    <script th:inline="javascript">
+      window.__chatList = [[${chatList}]];
+      window.__roleType = [[${roleType}]];
+    </script>
+    <script th:src="@{/js/fragments/mypage-sidebar.js}" defer></script>
+    <script th:src="@{/js/my/chat.js}" defer></script>
+  </th:block>
+</head>
+<body>
+<main class="page-content">
+
+  <nav class="breadcrumb" aria-label="현재 위치">
+    <ol class="breadcrumb__list">
+      <li><a href="/" th:href="@{/}">홈</a></li>
+      <li><a href="/my" th:href="@{/my}">마이페이지</a></li>
+      <li aria-current="page">1:1 채팅 문의</li>
+    </ol>
+  </nav>
+
+  <div class="mp-layout">
+
+    <!-- 사이드바 -->
+    <div th:replace="~{fragments/mypage-sidebar :: mypageSidebar}"></div>
+
+    <!-- 우측 본문: 채팅 레이아웃 -->
+    <div class="mp-body chat-page-body">
+
+      <div class="page-title-row">
+        <h1 class="page-title">1:1 채팅 문의</h1>
+        <p class="page-title-sub">판매자·구매자와 실시간으로 소통하세요.</p>
+      </div>
+
+      <!-- ════ 채팅 메인 컨테이너 ════ -->
+      <div class="chat-container">
+
+        <!-- ── 왼쪽: 현재 채팅방 영역 ── -->
+        <section class="chat-main" id="chatMain" aria-label="채팅방">
+
+          <!-- 채팅방 미선택 상태 -->
+          <div class="chat-empty-state" id="chatEmptyState">
+            <div class="chat-empty-state__icon">
+              <i class="fas fa-comments" aria-hidden="true"></i>
+            </div>
+            <p class="chat-empty-state__title">선택된 채팅방이 없습니다.</p>
+            <p class="chat-empty-state__desc">오른쪽 목록에서 채팅방을 더블클릭하여 입장하세요.</p>
+          </div>
+
+          <!-- 채팅방 활성 상태 (JS로 토글) -->
+          <div class="chat-room" id="chatRoom" hidden>
+
+            <!-- 채팅방 헤더 (shadow 커버) -->
+            <div class="chat-room__header" id="chatRoomHeader">
+              <div class="chat-room__header-info">
+                <div class="chat-room__product-thumb" id="chatRoomThumb">
+                  <i class="fas fa-box" aria-hidden="true"></i>
+                </div>
+                <div>
+                  <p class="chat-room__product-name" id="chatRoomProductName">상품명</p>
+                  <p class="chat-room__partner" id="chatRoomPartner">상대방</p>
+                </div>
+              </div>
+              <div class="chat-room__header-actions">
+                <!-- 채팅 종료 버튼 (종료된 채팅방에서는 숨김) -->
+                <button type="button" class="chat-btn chat-btn--danger" id="chatEndBtn">
+                  <i class="fas fa-times-circle" aria-hidden="true"></i> 채팅 종료
+                </button>
+                <button type="button" class="chat-btn chat-btn--ghost" id="chatReportBtn">
+                  <i class="fas fa-flag" aria-hidden="true"></i> 신고하기
+                </button>
+              </div>
+            </div>
+
+            <!-- 채팅 메시지 영역 -->
+            <div class="chat-room__messages" id="chatMessages" aria-live="polite" aria-label="채팅 메시지">
+              <!-- JS로 동적 렌더링 -->
+            </div>
+
+            <!-- 종료된 채팅방 안내 배너 -->
+            <div class="chat-room__closed-banner" id="chatClosedBanner" hidden>
+              <i class="fas fa-lock" aria-hidden="true"></i>
+              <span>종료된 채팅방입니다. 채팅 기록은 계속 조회할 수 있습니다.</span>
+            </div>
+
+            <!-- 채팅 입력 영역 -->
+            <div class="chat-room__composer" id="chatComposer">
+              <input
+                      type="text"
+                      class="chat-room__input"
+                      id="chatInput"
+                      placeholder="메시지를 입력하세요..."
+                      aria-label="메시지 입력"
+                      autocomplete="off"
+              >
+              <button type="button" class="chat-room__send" id="chatSendBtn" aria-label="전송">
+                <i class="fas fa-paper-plane" aria-hidden="true"></i>
+              </button>
+            </div>
+
+          </div><!-- /#chatRoom -->
+
+        </section><!-- /.chat-main -->
+
+        <!-- ── 오른쪽: 채팅방 리스트 ── -->
+        <aside class="chat-list-panel" aria-label="채팅방 목록">
+          <div class="chat-list-panel__head">
+            <span class="chat-list-panel__title">채팅방 목록</span>
+            <span class="chat-list-panel__count" id="chatListCount">0개</span>
+          </div>
+          <div class="chat-list-panel__new">
+            <button type="button" class="chat-btn chat-btn--new" id="chatNewBtn">
+              <i class="fas fa-plus-circle" aria-hidden="true"></i> 1:1 문의하기
+            </button>
+          </div>
+          <ul class="chat-list" id="chatList" role="list">
+            <!-- JS로 동적 렌더링 -->
+          </ul>
+          <div class="chat-list-panel__empty" id="chatListEmpty" hidden>
+            <p>참여 중인 채팅방이 없습니다.</p>
+          </div>
+        </aside><!-- /.chat-list-panel -->
+
+      </div><!-- /.chat-container -->
+
+    </div><!-- /.mp-body -->
+
+  </div><!-- /.mp-layout -->
+
+
+  <!-- ═══════════════════════════════════════════
+       채팅 종료 확인 모달
+       ═══════════════════════════════════════════ -->
+  <div class="mp-modal-backdrop" id="chatEndModal" hidden role="dialog" aria-modal="true" aria-labelledby="chatEndModalTitle">
+    <div class="mp-modal">
+      <div class="mp-modal__head">
+        <strong class="mp-modal__title" id="chatEndModalTitle">채팅 종료</strong>
+        <button type="button" class="mp-modal__close" id="chatEndModalClose" aria-label="모달 닫기">
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="mp-modal__body">
+        <div class="modal-warn-icon"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i></div>
+        <p class="mp-modal__msg">
+          채팅을 종료하면 이후 해당 채팅방에서<br>
+          <strong>재 소통이 불가능</strong>합니다.<br>
+          <span style="font-size:12.5px; color: var(--p-muted);">종료된 채팅방의 기록은 계속 조회할 수 있습니다.</span>
+        </p>
+      </div>
+      <div class="mp-modal__foot">
+        <button type="button" class="btn-danger" id="chatEndModalConfirm">종료하기</button>
+        <button type="button" class="btn-ghost" id="chatEndModalCancel">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       신고하기 모달
+       ═══════════════════════════════════════════ -->
+  <div class="mp-modal-backdrop" id="chatReportModal" hidden role="dialog" aria-modal="true" aria-labelledby="chatReportModalTitle">
+    <div class="mp-modal mp-modal--wide">
+      <div class="mp-modal__head">
+        <strong class="mp-modal__title" id="chatReportModalTitle">신고하기</strong>
+        <button type="button" class="mp-modal__close" id="chatReportModalClose" aria-label="모달 닫기">
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="mp-modal__body">
+        <!-- 고정 경고 문구 -->
+        <div class="modal-report-warning">
+          <i class="fas fa-shield-alt" aria-hidden="true"></i>
+          <p>신고가 접수되면 관리자가 모든 채팅 내용을 확인할 수 있습니다. 관리자가 부적절한 신고라고 판단할 경우 신고자에게 불이익이 있을 수 있습니다.</p>
+        </div>
+        <!-- 신고 유형 -->
+        <div class="field" style="margin-top: 16px;">
+          <label class="field__label" for="reportType">신고 유형</label>
+          <select id="reportType" class="field__select">
+            <option value="">신고 유형을 선택하세요</option>
+            <option value="FRAUD">사기/허위 거래</option>
+            <option value="ABUSE">욕설/비방</option>
+            <option value="SPAM">스팸/광고</option>
+            <option value="PERSONAL_INFO">개인정보 요구</option>
+            <option value="ETC">기타</option>
+          </select>
+        </div>
+        <!-- 상세 내용 -->
+        <div class="field" style="margin-top: 12px;">
+          <label class="field__label" for="reportContent">상세 내용</label>
+          <textarea
+                  id="reportContent"
+                  class="field__textarea"
+                  rows="4"
+                  placeholder="신고 사유를 상세히 입력해주세요."
+          ></textarea>
+        </div>
+      </div>
+      <div class="mp-modal__foot">
+        <button type="button" class="btn-danger" id="chatReportModalConfirm">신고하기</button>
+        <button type="button" class="btn-ghost" id="chatReportModalCancel">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       1:1 문의하기 모달
+       ═══════════════════════════════════════ -->
+  <div class="mp-modal-backdrop" id="chatNewModal" hidden role="dialog" aria-modal="true" aria-labelledby="chatNewModalTitle">
+    <div class="mp-modal mp-modal--wide">
+      <div class="mp-modal__head">
+        <strong class="mp-modal__title" id="chatNewModalTitle">1:1 문의하기</strong>
+        <button type="button" class="mp-modal__close" id="chatNewModalClose" aria-label="모달 닫기">
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- Step 2a: 관리자 문의 — 상담 카테고리 -->
+      <div class="mp-modal__body" id="chatNewStep2Inquiry">
+        <p class="chat-new-modal__step-title"><i class="fas fa-headset" aria-hidden="true"></i> 관리자 문의</p>
+        <div class="field" style="margin-top: 16px;">
+          <label class="field__label" for="inquiryCategory">상담 카테고리</label>
+          <select id="inquiryCategory" class="field__select">
+            <option value="">카테고리를 선택하세요</option>
+            <option th:each="report : ${inquiryTypes}"
+                    th:value="${report.name()}"
+                    th:text="${report.description}"></option>
+          </select>
+        </div>
+        <div class="field" style="margin-top: 12px;">
+          <label class="field__label" for="inquiryInitMessage">첫 메시지 <span style="font-weight:400; color:var(--p-muted);">(선택)</span></label>
+          <textarea id="inquiryInitMessage" class="field__textarea" rows="3" placeholder="문의하실 내용을 간략히 입력해주세요."></textarea>
+        </div>
+      </div>
+
+      <!-- Step 2b: 상품 채팅 — 상품/주문 선택 -->
+      <div class="mp-modal__body" id="chatNewStep2Product">
+        <p class="chat-new-modal__step-title"><i class="fas fa-box-open" aria-hidden="true"></i> 상품 채팅</p>
+
+        <!-- 구매자용 -->
+        <div id="chatNewProductBuyer">
+          <div class="field" style="margin-top: 16px;">
+            <label class="field__label" for="buyerProductSelect">구매 상품 선택</label>
+            <select id="buyerProductSelect" class="field__select">
+              <option value="">불러오는 중...</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 판매자용 -->
+        <div id="chatNewProductSeller" hidden>
+          <div class="field" style="margin-top: 16px;">
+            <label class="field__label" for="sellerOrderSelect">주문 확정 건 선택</label>
+            <select id="sellerOrderSelect" class="field__select">
+              <option value="">불러오는 중...</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="mp-modal__foot">
+        <button type="button" class="btn-primary" id="chatNewConfirm">문의 시작하기</button>
+        <button type="button" class="btn-ghost" id="chatNewModalCancel2">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 채팅방 리스트 아이템 '...' 미니 팝업 (JS로 위치 제어) -->
+  <div class="chat-item-popup" id="chatItemPopup" hidden role="menu">
+    <button type="button" class="chat-item-popup__btn" id="chatItemOrderBtn" role="menuitem">
+      <i class="fas fa-receipt" aria-hidden="true"></i> 주문 내역 보기
+    </button>
+  </div>
+
+</main>
+</body>
+</html>

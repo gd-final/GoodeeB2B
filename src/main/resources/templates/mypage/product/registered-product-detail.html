@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ko"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{fragments/mypage-sidebar :: mypageSidebar})}">
+<head>
+
+    <title>상품 상세</title>
+
+    <th:block th:fragment="extraHead">
+        <link rel="stylesheet" href="/css/admin-common.css"/>
+        <link rel="stylesheet" href="/css/product/my-product-register.css"/>
+        <link rel="stylesheet" href="/css/product/my-product-detail.css"/>
+
+        <link rel="stylesheet" href="/css/fragments/mypage-sidebar.css"/>
+        <script src="/js/fragments/mypage-sidebar.js"></script>
+
+
+        <script th:inline="javascript">
+            /*<![CDATA[*/
+            window.PRODUCT_OPTION_GROUPS = /*[[${product.optionGroups}]]*/ [];
+            window.PRODUCT_OPTIONS       = /*[[${product.options}]]*/ [];
+            window.PRODUCT_HISTORIES     = /*[[${product.histories}]]*/ [];
+            /*]]>*/
+        </script>
+        <script src="/js/product/seller-product-detail.js"></script>
+    </th:block>
+
+</head>
+<body>
+<main>
+
+    <section class="mypage-content">
+
+        <div class="page-hd">
+            <div>
+                <h2 class="page-hd__title" th:text="${product.displayName}">상품명</h2>
+                <p class="page-hd__sub">
+                    등록일: <span th:text="${#temporals.format(product.created, 'yyyy-MM-dd HH:mm')}">-</span>
+                    &nbsp;·&nbsp;
+                    최종 수정: <span
+                        th:text="${product.updated != null ? #temporals.format(product.updated, 'yyyy-MM-dd HH:mm') : '-'}">-</span>
+                </p>
+            </div>
+            <div class="page-hd__right">
+                <a th:href="@{/mypage/products}" class="btn-ghost">
+                    <i class="fas fa-list"></i> 목록
+                </a>
+            </div>
+        </div>
+
+        <div th:if="${message}" class="flash-msg flash-msg--success" role="alert">
+            <i class="fas fa-check-circle"></i>
+            <span th:text="${message}"></span>
+        </div>
+        <div th:if="${errorMessage}" class="flash-msg flash-msg--error" role="alert">
+            <i class="fas fa-exclamation-circle"></i>
+            <span th:text="${errorMessage}"></span>
+        </div>
+
+        <!-- SECTION 1: 기본 정보 -->
+        <section class="preg-section">
+            <div class="preg-section__head">
+                <h3 class="preg-section__title"><span class="preg-section__num">1</span> 기본 정보</h3>
+            </div>
+            <div class="info-layout-a">
+
+                <!-- 메인 이미지 -->
+                <div class="info-layout-a__img"
+                     th:if="${product.mainImgs != null and !#lists.isEmpty(product.mainImgs)}">
+                    <img th:src="@{|/upload${product.mainImgs[0].filePath}|}"
+                         th:alt="${product.displayName}"
+                         class="product-main-img"
+                         onclick="openGalleryAt('main', 0)"/>
+                </div>
+                <div class="info-layout-a__img info-layout-a__img--empty"
+                     th:unless="${product.mainImgs != null and !#lists.isEmpty(product.mainImgs)}">
+                    <i class="fas fa-image" style="font-size:32px; color:var(--p-border-h);"></i>
+                </div>
+
+                <!-- 2열 그리드 -->
+                <div class="info-grid-2col">
+
+                    <!-- 상태 (full width) -->
+                    <div class="info-cell info-cell--full">
+                        <div class="info-cell__label">상태</div>
+                        <div class="info-cell__value">
+            <span th:with="st=${product.productStatus}"
+                  th:classappend="${st.name() == 'PENDING'}         ? 'status-badge--pending'        :
+                                  (${st.name() == 'SALE'}           ? 'status-badge--sale'            :
+                                  (${st.name() == 'SUSPENDED'}      ? 'status-badge--suspended'       :
+                                  (${st.name() == 'FORCE_SUSPENDED'}? 'status-badge--force-suspended' :
+                                  (${st.name() == 'REJECTED'}       ? 'status-badge--rejected'        :
+                                                                       'status-badge--deleted'))))"
+                  class="status-badge">
+              <i th:classappend="${st.name() == 'SALE'} ? 'fas fa-check-circle' :
+                                 (${st.name() == 'PENDING'} ? 'fas fa-clock' :
+                                 (${st.name() == 'REJECTED'} ? 'fas fa-times-circle' :
+                                  'fas fa-pause-circle'))" class="fas"></i>
+              <span th:switch="${product.productStatus.name()}">
+                <span th:case="'PENDING'">승인 대기</span>
+                <span th:case="'SALE'">판매중</span>
+                <span th:case="'SUSPENDED'">판매 중지</span>
+                <span th:case="'FORCE_SUSPENDED'">강제 중지</span>
+                <span th:case="'REJECTED'">반려</span>
+                <span th:case="'DELETED'">삭제됨</span>
+                <span th:case="*" th:text="${product.productStatus.name()}"></span>
+              </span>
+            </span>
+                        </div>
+                    </div>
+
+                    <div class="info-cell">
+                        <div class="info-cell__label">상품명</div>
+                        <div class="info-cell__value" th:text="${product.displayName}">-</div>
+                    </div>
+
+                    <div class="info-cell">
+                        <div class="info-cell__label">카테고리</div>
+                        <div class="info-cell__value" th:text="${product.categoryName}">-</div>
+                    </div>
+
+                    <div class="info-cell">
+                        <div class="info-cell__label">판매가</div>
+                        <div class="info-cell__value">
+                            <strong th:text="${#numbers.formatInteger(product.price, 0, 'COMMA') + ' 원'}">-</strong>
+                        </div>
+                    </div>
+
+                    <div class="info-cell">
+                        <div class="info-cell__label">제조지</div>
+                        <div class="info-cell__value">
+            <span th:switch="${product.nation}">
+              <span th:case="'KR'">한국</span>
+              <span th:case="'CN'">중국</span>
+              <span th:case="*" th:text="${product.nation}">-</span>
+            </span>
+                        </div>
+                    </div>
+
+                    <div class="info-cell">
+                        <div class="info-cell__label">MOQ</div>
+                        <div class="info-cell__value" th:text="${product.moq + ' 개'}">-</div>
+                    </div>
+
+                    <div class="info-cell">
+                        <div class="info-cell__label">판매 건수</div>
+                        <div class="info-cell__value" th:text="${product.salesCount != null ? product.salesCount : 0}">
+                            0
+                        </div>
+                    </div>
+
+                    <div class="info-cell">
+                        <div class="info-cell__label">광고 신청</div>
+                        <div class="info-cell__value">
+                            <span th:if="${product.isAd}" class="use-badge--on"><i
+                                    class="fas fa-check-circle"></i> 신청</span>
+                            <span th:unless="${product.isAd}" class="use-badge--off"><i class="fas fa-times-circle"></i> 미신청</span>
+                        </div>
+                    </div>
+
+                    <div class="info-cell">
+                        <div class="info-cell__label">노출 등급</div>
+                        <div class="info-cell__value">
+            <span th:switch="${product.level}">
+              <span th:case="1" class="level-badge--recommend"><i class="fas fa-star"></i> 추천</span>
+              <span th:case="2" class="level-badge--premium"><i class="fas fa-crown"></i> 프리미엄</span>
+              <span th:case="*" class="level-badge--default"><i class="fas fa-minus-circle"></i> 기본</span>
+            </span>
+                        </div>
+                    </div>
+
+                    <div class="info-cell">
+                        <div class="info-cell__label">옵션 사용</div>
+                        <div class="info-cell__value">
+                            <span th:if="${product.isOption}" class="use-badge--on"><i class="fas fa-check-circle"></i> 사용</span>
+                            <span th:unless="${product.isOption}" class="use-badge--off"><i
+                                    class="fas fa-times-circle"></i> 미사용</span>
+                        </div>
+                    </div>
+
+                    <!-- 태그 (full width) -->
+                    <div class="info-cell info-cell--full">
+                        <div class="info-cell__label">태그</div>
+                        <div class="info-cell__value">
+                            <div th:if="${product.tag != null and !#strings.isEmpty(product.tag)}" class="tag-list">
+              <span th:each="t : ${#strings.arraySplit(product.tag, ',')}"
+                    th:text="${#strings.trim(t)}" class="tag-chip"></span>
+                            </div>
+                            <span th:unless="${product.tag != null and !#strings.isEmpty(product.tag)}"
+                                  style="color:var(--p-muted);">-</span>
+                        </div>
+                    </div>
+
+                    <!-- 사유 (full width, 조건부) -->
+                    <div class="info-cell info-cell--full info-cell--danger"
+                         th:if="${product.rejectReason != null and !#strings.isEmpty(product.rejectReason)}">
+                        <div class="info-cell__label">사유</div>
+                        <div class="info-cell__value" th:text="${product.rejectReason}">-</div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: 수량별 단가 -->
+        <section class="preg-section">
+            <div class="preg-section__head">
+                <h3 class="preg-section__title"><span class="preg-section__num">2</span> 수량별 단가</h3>
+            </div>
+            <div style="padding: 0; overflow-x: auto;">
+                <table class="detail-table"
+                       th:if="${product.quantityPriceTiers != null and !#lists.isEmpty(product.quantityPriceTiers)}">
+                    <thead>
+                    <tr>
+                        <th>구간</th>
+                        <th>최소 수량</th>
+                        <th>최대 수량</th>
+                        <th>단가 (원)</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="tier, stat : ${product.quantityPriceTiers}">
+                        <td>
+                            <div class="preg-tier-no" th:text="${stat.index + 1}">1</div>
+                        </td>
+                        <td th:text="${#numbers.formatInteger(tier.minQty, 0, 'COMMA') + ' 개'}">-</td>
+                        <td>
+              <span th:if="${tier.maxQty != null}"
+                    th:text="${#numbers.formatInteger(tier.maxQty, 0, 'COMMA') + ' 개'}">-</span>
+                            <span th:unless="${tier.maxQty != null}" style="color:var(--p-muted);">이상</span>
+                        </td>
+                        <td><strong th:text="${#numbers.formatInteger(tier.unitPrice, 0, 'COMMA') + ' 원'}">-</strong>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div th:unless="${product.quantityPriceTiers != null and !#lists.isEmpty(product.quantityPriceTiers)}"
+                     class="empty-state">
+                    <i class="fas fa-table"></i> 등록된 단가 구간이 없습니다.
+                </div>
+            </div>
+        </section>
+
+        <input type="hidden" id="productId" th:value="${product.id}"/>
+        <input type="hidden" id="csrfToken" th:value="${_csrf.token}"/>
+
+        <!-- SECTION 3: 옵션 -->
+        <section class="preg-section" th:if="${product.isOption}">
+            <div class="preg-section__head">
+                <h3 class="preg-section__title"><span class="preg-section__num">3</span> 상품 옵션</h3>
+            </div>
+            <div class="preg-fields">
+                <div class="option-availability-notice">
+                    <i class="fas fa-bolt"></i>
+                    옵션 활성화 여부는 <strong>즉시 반영</strong>됩니다. 승인 절차 없이 바로 적용되니 신중하게 변경해 주세요.
+                </div>
+                <div th:if="${product.options != null and !#lists.isEmpty(product.options)}"
+                     class="option-group-list">
+                    <div id="optionGroupContainer"></div>
+                </div>
+                <div th:unless="${product.options != null and !#lists.isEmpty(product.options)}"
+                     class="empty-state">
+                    <i class="fas fa-sliders-h"></i> 등록된 옵션이 없습니다.
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: 이미지 / 파일 -->
+        <section class="preg-section">
+            <div class="preg-section__head">
+                <h3 class="preg-section__title">
+                    <span class="preg-section__num" th:text="${product.isOption ? '4' : '3'}">4</span> 이미지 / 파일
+                </h3>
+            </div>
+            <div class="preg-fields">
+
+                <!-- 메인 이미지 -->
+                <div class="field">
+                    <div class="img-section-header">
+                        <label class="field__label">메인 이미지</label>
+                    </div>
+                    <div th:if="${product.mainImgs != null and !#lists.isEmpty(product.mainImgs)}"
+                         class="img-gallery">
+                        <div th:each="img, stat : ${product.mainImgs}"
+                             class="img-gallery__item"
+                             th:data-src="@{|/upload${img.filePath}|}"
+                             th:data-gallery="main"
+                             th:data-idx="${stat.index}"
+                             onclick="openGalleryAt('main', this.dataset.idx)">
+                            <img th:src="@{|/upload${img.filePath}|}" th:alt="|메인 이미지 ${stat.index + 1}|"/>
+                        </div>
+                    </div>
+                    <p th:unless="${product.mainImgs != null and !#lists.isEmpty(product.mainImgs)}"
+                       class="img-gallery--empty"><i class="fas fa-image"></i> 등록된 이미지가 없습니다.</p>
+                </div>
+
+                <!-- 상세 이미지 -->
+                <div class="field">
+                    <div class="img-section-header">
+                        <label class="field__label">상세 이미지</label>
+
+                    </div>
+                    <div th:if="${product.detailImgs != null and !#lists.isEmpty(product.detailImgs)}"
+                         class="img-gallery">
+                        <div th:each="img, stat : ${product.detailImgs}"
+                             class="img-gallery__item"
+                             th:data-src="@{|/upload${img.filePath}|}"
+                             th:data-gallery="detail"
+                             th:data-idx="${stat.index}"
+                             onclick="openGalleryAt('detail', this.dataset.idx)">
+                            <img th:src="@{|/upload${img.filePath}|}" th:alt="|상세 이미지 ${stat.index + 1}|"/>
+                        </div>
+                    </div>
+                    <p th:unless="${product.detailImgs != null and !#lists.isEmpty(product.detailImgs)}"
+                       class="img-gallery--empty"><i class="fas fa-images"></i> 등록된 상세 이미지가 없습니다.</p>
+                </div>
+
+                <!-- 상품 파일 -->
+                <div class="field">
+                    <label class="field__label">상품 파일</label>
+                    <ul th:if="${product.productFiles != null and !#lists.isEmpty(product.productFiles)}"
+                        class="preg-file-list"
+                        style="border: 1px solid var(--p-border); border-radius: var(--r7); overflow: hidden;">
+                        <li th:each="pf : ${product.productFiles}" class="preg-file-item">
+                            <div class="preg-file-item__icon preg-file-item__icon--etc">
+                                <i class="fas fa-file" aria-hidden="true"></i>
+                            </div>
+                            <div class="preg-file-item__info">
+                                <div class="preg-file-item__name" th:text="${pf.originalName}">파일명</div>
+                                <div class="preg-file-item__size" th:text="${pf.displayFileSize}">크기</div>
+                            </div>
+                            <a th:href="@{/files/{uuid}(uuid=${pf.uuidName})}" target="_blank" class="btn-ghost"
+                               style="height:30px; padding:0 12px; font-size:12px;">
+                                <i class="fas fa-download"></i> 다운로드
+                            </a>
+                        </li>
+                    </ul>
+                    <p th:unless="${product.productFiles != null and !#lists.isEmpty(product.productFiles)}"
+                       class="img-gallery--empty"><i class="fas fa-file"></i> 등록된 파일이 없습니다.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 5: 변경 이력 -->
+        <section class="preg-section">
+            <div class="preg-section__head">
+                <h3 class="preg-section__title">
+                    <span class="preg-section__num" th:text="${product.isOption ? '5' : '4'}">5</span> 변경 이력
+                </h3>
+            </div>
+            <div th:if="${product.histories != null and !#lists.isEmpty(product.histories)}"
+                 style="overflow-x: auto;">
+                <table class="history-table">
+                    <thead>
+                    <tr>
+                        <th>변경 일시</th>
+                        <th>변경자</th>
+                        <th>변경 항목</th>
+                        <th>사유</th>
+                        <th style="width:60px; text-align:center;">상세</th>
+                    </tr>
+                    </thead>
+                    <tbody id="historyTableBody">
+                    <tr th:each="h, hStat : ${product.histories}"
+                        th:data-idx="${hStat.index}"
+                        onclick="openHistoryModal(this.dataset.idx)">
+                        <td>
+                            <span th:text="${#temporals.format(h.created, 'yyyy-MM-dd HH:mm:ss')}">-</span>
+                        </td>
+                        <td>
+                            <span class="history-by-badge" th:text="${h.changedBy}">-</span>
+                        </td>
+                        <td>
+                <span th:each="ch, chStat : ${h.items}">
+                  <span class="history-col-badge" th:text="${ch.targetColumn}">-</span>
+                  <span th:if="${!chStat.last}">&nbsp;</span>
+                </span>
+                        </td>
+                        <td>
+                <span th:if="${h.reason != null and !#strings.isEmpty(h.reason)}"
+                      style="font-size:12.5px; color:var(--p-sub);"
+                      th:text="${#strings.abbreviate(h.reason, 30)}">-</span>
+                            <span th:unless="${h.reason != null and !#strings.isEmpty(h.reason)}"
+                                  style="color:var(--p-muted);">-</span>
+                        </td>
+                        <td style="text-align:center;">
+                            <span class="history-count-badge" th:text="${#lists.size(h.items)}">0</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div th:unless="${product.histories != null and !#lists.isEmpty(product.histories)}"
+                 class="empty-state">
+                <i class="fas fa-history"></i> 변경 이력이 없습니다.
+            </div>
+        </section>
+
+        <!-- 액션 버튼 바 -->
+        <div class="action-bar">
+            <div class="action-bar__left">
+                <a th:href="@{/mypage/products}" class="btn-ghost">
+                    <i class="fas fa-arrow-left"></i> 목록으로
+                </a>
+            </div>
+            <div class="action-bar__right">
+                <a th:if="${product.productStatus.name() != 'FORCE_SUSPENDED' and product.productStatus.name() != 'DELETED' and product.productStatus.name() != 'SUSPENDED'}"
+                   th:href="@{/mypage/products/{id}/edit(id=${product.id})}"
+                   class="btn-primary">
+                    <i class="fas fa-edit"></i> 수정
+                </a>
+                <span th:if="${product.productStatus.name() == 'FORCE_SUSPENDED'}"
+                      style="display:inline-flex; align-items:center; gap:6px; font-size:14px; color:var(--p-red); font-weight:600;">
+                    <i class="fas fa-exclamation-circle"></i>
+                    관리자에 의해 강제 중지된 상품입니다. 문의는 관리자에게 연락해 주세요.
+                </span>
+                <button th:if="${product.productStatus.name() == 'SALE'}"
+                        type="button" class="btn-warning" onclick="openModal('suspendModal')">
+                    <i class="fas fa-pause-circle"></i> 판매 중지
+                </button>
+                <form th:if="${product.productStatus.name() == 'SUSPENDED'}"
+                      th:action="@{/mypage/products/{id}/resume(id=${product.id})}" method="post"
+                      style="display:inline;">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <button type="submit" class="btn-success">
+                        <i class="fas fa-play-circle"></i> 판매 재개 신청
+                    </button>
+                </form>
+                <button th:if="${product.productStatus.name() == 'SUSPENDED'}"
+                        type="button" class="btn-danger" onclick="openModal('deleteModal')">
+                    <i class="fas fa-trash-alt"></i> 상품 삭제
+                </button>
+            </div>
+        </div>
+
+
+        <!-- 갤러리 슬라이더 모달 -->
+        <div id="galleryModal" class="modal-backdrop" hidden onclick="closeGallery()">
+            <div class="gallery-slider" onclick="event.stopPropagation()">
+                <button class="gallery-slider__close" onclick="closeGallery()">
+                    <i class="fas fa-times"></i>
+                </button>
+                <button class="gallery-slider__nav gallery-slider__nav--prev" onclick="galleryPrev()">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <div class="gallery-slider__img-wrap">
+                    <img id="gallerySliderImg" src="" alt="이미지"/>
+                </div>
+                <button class="gallery-slider__nav gallery-slider__nav--next" onclick="galleryNext()">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                <div class="gallery-slider__counter">
+                    <span id="galleryCurrentIdx">1</span> / <span id="galleryTotalCount">1</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 판매 중지 모달 -->
+        <div id="suspendModal" class="modal-backdrop" hidden>
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="suspendModalTitle">
+                <h2 class="modal__title" id="suspendModalTitle">
+                    <i class="fas fa-pause-circle" style="color:#d97706; margin-right:8px;"></i> 판매 중지
+                </h2>
+                <div class="modal__body">
+                    <p style="font-size:14px; color:var(--p-sub); margin-bottom:14px;">
+                        판매를 중지하면 스토어에서 상품이 숨겨집니다. 중지 사유를 입력해 주세요.
+                    </p>
+                    <form th:action="@{/mypage/products/{id}/suspend(id=${product.id})}" method="post" id="suspendForm">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <div class="field">
+                            <label class="field__label" for="suspendReason">중지 사유 <span
+                                    class="preg-required">*</span></label>
+                            <textarea class="field__input field__textarea" id="suspendReason" name="reason"
+                                      rows="3" placeholder="중지 사유를 입력해 주세요." required></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal__footer">
+                    <button type="button" class="btn-ghost" onclick="closeModal('suspendModal')">취소</button>
+                    <button type="submit" form="suspendForm" class="btn-warning">
+                        <i class="fas fa-pause-circle"></i> 중지 확인
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 삭제 모달 -->
+        <div id="deleteModal" class="modal-backdrop" hidden>
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+                <h2 class="modal__title" id="deleteModalTitle">
+                    <i class="fas fa-trash-alt" style="color:var(--p-red); margin-right:8px;"></i> 상품 삭제
+                </h2>
+                <div class="modal__body">
+                    <p style="font-size:14px; color:var(--p-red); font-weight:600; margin-bottom:10px;">
+                        삭제된 상품은 복구할 수 없습니다.
+                    </p>
+                    <p style="font-size:13.5px; color:var(--p-sub); margin-bottom:14px;">
+                        진행 중인 견적서가 있는 경우 삭제되지 않습니다.
+                    </p>
+                    <form th:action="@{/mypage/products/{id}/delete(id=${product.id})}" method="post" id="deleteForm">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <div class="field">
+                            <label class="field__label" for="deleteReason">삭제 사유 <span
+                                    class="preg-required">*</span></label>
+                            <textarea class="field__input field__textarea" id="deleteReason" name="reason"
+                                      rows="3" placeholder="삭제 사유를 입력해 주세요." required></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal__footer">
+                    <button type="button" class="btn-ghost" onclick="closeModal('deleteModal')">취소</button>
+                    <button type="submit" form="deleteForm" class="btn-danger">
+                        <i class="fas fa-trash-alt"></i> 삭제 확인
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 라이트박스 -->
+        <div id="lightbox" class="modal-backdrop" hidden onclick="closeLightbox()">
+            <div style="max-width:90vw; max-height:90vh; position:relative;"
+                 onclick="event.stopPropagation()">
+                <img id="lightboxImg" src="" alt="확대 이미지"
+                     style="max-width:90vw; max-height:85vh; border-radius:var(--r7); display:block;"/>
+                <button onclick="closeLightbox()" aria-label="닫기"
+                        style="position:absolute; top:-16px; right:-16px;
+                   width:36px; height:36px; border-radius:50%;
+                   background:#fff; border:none; cursor:pointer;
+                   font-size:14px; box-shadow:var(--s-sm);
+                   display:flex; align-items:center; justify-content:center;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 변경 이력 상세 모달 -->
+        <div id="historyModal" class="modal-backdrop" hidden>
+            <div class="modal history-modal" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+                <h2 class="modal__title" id="historyModalTitle">
+                    <i class="fas fa-history" style="color:var(--p-blue); margin-right:8px;"></i>
+                    변경 이력 상세
+                </h2>
+                <div class="modal__body">
+                    <div style="display:flex; gap:16px; flex-wrap:wrap; margin-bottom:14px;">
+                        <div>
+                            <div style="font-size:11px; color:var(--p-muted); font-weight:700; margin-bottom:3px;">변경
+                                일시
+                            </div>
+                            <div id="hModalDate" style="font-size:13.5px; color:var(--p-text); font-weight:600;">-</div>
+                        </div>
+                        <div>
+                            <div style="font-size:11px; color:var(--p-muted); font-weight:700; margin-bottom:3px;">변경자
+                            </div>
+                            <div id="hModalBy" style="font-size:13.5px; color:var(--p-text); font-weight:600;">-</div>
+                        </div>
+                    </div>
+                    <div id="hModalReason" class="history-reason-block">
+                        <i class="fas fa-comment-alt" style="margin-right:6px;"></i>
+                        <span id="hModalReasonText"></span>
+                    </div>
+                    <div style="font-size:11px; color:var(--p-muted); font-weight:700; margin-bottom:8px;">변경 내용</div>
+                    <div id="hModalItems" class="history-detail-list"></div>
+                </div>
+                <div class="modal__footer">
+                    <button type="button" class="btn-ghost" onclick="closeModal('historyModal')">닫기</button>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+</main>
+</body>
+</html>

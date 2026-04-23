@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+  <title>마이페이지 - Goodee B2B</title>
+
+  <th:block th:fragment="extraHead">
+    <!-- 경로 변경 시 수정: css 폴더 이동/이름 변경 시 아래 href 경로를 함께 수정하세요. -->
+    <link rel="stylesheet" th:href="@{/css/my/mypage.css}">
+    <link rel="stylesheet" th:href="@{/css/fragments/mypage-sidebar.css}">
+    <!-- 부모/자식 여부를 JS 변수로 주입 (UI 제어용, 실제 권한은 서버에서 검증) -->
+    <script th:inline="javascript">
+      const IS_PARENT = /*[[${member.parentsEmail == null}]]*/ true;
+      const IS_SELLER = /*[[${member.seller}]]*/ false;
+      const IS_SELLER_APPLIED = /*[[${sellerApplied}]]*/ false;
+      const MY_APPLY = /*[[${sellerApplied} ? ${myApply} : null]]*/ null;
+    </script>
+    </script>
+    <script th:src="@{/js/my/mypage.js}" defer></script>
+    <script th:src="@{/js/fragments/mypage-sidebar.js}" defer></script>
+    <script src="//t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+    <script src="/js/api/address-search.js"></script>
+  </th:block>
+
+</head>
+<body>
+<main class="page-content">
+
+  <nav class="breadcrumb" aria-label="현재 위치">
+    <ol class="breadcrumb__list">
+      <li><a href="/" th:href="@{/}">홈</a></li>
+      <li aria-current="page">마이페이지</li>
+    </ol>
+  </nav>
+
+  <div class="mp-layout">
+
+    <div th:replace="~{fragments/mypage-sidebar :: mypageSidebar}"></div>
+
+    <!-- ── 우측 본문 ── -->
+    <div class="mp-body">
+
+      <div class="page-title-row">
+        <h1 class="page-title">회원 정보 관리</h1>
+        <p class="page-title-sub">기업 계정 정보, 계좌, 배송지, 비밀번호를 관리하세요.</p>
+      </div>
+
+      <!-- ════════════════════════════════════
+           SECTION 1. 기업 회원 정보 (조회)
+           ════════════════════════════════════ -->
+      <section class="panel" aria-labelledby="secInfoTitle">
+        <div class="panel__header">
+          <h2 class="panel__title" id="secInfoTitle"><i class="fas fa-building" aria-hidden="true"></i> 기업 회원 정보</h2>
+          <div>
+            <span th:if="${#authentication.principal.parent == false}">
+              <span class="badge badge--blue" th:if="${member.buyer}">구매자 권한</span>
+              <span class="badge badge--red" th:if="${member.seller}">판매자 권한</span>
+            </span>
+            <span class="badge badge--blue" th:if="${member.buyer && member.buyerGrade != null and member.buyerGrade.id != 1}">
+              <span>구매자 등급 -&nbsp;</span>
+              <span th:text="${member.buyerGrade.gradeName}"></span>
+            </span>
+            <span class="badge badge--red" th:if="${member.seller && member.sellerGrade != null and member.sellerGrade.id != 1}">
+              <span>판매자 등급 -&nbsp;</span>
+              <span th:text="${member.sellerGrade.gradeName}"></span>
+            </span>
+          </div>
+        </div>
+        <dl class="mp-info-grid">
+          <div class="mp-info-item">
+            <dt>회사명</dt>
+            <dd th:text="${member.bizName}">㈜한국오피스</dd>
+          </div>
+          <div class="mp-info-item">
+            <dt>사업자등록번호</dt>
+            <dd th:text="${member.bizNo}" id="biz-no"></dd>
+          </div>
+          <div class="mp-info-item">
+            <dt>계정 아이디</dt>
+            <dd th:text="${member.email}">koreaoffice_admin</dd>
+          </div>
+          <div class="mp-info-item">
+            <dt>담당자명</dt>
+            <dd th:text="${member.managerName}" id="manager-name"></dd>
+          </div>
+          <div class="mp-info-item">
+            <dt>연락처</dt>
+            <dd th:text="${member.managerPhone}">010-1234-5678</dd>
+          </div>
+          <!--          <div class="mp-info-item">-->
+          <!--            <dt>이메일</dt>-->
+          <!--            <dd>manager@koreaoffice.co.kr</dd>-->
+          <!--          </div>-->
+          <div class="mp-info-item mp-info-item">
+            <dt>회사 주소</dt>
+            <dd th:text="${member.bizAddress}"></dd>
+          </div>
+        </dl>
+        <p class="mp-info-notice"><i class="fas fa-info-circle" aria-hidden="true"></i> 회사명, 사업자등록번호, 아이디는 조회만 가능합니다. 변경이 필요한 경우 고객센터로 문의해 주세요.</p>
+      </section>
+
+      <!-- ════════════════════════════════════
+           SECTION 3. 계좌번호 관리 (접기/펼치기)
+           ════════════════════════════════════ -->
+      <section class="mp-accordion" id="accordionBank" aria-labelledby="accordionBankTitle">
+        <button type="button" class="mp-accordion__trigger" id="accordionBankTitle"
+                aria-expanded="false" aria-controls="accordionBankBody"
+                data-accordion="accordionBank">
+          <span class="mp-accordion__trigger-left">
+            <span class="mp-accordion__icon"><i class="fas fa-university" aria-hidden="true"></i></span>
+            <span class="mp-accordion__label">계좌번호 관리</span>
+            <span class="mp-accordion__count" id="bankCount">
+              로딩 중...
+            </span>
+          </span>
+          <i class="fas fa-chevron-down mp-accordion__arrow" aria-hidden="true"></i>
+        </button>
+
+        <div class="mp-accordion__body" id="accordionBankBody" hidden>
+          <div class="mp-accordion__inner">
+
+            <!-- 등록된 계좌 목록 (JS로 동적 렌더링) -->
+            <div class="mp-payment-list" id="bankList" role="list"></div>
+
+            <!-- 계좌 등록 폼 (기본 숨김) -->
+            <div class="mp-payment-form" id="bankAddForm" hidden>
+              <p class="mp-payment-form__title"><i class="fas fa-plus-circle" aria-hidden="true"></i> 정산 계좌 등록/변경</p>
+              <p class="mp-info-danger"><i class="fas fa-info-circle" aria-hidden="true"></i>계좌번호 오기입으로 인한 정산 오류는 본 서비스에서 책임지지 않습니다.</p>
+              <p class="mp-info-notice" style="margin-top:6px;"><i class="fas fa-info-circle" aria-hidden="true"></i> 계좌는 1개만 등록 가능하며, 새 계좌 등록 시 기존 계좌가 자동으로 교체됩니다.</p>
+              <div class="mp-payment-form__fields">
+                <div class="mp-payment-form__row" style="grid-template-columns: 0.5fr 0.5fr 1.5fr; margin-top: 20px;">
+                  <div class="field">
+                    <label class="field__label" for="bankSelect">은행 선택</label>
+                    <select id="bankSelect" class="field__select">
+                      <option value="">은행을 선택하세요</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label class="field__label" for="bankHolder">예금주</label>
+                    <input type="text" id="bankHolder" class="field__input" placeholder="예금주명 입력">
+                  </div>
+                  <div class="field">
+                    <label class="field__label" for="bankNumber">계좌번호</label>
+                    <input type="text" id="bankNumber" class="field__input" placeholder="'-' 없이 입력" autocomplete="off">
+                  </div>
+                </div>
+              </div>
+              <div class="mp-payment-form__actions">
+                <button type="button" class="btn-secondary" id="bankAddSubmit">등록/변경</button>
+                <button type="button" class="btn-ghost" id="bankAddCancel">취소</button>
+              </div>
+            </div>
+
+            <div class="mp-payment-btn-group" th:if="${member.parentsEmail == null}">
+              <!-- 계좌 추가/변경 -->
+              <button type="button" class="mp-payment-add-btn" id="bankAddToggle">
+                <i class="fas fa-plus"></i> 계좌 등록/변경
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ════════════════════════════════════
+           SECTION 3-2. 배송지 관리 (접기/펼치기)
+           ════════════════════════════════════ -->
+      <section class="mp-accordion" id="accordionAddr" aria-labelledby="accordionAddrTitle">
+        <button type="button" class="mp-accordion__trigger" id="accordionAddrTitle"
+                aria-expanded="false" aria-controls="accordionAddrBody"
+                data-accordion="accordionAddr">
+          <span class="mp-accordion__trigger-left">
+            <span class="mp-accordion__icon"><i class="fas fa-map-marker-alt" aria-hidden="true"></i></span>
+            <span class="mp-accordion__label">배송지 관리</span>
+            <span class="mp-accordion__count" id="addrCount">
+              로딩 중...
+            </span>
+          </span>
+          <i class="fas fa-chevron-down mp-accordion__arrow" aria-hidden="true"></i>
+        </button>
+
+        <div class="mp-accordion__body" id="accordionAddrBody" hidden>
+          <div class="mp-accordion__inner">
+
+            <!-- 등록된 배송지 목록 (JS로 동적 렌더링) -->
+            <div class="mp-payment-list" id="addrList" role="list"></div>
+
+            <!-- 배송지 등록 폼 (기본 숨김) -->
+            <div class="mp-payment-form" id="addrAddForm" hidden>
+              <p class="mp-payment-form__title"><i class="fas fa-plus-circle" aria-hidden="true"></i> 새 배송지 등록</p>
+              <div class="mp-payment-form__fields">
+
+                <!-- 배송지명 -->
+                <div class="field">
+                  <label class="field__label" for="addrLabel">배송지명</label>
+                  <input type="text" id="addrLabel" class="field__input" placeholder="예: 본사, 창고">
+                </div>
+
+                <!-- 우편번호 + 주소 검색 버튼 -->
+                <div class="field">
+                  <label class="field__label" for="addrZip">주소</label>
+                  <div class="mp-auth-inline">
+                    <input type="text" id="addrZip" name="addrZip"
+                           class="field__input reg-addr-zip"
+                           placeholder="우편번호" maxlength="6"
+                           readonly aria-readonly="true"
+                           aria-required="true" aria-describedby="addrZip-error"
+                           autocomplete="postal-code"
+                           style="max-width: 140px;">
+                    <button type="button" class="btn-ghost" id="btn-addr-search" aria-label="주소 검색">
+                      <i class="fas fa-search" aria-hidden="true"></i> 주소 검색
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 기본 주소 (자동 입력) -->
+                <div class="field">
+                  <input type="text" id="addrMain" name="addrMain"
+                         class="field__input reg-addr-main"
+                         placeholder="기본 주소 (주소 검색 후 자동 입력)"
+                         readonly aria-readonly="true"
+                         aria-describedby="addrZip-error"
+                         autocomplete="street-address">
+                </div>
+
+                <!-- 상세 주소 -->
+                <div class="field">
+                  <input type="text" id="addrDetail" name="addrDetail"
+                         class="field__input reg-addr-detail"
+                         placeholder="상세 주소 입력 (동·호수, 층 등)" maxlength="100"
+                         aria-describedby="addrZip-error"
+                         autocomplete="address-line2">
+                </div>
+
+                <!-- 기본 배송지 설정 -->
+                <!--                <div class="field" style="flex-direction: row; align-items: center; gap: 8px;">-->
+                <!--                  <input type="checkbox" id="addrSetPrimary" style="width:16px; height:16px; cursor:pointer;">-->
+                <!--                  <label for="addrSetPrimary" style="font-size:13px; font-weight:600; color:var(&#45;&#45;p-sub); cursor:pointer;">기본 배송지로 설정</label>-->
+                <!--                </div>-->
+
+              </div>
+              <div class="mp-payment-form__actions">
+                <button type="button" class="btn-secondary" id="addrAddSubmit">등록하기</button>
+                <button type="button" class="btn-ghost" id="addrAddCancel">취소</button>
+              </div>
+            </div>
+
+            <div class="mp-payment-btn-group">
+              <!-- 편집 -->
+              <button type="button" class="mp-payment-edit-btn" id="addrEditToggle">
+                <i class="fas fa-pen"></i> 편집
+              </button>
+
+              <!-- 부모 계정: 배송지 변경 (편집 모드일 때만 표시, JS로 제어) -->
+              <button type="button" class="mp-payment-add-btn" id="addrChangeToggle" hidden>
+                <i class="fas fa-sync-alt"></i> 배송지 변경
+              </button>
+
+              <!-- 배송지 추가 (자식만, 한도 미달 시) -->
+              <button type="button" class="mp-payment-add-btn" id="addrAddToggle">
+                <i class="fas fa-plus"></i> 배송지 추가
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+
+      <section class="mp-accordion" id="accordionPw" aria-labelledby="accordionPwTitle">
+        <button type="button" class="mp-accordion__trigger" id="accordionPwTitle"
+                aria-expanded="false" aria-controls="accordionPwBody"
+                data-accordion="accordionPw">
+          <span class="mp-accordion__trigger-left">
+            <span class="mp-accordion__icon"><i class="fas fa-lock" aria-hidden="true"></i></span>
+            <span class="mp-accordion__label">비밀번호 변경</span>
+          </span>
+          <i class="fas fa-chevron-down mp-accordion__arrow" aria-hidden="true"></i>
+        </button>
+
+        <div class="mp-accordion__body" id="accordionPwBody" hidden>
+          <div class="mp-accordion__inner">
+
+            <!-- 스텝 인디케이터 -->
+            <div class="mp-step-bar" id="pwStepBar" aria-label="비밀번호 변경 단계">
+              <div class="mp-step is-active" data-step="1">
+                <span class="mp-step__dot">1</span>
+                <span class="mp-step__label">새 비밀번호 입력</span>
+              </div>
+              <div class="mp-step__line"></div>
+              <div class="mp-step" data-step="2">
+                <span class="mp-step__dot">2</span>
+                <span class="mp-step__label">본인 인증</span>
+              </div>
+              <div class="mp-step__line"></div>
+              <div class="mp-step" data-step="3">
+                <span class="mp-step__dot">3</span>
+                <span class="mp-step__label">변경 완료</span>
+              </div>
+            </div>
+
+            <!-- STEP 1: 비밀번호 입력 -->
+            <div class="mp-pw-step" id="pwStep1">
+              <div class="mp-payment-form__fields">
+                <div class="field">
+                  <label class="field__label" for="pwCurrent">현재 비밀번호</label>
+                  <div class="mp-pw-input-wrap">
+                    <input type="password" id="pwCurrent" class="field__input" placeholder="현재 비밀번호 입력" autocomplete="current-password">
+                    <button type="button" class="mp-pw-toggle" data-target="pwCurrent" aria-label="비밀번호 표시/숨김"><i class="fas fa-eye" aria-hidden="true"></i></button>
+                  </div>
+                  <p class="field__error" id="originMatchError" hidden>비밀번호가 일치하지 않습니다.</p>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="pwNew">새 비밀번호</label>
+                  <div class="mp-pw-input-wrap">
+                    <input type="password" id="pwNew" class="field__input" placeholder="영문+숫자+특수문자 8자 이상" autocomplete="new-password">
+                    <button type="button" class="mp-pw-toggle" data-target="pwNew" aria-label="비밀번호 표시/숨김"><i class="fas fa-eye" aria-hidden="true"></i></button>
+                  </div>
+                  <div class="mp-pw-strength" id="pwStrengthBar" aria-live="polite">
+                    <div class="mp-pw-strength__track"><div class="mp-pw-strength__fill" id="pwStrengthFill"></div></div>
+                    <span class="mp-pw-strength__label" id="pwStrengthLabel"></span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="pwConfirm">새 비밀번호 확인</label>
+                  <div class="mp-pw-input-wrap">
+                    <input type="password" id="pwConfirm" class="field__input" placeholder="새 비밀번호 다시 입력" autocomplete="new-password">
+                    <button type="button" class="mp-pw-toggle" data-target="pwConfirm" aria-label="비밀번호 표시/숨김"><i class="fas fa-eye" aria-hidden="true"></i></button>
+                  </div>
+                  <p class="field__error" id="pwMatchError" hidden>비밀번호가 일치하지 않습니다.</p>
+                </div>
+              </div>
+              <div class="mp-payment-form__actions">
+                <button type="button" class="btn-primary" id="pwStep1Next">다음 — 본인 인증</button>
+              </div>
+            </div>
+
+            <!-- STEP 2: 본인 인증 (2가지) -->
+            <div class="mp-pw-step" id="pwStep2" hidden>
+              <p class="mp-step-desc">아래 2가지 인증을 모두 완료해야 비밀번호가 변경됩니다.</p>
+
+              <!-- 인증 1: 담당자 휴대폰 인증 -->
+              <div class="mp-auth-block" id="authPhone">
+                <div class="mp-auth-block__head">
+                  <span class="mp-auth-block__num">01</span>
+                  <div>
+                    <strong class="mp-auth-block__title">담당자 휴대폰 인증</strong>
+                    <p class="mp-auth-block__desc">등록된 담당자 휴대폰 번호로 인증 코드를 발송합니다.</p>
+                  </div>
+                  <span class="mp-auth-block__status" id="phoneStatus"><span class="badge badge--gray">미인증</span></span>
+                </div>
+                <div class="mp-auth-block__body" id="phoneAuthBody">
+                  <div class="field">
+                    <label class="field__label">인증 휴대폰</label>
+                    <div class="mp-auth-inline">
+                      <input type="text" class="field__input" th:value="${member.managerPhone}" id="managerValidPhone" readonly>
+                      <button type="button" class="btn-secondary" id="phoneSendBtn">SMS 전송</button>
+                    </div>
+                  </div>
+                  <div class="field" id="phoneCodeField" hidden>
+                    <label class="field__label" for="phoneCode">인증번호 (4자리)</label>
+                    <div class="mp-auth-inline">
+                      <input type="text" id="phoneCode" class="field__input" placeholder="문자로 받은 6자리 코드" maxlength="6">
+                      <button type="button" class="btn-secondary" id="phoneCodeConfirm">인증번호 확인</button>
+                      <span class="mp-auth-timer" id="phoneTimer" hidden>05:00</span>
+                    </div>
+                  </div>
+                  <p class="field__error" id="phoneError" hidden>인증 코드가 일치하지 않습니다.</p>
+                </div>
+              </div>
+
+              <!-- 인증 2: 이메일 인증 -->
+              <div class="mp-auth-block" id="authEmail">
+                <div class="mp-auth-block__head">
+                  <span class="mp-auth-block__num">02</span>
+                  <div>
+                    <strong class="mp-auth-block__title">이메일 인증</strong>
+                    <p class="mp-auth-block__desc">등록된 이메일로 인증 코드를 발송합니다.</p>
+                  </div>
+                  <span class="mp-auth-block__status" id="emailStatus"><span class="badge badge--gray">미인증</span></span>
+                </div>
+                <div class="mp-auth-block__body" id="emailAuthBody">
+                  <div class="field">
+                    <label class="field__label">인증 이메일</label>
+                    <div class="mp-auth-inline">
+                      <input type="text" id="validEmail" class="field__input" th:value="${member.email}" readonly>
+                      <button type="button" class="btn-secondary" id="emailSendBtn">코드 발송</button>
+                    </div>
+                  </div>
+                  <div class="field" id="emailCodeField" hidden>
+                    <label class="field__label" for="emailCode">인증 코드 (6자리)</label>
+                    <div class="mp-auth-inline">
+                      <input type="text" id="emailCode" class="field__input" placeholder="이메일로 받은 6자리 코드" maxlength="6">
+                      <button type="button" class="btn-secondary" id="emailCodeConfirm">확인</button>
+                      <span class="mp-auth-timer" id="emailTimer">05:00</span>
+                    </div>
+                  </div>
+                  <p class="field__error" id="emailError" hidden>인증 코드가 일치하지 않습니다.</p>
+                </div>
+              </div>
+
+              <div class="mp-payment-form__actions">
+                <button type="button" class="btn-primary" id="pwStep2Confirm" disabled>비밀번호 변경 확정</button>
+                <button type="button" class="btn-ghost" id="pwStep2Back">이전</button>
+              </div>
+            </div>
+
+            <!-- STEP 3: 완료 -->
+            <div class="mp-pw-step" id="pwStep3" hidden>
+              <div class="mp-pw-done">
+                <div class="mp-pw-done__icon" aria-hidden="true"><i class="fas fa-check-circle"></i></div>
+                <h3 class="mp-pw-done__title">비밀번호가 변경되었습니다</h3>
+                <p class="mp-pw-done__desc">새 비밀번호로 다시 로그인해 주세요.<br>보안을 위해 모든 기기에서 자동으로 로그아웃됩니다.</p>
+                <form th:action="@{/auth/logout}" method="post" style="display:inline;">
+                  <button type="submit" class="btn-primary" id="pwDoneBtn">확인</button>
+                </form>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <section class="mp-accordion" id="accordionSellerAuth" aria-labelledby="accordionSellerAuthTitle" th:if="${#authentication.principal.parent}">
+        <button type="button" class="mp-accordion__trigger" id="accordionSellerAuthTitle"
+                aria-expanded="false" aria-controls="accordionSellerAuthBody"
+                data-accordion="accordionSellerAuth">
+          <span class="mp-accordion__trigger-left">
+  <span class="mp-accordion__icon"><i class="fas fa-store" aria-hidden="true"></i></span>
+  <span class="mp-accordion__label">판매자 권한 신청</span>
+
+            <!-- ▼ 상태 뱃지 컨테이너 (JS가 내용을 교체함) ▼ -->
+  <span id="sellerApplyStatusBadge" class="mp-seller-status-badge">
+    <!-- 초기 상태: 서버 렌더링 -->
+    <span class="badge badge--red" th:if="${member.seller}">
+      <i class="fas fa-check-circle" aria-hidden="true" style="margin-right:4px;"></i>
+      판매자 권한 보유
+    </span>
+    <th:block th:if="${sellerApplied && myApply != null && !member.seller}">
+      <span class="badge badge--amber" th:if="${myApply.result == 'PENDING'}">
+        <i class="fas fa-clock" aria-hidden="true" style="margin-right:4px;"></i>
+        심사중
+      </span>
+      <span class="badge badge--green" th:if="${myApply.result == 'APPROVED'}">
+        <i class="fas fa-check-circle" aria-hidden="true" style="margin-right:4px;"></i>
+        승인
+      </span>
+      <span class="badge badge--gray" th:if="${myApply.result == 'REJECTED'}">
+        <i class="fas fa-times-circle" aria-hidden="true" style="margin-right:4px;"></i>
+        거절
+      </span>
+    </th:block>
+  </span>
+            <!-- ▲ 상태 뱃지 컨테이너 끝 ▲ -->
+
+</span>
+          <i class="fas fa-chevron-down mp-accordion__arrow" aria-hidden="true"></i>
+        </button>
+
+        <div class="mp-accordion__body" id="accordionSellerAuthBody" hidden>
+          <div class="mp-accordion__inner">
+
+            <div id="sellerAuthOverlay" class="mp-seller-overlay" hidden>
+              <div class="mp-seller-overlay__content">
+                <i class="fas fa-info-circle mp-seller-overlay__icon"></i>
+                <p id="sellerAuthOverlayMsg" class="mp-seller-overlay__msg"></p>
+                <p id="sellerAuthOverlayReason" class="mp-seller-overlay__reason" hidden></p>
+                <div class="mp-seller-overlay__actions" style="margin-top:16px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+                  <button type="button" id="btnSellerHistory" class="btn-secondary">
+                    <i class="fas fa-list-ul" aria-hidden="true"></i> 신청 내역 보기
+                  </button>
+                  <button type="button" id="btnSellerReapply" class="btn-primary" hidden>다시 신청하기</button>
+                </div>
+              </div>
+            </div>
+
+            <p class="mp-info-notice">
+              <i class="fas fa-info-circle" aria-hidden="true"></i> 판매자 권한 신청은 제조업인 사업자만 신청이 가능합니다.
+            </p>
+
+            <div class="mp-form-section">
+
+              <div class="mp-form-group">
+                <label class="mp-form-label" for="sellerCategory">판매 상품 카테고리</label>
+                <div class="mp-auth-inline">
+                  <select id="sellerCategory" class="field__select" style="flex: 1;">
+                    <option value="">카테고리 선택</option>
+                    <option th:each="category : ${categories}"
+                            th:value="${category.categoryName}"
+                            th:text="${category.categoryName}"></option>
+                    <option value="other">기타 (직접 입력)</option>
+                  </select>
+                  <input type="text" id="sellerCategoryOther" class="field__input" placeholder="기타 카테고리명 입력" disabled style="flex: 1;">
+                </div>
+              </div>
+
+              <div class="mp-form-group">
+                <h3 class="mp-form-heading">
+                  판매 상품 사진 첨부
+                  <span class="mp-form-heading-hint">(1장 이상 필수, 최대 5장)</span>
+                </h3>
+
+                <label class="mp-file-drop" id="sellerImageDropZone" tabindex="0" aria-label="파일 첨부">
+                  <input type="file" id="sellerImages" class="mp-file-input" accept="image/*" multiple>
+                  <div class="mp-file-drop__inner">
+                    <i class="fas fa-cloud-upload-alt mp-file-drop__icon" aria-hidden="true"></i>
+                    <p class="mp-file-drop__text">클릭하거나 파일을 이곳으로 드래그하세요.</p>
+                    <p class="mp-file-drop__sub">JPG, PNG, GIF 지원 (여러 장 선택 가능)</p>
+                  </div>
+                </label>
+
+                <div id="sellerImagePreviewContainer" class="mp-file-preview-list" hidden>
+                </div>
+              </div>
+
+            </div> <div class="panel__footer" style="margin-top: 24px; display: flex; justify-content: flex-end;">
+            <button type="button" class="btn-primary" id="btnSellerApply">신청하기</button>
+          </div>
+
+          </div>
+        </div>
+      </section>
+
+      <section class="mp-accordion" id="accordionStatusHistory" aria-labelledby="accordionStatusHistoryTitle">
+        <button type="button" class="mp-accordion__trigger" id="accordionStatusHistoryTitle"
+                aria-expanded="false" aria-controls="accordionStatusHistoryBody"
+                data-accordion="accordionStatusHistory">
+          <span class="mp-accordion__trigger-left">
+            <span class="mp-accordion__icon"><i class="fas fa-history" aria-hidden="true"></i></span>
+            <span class="mp-accordion__label">사용자 상태 변경 이력</span>
+          </span>
+          <i class="fas fa-chevron-down mp-accordion__arrow" aria-hidden="true"></i>
+        </button>
+
+        <div class="mp-accordion__body" id="accordionStatusHistoryBody" hidden>
+          <div class="mp-accordion__inner">
+            <div class="mp-history-list" id="historyList">
+              <p class="mp-empty-msg">데이터를 불러오는 중입니다...</p>
+            </div>
+
+            <div class="mp-pagination" id="historyPagination" hidden></div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <!-- ═══════════════════════════════════════════
+         삭제 확인 모달 (계좌 / 배송지 / 자식계정 공용)
+         ═══════════════════════════════════════════ -->
+    <div class="mp-modal-backdrop" id="deleteModal" hidden role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+      <div class="mp-modal">
+        <div class="mp-modal__head">
+          <strong class="mp-modal__title" id="deleteModalTitle">삭제 확인</strong>
+          <button type="button" class="mp-modal__close" id="deleteModalClose" aria-label="모달 닫기"><i class="fas fa-times" aria-hidden="true"></i></button>
+        </div>
+        <div class="mp-modal__body">
+          <p class="mp-modal__msg" id="deleteModalMsg">정말로 삭제하시겠습니까?</p>
+        </div>
+        <div class="mp-modal__foot">
+          <button type="button" class="btn-danger" id="deleteModalConfirm">삭제</button>
+          <button type="button" class="btn-ghost" id="deleteModalCancel">취소</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         계좌 변경 확인 모달
+         ═══════════════════════════════════════════ -->
+    <div class="mp-modal-backdrop" id="bankChangeModal" hidden role="dialog" aria-modal="true" aria-labelledby="bankChangeModalTitle">
+      <div class="mp-modal">
+        <div class="mp-modal__head">
+          <strong class="mp-modal__title" id="bankChangeModalTitle">계좌 변경 확인</strong>
+          <button type="button" class="mp-modal__close" id="bankChangeModalClose" aria-label="모달 닫기"><i class="fas fa-times" aria-hidden="true"></i></button>
+        </div>
+        <div class="mp-modal__body">
+          <p class="mp-modal__msg">이미 등록된 계좌가 있습니다.<br>새 계좌로 교체하시겠습니까?<br><small style="color:var(--p-sub); font-weight:400;">기존 계좌는 자동으로 삭제됩니다.</small></p>
+        </div>
+        <div class="mp-modal__foot">
+          <button type="button" class="btn-secondary" id="bankChangeModalConfirm">변경</button>
+          <button type="button" class="btn-ghost" id="bankChangeModalCancel">취소</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+     판매자 권한 신청 내역 모달
+     ═══════════════════════════════════════════ -->
+    <div class="mp-modal-backdrop" id="sellerHistoryModal" hidden role="dialog" aria-modal="true" aria-labelledby="sellerHistoryModalTitle">
+      <div class="mp-modal mp-modal--wide">
+        <div class="mp-modal__head">
+          <strong class="mp-modal__title" id="sellerHistoryModalTitle">판매자 권한 신청 내역</strong>
+          <button type="button" class="mp-modal__close" id="sellerHistoryModalClose" aria-label="모달 닫기">
+            <i class="fas fa-times" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="mp-modal__body">
+          <p class="mp-seller-history__count" id="sellerHistoryCount">로딩 중...</p>
+          <div class="mp-seller-history__list" id="sellerHistoryList"></div>
+        </div>
+        <div class="mp-modal__foot">
+          <button type="button" class="btn-ghost" id="sellerHistoryModalCancel">닫기</button>
+        </div>
+      </div>
+    </div>
+
+
+  </div>
+</main>
+
+
+
+
+</body>
+</html>

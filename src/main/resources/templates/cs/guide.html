@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+    <title>고객센터 - Goodee BtoB</title>
+
+    <th:block th:fragment="extraHead">
+        <!-- 경로 변경 시 수정: css 폴더 이동/이름 변경 시 아래 href 경로를 함께 수정하세요. -->
+        <link href="../css/cs/cs-common.css" rel="stylesheet" th:href="@{/css/cs/cs-common.css}">
+        <link href="../css/cs/guid.css" rel="stylesheet" th:href="@{/css/cs/guid.css}">
+        <script defer src="../js/cs/v3-common.js" th:src="@{/js/cs/v3-common.js}"></script>
+        <script defer src="../js/cs/guid.js" th:src="@{/js/cs/guid.js}"></script>
+    </th:block>
+</head>
+<body>
+<!-- 경로 변경 시 수정: fragments 폴더/파일명 변경 시 th:replace 경로를 함께 수정하세요. -->
+<main class="page-content">
+    <nav aria-label="현재 위치" class="breadcrumb">
+        <ol class="breadcrumb__list">
+            <li><a href="/test.html" th:href="@{/test.html}">홈</a></li>
+            <li aria-current="page">고객센터</li>
+        </ol>
+    </nav>
+
+    <div class="page-title-row">
+        <h1 class="page-title">고객센터</h1>
+        <p class="page-title-sub">공지사항, FAQ, 1:1 문의를 한 곳에서 확인하고 기업 구매 운영 이슈를 빠르게 해결하세요.</p>
+    </div>
+
+    <section class="guid-hero panel">
+        <div class="guid-hero__copy">
+            <span class="badge badge--blue">기업 전용 지원</span>
+            <h2 class="guid-hero__title">주문 운영부터 세금계산서, 정기 납품 문의까지 빠르게 연결됩니다.</h2>
+            <p class="guid-hero__desc">거래처 담당자가 자주 찾는 고객지원 경로를 우선 배치했습니다. 긴급 출고, 배송 이슈, 견적서 관련 문의도 각 메뉴에서 바로 접수할 수
+                있습니다.</p>
+        </div>
+        <div class="guid-hero__meta">
+            <dl class="guid-hero__stats">
+                <div>
+                    <dt>상담 운영시간</dt>
+                    <dd>평일 09:00 - 18:00</dd>
+                </div>
+                <div>
+                    <dt>대표 메일</dt>
+                    <dd>support@tradehub.co.kr</dd>
+                </div>
+                <div>
+                    <dt>대표 번호</dt>
+                    <dd>02-6952-2400</dd>
+                </div>
+            </dl>
+        </div>
+    </section>
+
+    <section class="guid-shortcuts">
+        <a aria-label="공지사항으로 이동" class="guid-card panel" th:href="@{/cs/notice}">
+            <div class="guid-card__icon"><i class="fas fa-bullhorn"></i></div>
+            <div class="guid-card__body">
+                <strong class="guid-card__title">공지사항</strong>
+                <p class="guid-card__text">시스템 점검, 배송 운영, 세금계산서 발행 정책 변경 안내를 확인합니다.</p>
+            </div>
+            <span class="btn-secondary guid-card__cta">바로가기</span>
+        </a>
+        <a aria-label="자주 묻는 질문으로 이동" class="guid-card panel" th:href="@{/cs/faq}">
+            <div class="guid-card__icon"><i class="fas fa-circle-question"></i></div>
+            <div class="guid-card__body">
+                <strong class="guid-card__title">FAQ</strong>
+                <p class="guid-card__text">주문, 결제, 배송, 회원 계정 관련 자주 묻는 질문을 빠르게 찾아볼 수 있습니다.</p>
+            </div>
+            <span class="btn-secondary guid-card__cta">바로가기</span>
+        </a>
+        <a aria-label="1대1 문의로 이동(일반유저)" class="guid-card panel"
+           th:href="@{/cs/qna/list}" sec:authorize="hasAnyAuthority('VIEWER','BUYER','SELLER','FULL_RIGHT')">
+            <div class="guid-card__icon"><i class="fas fa-headset"></i></div>
+            <div class="guid-card__body">
+                <strong class="guid-card__title">1:1 문의</strong>
+                <p class="guid-card__text">담당자별 맞춤 응답이 필요한 문의를 접수하고 첨부파일과 함께 상세 내용을 남길 수 있습니다.</p>
+            </div>
+            <span class="btn-secondary guid-card__cta">바로가기</span>
+        </a>
+        <a aria-label="1대1 문의로 이동(관리자)" class="guid-card panel" href="./qna/qna_answer_list_user.html"
+           th:href="@{/cs/admin/qna/list}" sec:authorize="hasAnyAuthority('ADMIN','MEMBER_APPROVAL','ORDER_MANAGER','PRODUCT_MANAGER','MASTER')">
+            <div class="guid-card__icon"><i class="fas fa-headset"></i></div>
+            <div class="guid-card__body">
+                <strong class="guid-card__title">1:1 문의(관리자)</strong>
+                <p class="guid-card__text">담당자별 맞춤 응답이 필요한 문의를 접수하고 첨부파일과 함께 상세 내용을 남길 수 있습니다.</p>
+            </div>
+            <span class="btn-secondary guid-card__cta">바로가기</span>
+        </a>
+    </section>
+
+    <section class="guid-main">
+        <div class="guid-main__primary">
+            <section class="panel">
+                <div class="panel__header">
+                    <h2 class="panel__title">공지사항</h2>
+                    <a class="btn-ghost" href="/cs/notice" th:href="@{/cs/notice}">전체 보기</a>
+                </div>
+
+                <div class="guid-notice" th:if="${!#lists.isEmpty(noticeList)}">
+                    <div class="guid-notice__head">
+                        <span class="guid-notice__no">no</span>
+                        <span class="guid-notice__tag">태그</span>
+                        <span class="guid-notice__title">제목</span>
+                        <span class="guid-notice__date">등록일</span>
+                    </div>
+
+                    <div class="guid-notice__body">
+                        <a class="guid-notice__row"
+                           th:classappend="${notice.isImportant} ? ' is-pinned' : ''"
+                           th:each="notice, stat : ${noticeList}"
+                           th:href="@{/cs/notice/detail/{id}(id=${notice.noticeId})}">
+                            <span class="guid-notice__no" th:text="${stat.count}"></span>
+                            <span class="guid-notice__tag" th:text="${notice.tag.label}"></span>
+                            <span class="guid-notice__title">
+                                <span class="guid-notice__pin" th:if="${notice.isImportant}">[중요]</span>
+                                <span th:text="${notice.title}"></span>
+                            </span>
+                            <span class="guid-notice__date"
+                                  th:text="${#temporals.format(notice.createdAt, 'yyyy-MM-dd')}"></span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="guid-empty" th:if="${#lists.isEmpty(noticeList)}">
+                    <i aria-hidden="true" class="fas fa-bullhorn"></i>
+                    <strong>등록된 공지사항이 없습니다.</strong>
+                </div>
+            </section>
+        </div>
+
+        <aside class="guid-main__aside">
+            <section class="panel">
+                <div class="panel__header">
+                    <h2 class="panel__title">1:1 문의 안내</h2>
+                </div>
+                <ol class="guid-steps">
+                    <li class="guid-steps__item">
+                        <strong>문의 유형 선택</strong>
+                        <p>주문, 배송, 반품, 세금계산서, 계정 권한 등 세부 유형을 먼저 선택하세요.</p>
+                    </li>
+                    <li class="guid-steps__item">
+                        <strong>상세 내용 작성</strong>
+                        <p>주문번호, 사업자명, 담당자 연락처를 포함하면 더 빠르게 처리됩니다.</p>
+                    </li>
+                    <li class="guid-steps__item">
+                        <strong>답변 확인</strong>
+                        <p>마이페이지 또는 내 문의 내역에서 답변 상태와 처리 결과를 확인할 수 있습니다.</p>
+                    </li>
+                </ol>
+                <div class="guid-actions" sec:authorize="!hasAuthority('ADMIN')">
+                    <a class="btn-primary" href="/cs-inquiry" th:href="@{/cs-inquiry}">1:1 문의하기</a>
+                    <a class="btn-secondary" href="/cs-my-inquiry" th:href="@{/cs-my-inquiry}">내 문의 내역</a>
+                </div>
+            </section>
+        </aside>
+    </section>
+</main>
+
+<!-- 공통 푸터 -->
+<!-- 경로 변경 시 수정: js 폴더 이동/이름 변경 시 아래 src 경로를 함께 수정하세요. -->
+</body>
+</html>

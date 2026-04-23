@@ -1,0 +1,356 @@
+/* rejected.css */
+
+/*
+ * 의미:
+ * - 회원가입 거부 안내 페이지(/auth/rejected)의 레이아웃/컴포넌트 스타일을 담당합니다.
+ *
+ * 경로 메모:
+ * - 폴더 구조를 바꾸면 아래 HTML 링크 경로를 함께 수정해야 합니다.
+ * - <link rel="stylesheet" href="css/rejected.css">
+ */
+
+:root {
+  --p-ink:     #1c3d5a;
+  --p-blue:    #0070c0;
+  --p-text:    #1e2a38;
+  --p-sub:     #4a5568;
+  --p-muted:   #8a95a3;
+  --p-white:   #ffffff;
+  --p-surface: #eef0f4;
+  --p-border:  #dce0e8;
+  --p-red:          #c0392b;
+  --p-red-bg:       #fef2f2;
+  --p-red-border:   #fecaca;
+  --p-red-dark:     #7f1d1d;
+  --s-xs: 0 1px 3px rgba(28, 61, 90, 0.06);
+  --s-sm: 0 2px 8px rgba(28, 61, 90, 0.08);
+  --s-md: 0 4px 20px rgba(28, 61, 90, 0.10);
+  --r7:   7px;
+  --r10:  10px;
+  --pill: 999px;
+  --t:    all 0.18s ease;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  background: var(--p-surface);
+  color: var(--p-text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==============================================
+   SLIM HEADER
+   ============================================== */
+.gh-slim {
+  background: var(--p-white);
+  border-bottom: 1px solid var(--p-border);
+  box-shadow: var(--s-xs);
+}
+.gh-slim__inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+}
+.gh-slim__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.gh-slim__brand span {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--p-ink);
+  letter-spacing: -0.3px;
+}
+.gh-slim__brand span strong { font-weight: 900; }
+
+
+/* ==============================================
+   PAGE LAYOUT
+   ============================================== */
+.page-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 16px;
+}
+
+
+/* ==============================================
+   REJECTED CARD
+   ============================================== */
+.rejected-card {
+  background: var(--p-white);
+  border: 1px solid var(--p-border);
+  border-radius: 20px;
+  box-shadow: var(--s-md);
+  width: 100%;
+  max-width: 480px;
+  overflow: hidden;
+}
+
+/* 상단 배너 — 레드 계열 */
+.rejected-card__banner {
+  background: linear-gradient(135deg, #7f1d1d 0%, #c0392b 100%);
+  padding: 36px 32px 32px;
+  position: relative;
+  overflow: hidden;
+}
+.rejected-card__banner::before {
+  content: '';
+  position: absolute;
+  right: -30px;
+  top: -30px;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+}
+.rejected-card__banner::after {
+  content: '';
+  position: absolute;
+  right: 20px;
+  bottom: -40px;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.rejected-card__icon-wrap {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  position: relative;
+  z-index: 1;
+}
+.rejected-card__icon-wrap i {
+  font-size: 26px;
+  color: var(--p-white);
+}
+
+.rejected-card__banner-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--p-white);
+  letter-spacing: -0.4px;
+  line-height: 1.3;
+  position: relative;
+  z-index: 1;
+}
+.rejected-card__banner-sub {
+  margin-top: 8px;
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.65);
+  line-height: 1.55;
+  position: relative;
+  z-index: 1;
+}
+
+/* 본문 */
+.rejected-card__body {
+  padding: 28px 32px 32px;
+}
+
+/* 거부 사유 박스 */
+.rejected-reason {
+  background: var(--p-red-bg);
+  border: 1px solid var(--p-red-border);
+  border-radius: var(--r10);
+  padding: 20px;
+  margin-bottom: 24px;
+}
+.rejected-reason__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--p-red);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-bottom: 10px;
+}
+.rejected-reason__label i { font-size: 11px; }
+
+.rejected-reason__text {
+  font-size: 14px;
+  color: #7f1d1d;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* 안내 목록 */
+.rejected-info {
+  background: #f8fafc;
+  border: 1px solid var(--p-border);
+  border-radius: var(--r10);
+  padding: 18px 20px;
+  margin-bottom: 24px;
+}
+.rejected-info__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.rejected-info__row + .rejected-info__row {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--p-border);
+}
+.rejected-info__dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 12px;
+}
+.rejected-info__dot--blue  { background: #e0f0fb; color: var(--p-blue); }
+.rejected-info__dot--red   { background: #fee2e2; color: var(--p-red);  }
+
+.rejected-info__text {
+  padding-top: 4px;
+  font-size: 13.5px;
+  color: var(--p-sub);
+  line-height: 1.6;
+}
+.rejected-info__text strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--p-text);
+  margin-bottom: 2px;
+}
+
+/* 관리자 문의 버튼 */
+.btn-contact {
+  width: 100%;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--p-ink);
+  color: var(--p-white);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  text-decoration: none;
+  transition: var(--t);
+  margin-bottom: 12px;
+}
+.btn-contact:hover {
+  background: #254f72;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(28, 61, 90, 0.20);
+}
+.btn-contact:active { transform: translateY(0); }
+
+/* 재가입 보조 링크 */
+.btn-reregister {
+  width: 100%;
+  height: 44px;
+  border-radius: 14px;
+  background: transparent;
+  border: 1px solid var(--p-border);
+  color: var(--p-sub);
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  transition: var(--t);
+}
+.btn-reregister:hover {
+  border-color: var(--p-blue);
+  color: var(--p-blue);
+  background: #f0f7ff;
+}
+
+/* ==============================================
+   CARD FOOTER (Fixed Alignment)
+   ============================================== */
+.rejected-card__footer {
+  padding: 16px 32px 24px;
+  border-top: 1px solid var(--p-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.rejected-card__footer-text {
+  font-size: 12.5px;
+  color: var(--p-muted);
+}
+
+.rejected-card__footer-links {
+  display: flex;
+  align-items: center; /* 수직 중앙 정렬 */
+  gap: 14px;
+}
+
+/* 링크와 버튼을 동일한 스타일로 통합 */
+.rejected-card__footer-links a,
+.rejected-card__footer-links button {
+  font-size: 12.5px;
+  color: var(--p-sub);
+  text-decoration: none;
+  transition: var(--t);
+
+  /* 버튼 기본값 초기화 */
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  line-height: 1; /* 텍스트 높이 일치 */
+}
+
+.rejected-card__footer-links a:hover,
+.rejected-card__footer-links button:hover {
+  color: var(--p-blue);
+}
+
+/* 폼 요소가 레이아웃을 깨지 않도록 설정 */
+.rejected-card__footer-links form {
+  display: flex;
+  align-items: center;
+}
+
+
+/* ==============================================
+   RESPONSIVE
+   ============================================== */
+@media (max-width: 520px) {
+  .rejected-card__banner { padding: 28px 20px 24px; }
+  .rejected-card__body   { padding: 22px 20px 24px; }
+  .rejected-card__footer { padding: 14px 20px 20px; }
+  .rejected-card__banner-title { font-size: 19px; }
+}

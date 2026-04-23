@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{fragments/mypage-sidebar :: mypageSidebar})}">
+<head>
+
+    <title>배송 목록</title>
+
+    <th:block th:fragment="extraHead">
+        <link rel="stylesheet" href="/css/admin-common.css"/>
+        <link rel="stylesheet" href="/css/delivery/delivery-list.css"/>
+        <link rel="stylesheet" href="/css/fragments/mypage-sidebar.css"/>
+        <link rel="stylesheet" href="/css/fragments/pagination.css"/>
+
+        <script src="/js/admin-common.js"></script>
+        <script src="/js/delivery/delivery-list.js"></script>
+        <script src="/js/fragments/mypage-sidebar.js"></script>
+    </th:block>
+
+</head>
+<body>
+<main>
+
+    <section class="mypage-content">
+        <div class="page-hd">
+            <div>
+                <h2 class="page-hd__title">배송 목록</h2>
+                <p class="page-hd__sub">내가 판매한 상품의 배송 현황을 확인합니다.</p>
+            </div>
+        </div>
+
+        <!-- KPI -->
+        <div class="kpi-grid kpi-grid--5 mb-16">
+            <button type="button" class="kpi-card kpi-card--blue kpi-card-button"
+                    onclick="fetchFilter(0, '')">
+                <div class="kpi-card__icon"><i class="fas fa-truck"></i></div>
+                <div class="kpi-card__body">
+                    <p class="kpi-card__label">전체</p>
+                    <p class="kpi-card__value" th:text="${statusCounts['total'] ?: 0}">0</p>
+                </div>
+            </button>
+            <button type="button" class="kpi-card kpi-card--amber kpi-card-button"
+                    onclick="fetchFilter(0, 'READY')">
+                <div class="kpi-card__icon"><i class="fas fa-box"></i></div>
+                <div class="kpi-card__body">
+                    <p class="kpi-card__label">주문 완료</p>
+                    <p class="kpi-card__value" th:text="${statusCounts['READY'] ?: 0}">0</p>
+                </div>
+            </button>
+            <button type="button" class="kpi-card kpi-card--sky kpi-card-button"
+                    onclick="fetchFilter(0, 'SHIPPING')">
+                <div class="kpi-card__icon"><i class="fas fa-shipping-fast"></i></div>
+                <div class="kpi-card__body">
+                    <p class="kpi-card__label">배송중</p>
+                    <p class="kpi-card__value" th:text="${statusCounts['SHIPPING'] ?: 0}">0</p>
+                </div>
+            </button>
+            <button type="button" class="kpi-card kpi-card--teal kpi-card-button"
+                    onclick="fetchFilter(0, 'DONE')">
+                <div class="kpi-card__icon"><i class="fas fa-check-circle"></i></div>
+                <div class="kpi-card__body">
+                    <p class="kpi-card__label">배송 완료</p>
+                    <p class="kpi-card__value" th:text="${statusCounts['DONE'] ?: 0}">0</p>
+                </div>
+            </button>
+            <button type="button" class="kpi-card kpi-card--red kpi-card-button"
+                    onclick="fetchFilter(0, 'RETURN')">
+                <div class="kpi-card__icon"><i class="fas fa-exchange-alt"></i></div>
+                <div class="kpi-card__body">
+                    <p class="kpi-card__label">반품/반송</p>
+                    <p class="kpi-card__value" th:text="${statusCounts['RETURN'] ?: 0}">0</p>
+                </div>
+            </button>
+        </div>
+
+        <!-- 필터 -->
+        <div class="panel" style="padding: 14px 20px;">
+            <div class="tab-bar mb-16" th:if="${(member.buyer and member.seller) or member.parentsEmail == null}">
+
+                <div class="tab-group">
+                    <button type="button" class="tab-btn" th:classappend="${searchDto.deliveryType == null} ? ' active'"
+                            onclick="switchDeliveryType(null)">전체</button>
+                    <button type="button" class="tab-btn" th:classappend="${searchDto.deliveryType?.name() == 'SELF'} ? ' active'"
+                            onclick="switchDeliveryType('SELF')">직접 등록</button>
+                    <button type="button" class="tab-btn" th:classappend="${searchDto.deliveryType?.name() == 'PLATFORM'} ? ' active'"
+                            onclick="switchDeliveryType('PLATFORM')">플랫폼 위임</button>
+                </div>
+            </div>
+            <div class="prod-filter" style="flex-wrap:nowrap; gap:10px; padding:0; align-items:center;">
+
+                <!-- 검색타입 + 검색어 -->
+                <div style="display:flex; align-items:center; border:1.5px solid var(--p-border-h); border-radius:var(--r5); background:var(--p-white); overflow:hidden; flex:1; min-width:220px;">
+                    <select id="searchType"
+                            style="height:34px; padding:0 8px; font-size:13px; border:none; border-right:1.5px solid var(--p-border-h); background:var(--p-surface); color:var(--p-sub); min-width:90px; cursor:pointer; outline:none;">
+                        <option value="productName"
+                                th:selected="${searchDto.productName != null}">상품명</option>
+                        <option value="ordermentId"
+                                th:selected="${searchDto.ordermentId != null}">주문번호</option>
+                        <option value="memberName"
+                                th:selected="${searchDto.memberName != null}">수령인</option>
+                        <option value="trackingNumber"
+                                th:selected="${searchDto.trackingNumber != null}">운송장 번호</option>
+                    </select>
+                    <div style="position:relative; flex:1;">
+                        <i class="fas fa-search"
+                           style="position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--p-muted); font-size:12px; pointer-events:none;"></i>
+                        <input type="text" class="field__input" id="keyword" placeholder="검색어 입력"
+                               th:value="${searchDto.productName != null ? searchDto.productName :
+                                 (searchDto.memberName != null ? searchDto.memberName :
+                                 (searchDto.ordermentId != null ? searchDto.ordermentId : searchDto.trackingNumber))}"
+                               onclick="this.value=''"
+                               style="border:none; height:34px; font-size:13px; padding-left:30px; width:100%; background:transparent; outline:none;"/>
+                    </div>
+                </div>
+
+                <!-- 주문일 -->
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <input type="date" class="field__input" id="createdFrom" style="height:34px; font-size:13px;"
+                           th:value="${searchDto.createdFrom}"/>
+                    <span style="color:var(--p-muted); font-size:12px;">~</span>
+                    <input type="date" class="field__input" id="createdTo" style="height:34px; font-size:13px;"
+                           th:value="${searchDto.createdTo}"/>
+                </div>
+
+                <!-- 버튼 -->
+                <div style="display:flex; gap:6px; margin-left:auto;">
+                    <button class="btn-primary" type="button" onclick="fetchFilter(0)"
+                            style="height:34px; padding:0 16px; font-size:13px;">
+                        <i class="fas fa-search"></i> 검색
+                    </button>
+                    <button class="btn-ghost" type="button" onclick="resetFilter()"
+                            style="height:34px; width:34px; padding:0; justify-content:center;">
+                        <i class="fas fa-rotate-left"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 테이블 -->
+        <div class="panel mt-16">
+            <div class="table-toolbar">
+                <div class="table-toolbar__left">
+                    <span class="table-toolbar__count">
+                        총 <strong th:text="${page.totalElements}">0</strong>건
+                    </span>
+                </div>
+            </div>
+            <div class="data-table-wrap">
+                <table class="data-table" id="deliveryTable">
+                    <thead>
+                    <tr>
+                        <th>주문번호</th>
+                        <th>상품</th>
+                        <th>수령인/주소</th>
+                        <th>배송사/송장번호</th>
+                        <th>주문일</th>
+                        <th>배송상태</th>
+                        <th>관리</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${page.isEmpty()}">
+                        <td colspan="7" class="empty-row">배송 내역이 없습니다.</td>
+                    </tr>
+                    <tr th:each="delivery : ${page.content}" class="delivery-row">
+
+                        <!-- 주문번호 -->
+                        <td>
+                            <span class="data-table__link"
+                                  th:text="'#' + ${delivery.ordermentId}">
+                                1
+                            </span>
+                            <p class="prod-num" th:if="${delivery.seq > 1}"
+                               th:text="'분할 ' + ${delivery.seq} + '번'">분할 배송</p>
+                        </td>
+
+                        <!-- 상품 (구매자명 표시) -->
+                        <td>
+                            <div class="prod-meta">
+                                <div>
+                                    <p class="prod-name" th:text="${delivery.productDisplayName}">상품명</p>
+                                    <p class="prod-num" th:text="${delivery.buyerName}">구매자</p>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- 수령인/주소 -->
+                        <td>
+                            <p class="receiver-name" th:text="${delivery.receiverName ?: '-'}">홍길동</p>
+                            <p class="receiver-addr" th:text="${delivery.receiveAddress ?: '-'}">서울시 강남구</p>
+                        </td>
+
+                        <!-- 배송사/송장번호 -->
+                        <td>
+                            <th:block th:with="s=${delivery.statusCode?.name()}, dtype=${delivery.deliveryType?.name()}">
+                                <!-- PREPARED + 운송장 없음 + 직접등록 → 판매자 처리 중 -->
+                                <th:block th:if="${s == 'PREPARED' and delivery.trackingNumber == null and dtype == 'SELF'}">
+                                    <p class="carrier-name" style="color:var(--p-muted); font-size:12px;">⏳ 판매자 처리 중</p>
+                                    <p class="invoice-no" style="font-size:11px;">직접 등록</p>
+                                </th:block>
+                                <!-- PREPARED + 운송장 없음 + 플랫폼 위임 → 등록 필요 -->
+                                <th:block th:if="${s == 'PREPARED' and delivery.trackingNumber == null and dtype == 'PLATFORM'}">
+                                    <p class="carrier-name" style="color:#e53e3e; font-weight:600; font-size:12px;">⚠ 등록 필요</p>
+                                    <p class="invoice-no" style="font-size:11px;">플랫폼 위임</p>
+                                </th:block>
+                                <!-- 반품 진행중 → 회수 운송장 표시 -->
+                                <th:block th:if="${s == 'REFUND_IN_PROGRESS' or s == 'REFUNDED'}">
+                                    <p class="carrier-name" style="color:var(--p-muted); font-size:12px;">회수 운송장</p>
+                                    <p class="invoice-no" style="font-size:11px; color:#e65100;"
+                                       th:text="${delivery.refundTrackingNumber ?: '미등록'}">미등록</p>
+                                </th:block>
+                                <!-- 그 외 일반 표시 -->
+                                <th:block th:if="${not (s == 'PREPARED' and delivery.trackingNumber == null) and s != 'REFUND_IN_PROGRESS' and s != 'REFUNDED'}">
+                                    <p class="carrier-name" th:text="${delivery.carrier ?: '-'}">CJ대한통운</p>
+                                    <p class="invoice-no" th:text="${delivery.trackingNumber ?: '미등록'}">1234567890</p>
+                                </th:block>
+                            </th:block>
+                        </td>
+
+                        <!-- 주문일 -->
+                        <td>
+                            <p th:text="${delivery.created != null ? #temporals.format(delivery.created, 'yyyy-MM-dd') : '-'}">
+                                2026-01-01
+                            </p>
+                            <p class="shipped-date"
+                               th:text="${delivery.confirmedAt != null ? '확정 ' + #temporals.format(delivery.confirmedAt, 'MM-dd') : ''}">
+                            </p>
+                        </td>
+
+                        <!-- 배송상태 -->
+                        <td>
+                            <span th:with="s=${delivery.statusCode?.name()}"
+                                  th:class="${s == 'READY' or s == 'PREPARED'}                                         ? 'dlv-status dlv-ready'    :
+                                            (${s == 'ACCEPTED'}                                                          ? 'dlv-status dlv-shipping' :
+                                            (${s == 'DELIVERED'}                                                         ? 'dlv-status dlv-done'     :
+                                            (${s == 'RETURNED' or s == 'REFUND_IN_PROGRESS' or s == 'REFUNDED'}         ? 'dlv-status dlv-return'   : 'dlv-status dlv-ready')))"
+                                  th:text="${s == 'READY'}               ? '배송 준비중'  :
+                                             (${s == 'PREPARED'}           ? '상품 준비완료':
+                                             (${s == 'ACCEPTED'}           ? '배송중'       :
+                                             (${s == 'DELIVERED'}          ? '배송 완료'    :
+                                             (${s == 'RETURNED'}           ? '반송'         :
+                                             (${s == 'REFUND_IN_PROGRESS' and delivery.refundStatus == 'REJECTED'} ? '반품 반려'  :
+                                             (${s == 'REFUND_IN_PROGRESS'} ? '반품 진행중'  :
+                                             (${s == 'REFUNDED'}           ? '반품 완료'    : '-')))))))">
+                                상태
+                            </span>
+                        </td>
+
+                        <!-- 관리 -->
+                        <td>
+                            <div class="tbl-actions">
+                                <a th:href="@{/mypage/delivery/seller/detail(deliveryId=${delivery.deliveryId})}"
+                                   class="btn-ghost btn-sm">상세</a>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 페이지네이션 -->
+            <div th:replace="~{pagination/pagination :: pagination}"></div>
+        </div>
+
+        <!-- 토스트 -->
+        <div class="preg-toast" id="listToast" role="alert" aria-live="polite" aria-atomic="true">
+            <i class="fas fa-check-circle"></i>
+            <span class="preg-toast__msg" id="listToastMsg"></span>
+        </div>
+
+    </section>
+
+</main>
+</body>
+</html>

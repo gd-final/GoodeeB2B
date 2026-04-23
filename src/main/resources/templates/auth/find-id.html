@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+  <meta charset="UTF-8">
+  <title>아이디 찾기 - TradeHub Supply</title>
+  <th:block th:fragment="extraHead">
+    <link rel="stylesheet" th:href="@{/css/auth/find-id.css}">
+
+    <script th:src="@{/js/api/business_api.js}" defer></script>
+    <script th:src="@{/js/auth/signup_common.js}" defer></script>
+    <script th:src="@{/js/auth/step2.js}" defer></script>
+    <script th:src="@{/js/auth/find-id.js}" defer></script>
+  </th:block>
+
+</head>
+<body>
+<main class="page-content">
+  <nav class="breadcrumb" aria-label="현재 위치">
+    <ol class="breadcrumb__list">
+      <li><a th:href="@{/}">홈</a></li>
+      <li><a th:href="@{/login}">로그인</a></li>
+      <li aria-current="page">아이디 찾기</li>
+    </ol>
+  </nav>
+
+  <div class="page-title-row">
+    <h1 class="page-title">아이디 찾기</h1>
+    <p class="page-title-sub">사업자 인증으로 가입된 계정을 확인합니다.</p>
+  </div>
+
+  <div class="reg-stepper" role="list" aria-label="진행 단계">
+    <div class="reg-stepper__item is-active" role="listitem" id="step-indicator-1">
+      <div class="reg-stepper__circle" aria-hidden="true">
+        <span class="reg-stepper__num">1</span>
+        <i class="fas reg-stepper__check" id="step-check-1" aria-hidden="true"></i>
+      </div>
+      <div class="reg-stepper__label">
+        <span class="reg-stepper__title">사업자번호 확인</span>
+        <span class="reg-stepper__sub">유효성 검증</span>
+      </div>
+    </div>
+    <div class="reg-stepper__line" aria-hidden="true"></div>
+    <div class="reg-stepper__item" role="listitem" id="step-indicator-2">
+      <div class="reg-stepper__circle" aria-hidden="true">
+        <span class="reg-stepper__num">2</span>
+        <i class="fas reg-stepper__check" id="step-check-2" aria-hidden="true"></i>
+      </div>
+      <div class="reg-stepper__label">
+        <span class="reg-stepper__title">사업자 정보 확인</span>
+        <span class="reg-stepper__sub">진위 여부 판별</span>
+      </div>
+    </div>
+    <div class="reg-stepper__line" aria-hidden="true"></div>
+    <div class="reg-stepper__item" role="listitem" id="step-indicator-3">
+      <div class="reg-stepper__circle" aria-hidden="true">
+        <span class="reg-stepper__num">3</span>
+        <i class="fas reg-stepper__check" id="step-check-3" aria-hidden="true"></i>
+      </div>
+      <div class="reg-stepper__label">
+        <span class="reg-stepper__title">아이디 확인</span>
+        <span class="reg-stepper__sub">가입 계정 표시</span>
+      </div>
+    </div>
+  </div>
+
+  <div th:replace="~{fragments/auth/biz-no :: biz-no}"></div>
+  <div th:replace="~{fragments/auth/biz-info :: biz-info}"></div>
+
+  <div class="reg-panel panel find-id-result-panel" id="step-3" hidden aria-hidden="true" role="region" aria-labelledby="step3-heading">
+    <div class="panel__header">
+      <h2 class="panel__title" id="step3-heading">
+        <span class="reg-step-badge">Step 3</span>
+        아이디 확인 결과
+      </h2>
+      <span class="badge badge--green">확인 완료</span>
+    </div>
+    <p class="reg-panel__desc">사업자 인증이 완료되었습니다. 가입된 계정을 확인하세요.</p>
+
+    <div class="find-result-card" id="find-id-card" aria-live="polite">
+      <div class="find-result-card__icon-wrap" aria-hidden="true">
+        <i class="fas fa-id-card"></i>
+      </div>
+      <div class="find-result-card__body">
+        <p class="find-result-card__label">가입된 아이디</p>
+        <p class="find-result-card__value" id="result-email">-</p>
+        <p class="find-result-card__meta">
+          <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+          가입일: <span id="result-join-date">-</span>
+        </p>
+        <p class="find-result-card__meta">
+          <i class="fas fa-building" aria-hidden="true"></i>
+          회사명: <span id="result-company">-</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="find-empty" id="find-id-empty" hidden>
+      <i class="fas fa-search find-empty__icon" aria-hidden="true"></i>
+      <p class="find-empty__title">일치하는 계정을 찾지 못했습니다</p>
+      <p class="find-empty__desc">
+        입력하신 사업자 정보로 가입된 계정이 없습니다.<br>
+        정보를 다시 확인하거나 고객센터에 문의해 주세요.
+      </p>
+    </div>
+
+    <div class="reg-panel__foot">
+      <a th:href="@{/auth/login}" class="btn-primary">
+        <i class="fas fa-sign-in-alt" aria-hidden="true"></i> 로그인하기
+      </a>
+      <a th:href="@{/auth/findPw}" class="btn-secondary">
+        비밀번호 찾기
+      </a>
+    </div>
+  </div>
+</main>
+
+</body>
+</html>

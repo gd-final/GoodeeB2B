@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+  <title>장바구니 - Goodee B2B</title>
+  <th:block th:fragment="extraHead">
+    <meta name="_csrf"        th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <link rel="stylesheet" th:href="@{/css/cart/cart.css}">
+    <link rel="stylesheet" th:href="@{/css/quote-modal/quote-modal.css}">
+    <link rel="stylesheet" th:href="@{/css/fragments/mypage-sidebar.css}">
+    <script th:src="@{/js/fragments/mypage-sidebar.js}" defer></script>
+    <script th:src="@{/js/cart/cart.js}" defer></script>
+  </th:block>
+</head>
+<body>
+
+<main class="page-content cart-page">
+
+  <nav class="breadcrumb" aria-label="현재 위치">
+    <ol class="breadcrumb__list">
+      <li><a th:href="@{/}">홈</a></li>
+      <li><a th:href="@{/mypage}">마이페이지</a></li>
+      <li aria-current="page">장바구니</li>
+    </ol>
+  </nav>
+
+  <div class="mp-layout">
+    <aside th:replace="~{fragments/mypage-sidebar :: mypageSidebar}"></aside>
+
+    <section class="cart-section" aria-label="장바구니">
+
+      <div class="page-title-row">
+        <h1 class="page-title">장바구니</h1>
+        <p class="page-title-sub">수량에 따라 단가가 자동 계산되며, 최소 주문 수량 기준으로 주문할 수 있습니다.</p>
+      </div>
+
+      <div class="cart-content-layout" id="cartContentLayout">
+
+        <!-- 카트 목록 영역 -->
+        <div class="cart-list-area">
+
+          <!-- 액션 바 -->
+          <div class="cart-action-bar">
+            <label class="cart-check-all">
+              <input type="checkbox" id="cartCheckAll" aria-label="전체 선택">
+              <span>전체 선택</span>
+            </label>
+            <div class="cart-action-bar__right">
+              <button type="button" class="cart-tool-btn cart-tool-btn--danger"
+                      id="cartDeleteSelectedBtn" disabled>
+                선택 삭제
+              </button>
+            </div>
+          </div>
+
+          <!-- 상품 그룹 목록 -->
+          <ul class="cart-group-list" id="cartGroupList"
+              th:if="${!#lists.isEmpty(cartGroups)}">
+
+            <li class="cart-group"
+                th:each="group : ${cartGroups}"
+                th:attr="data-product-id=${group.productId},
+                         data-product-name=${group.productName},
+                         data-discount-rate=${group.discountRate != null ? group.discountRate : 0},
+                         data-price=${group.price != null ? group.price : 0},
+                         data-final-price=${group.finalPrice != null ? group.finalPrice : 0},
+                         data-sale-total-price=${group.saleTotalPrice != null ? group.saleTotalPrice : 0},
+                         data-moq=${group.moq}">
+
+              <div class="cart-layout">
+
+                <!-- ══ 좌측: 상품정보 + 옵션 ══ -->
+                <div class="cart-left">
+
+                  <!-- 상품 헤더 -->
+                  <div class="cart-prod-header">
+                    <label class="cart-card__check">
+                      <input type="checkbox"
+                             class="cart-product-check"
+                             data-role="product-select"
+                             th:value="${group.productId}"
+                             aria-label="상품 선택">
+                    </label>
+
+                    <a class="cart-card__thumb"
+                       th:href="@{/products/{id}(id=${group.productId})}"
+                       aria-label="상품 상세 보기">
+                      <img th:if="${group.mainImg != null and !#strings.isEmpty(group.mainImg)}"
+                           th:src="@{'/upload/' + ${group.mainImg}}"
+                           th:alt="${group.productName}">
+                      <i class="fas fa-box" aria-hidden="true"
+                         th:unless="${group.mainImg != null and !#strings.isEmpty(group.mainImg)}"></i>
+                    </a>
+
+                    <div class="cart-card__name-wrap">
+                      <p class="cart-card__category"
+                         th:if="${group.categoryName != null}"
+                         th:text="${group.categoryName}"></p>
+                      <a class="cart-card__name"
+                         th:href="@{/products/{id}(id=${group.productId})}"
+                         th:text="${group.productName}">상품명</a>
+                      <div class="cart-prod-meta">
+                        <span class="cart-prod-meta__badge"
+                              th:if="${group.discountRate != null and group.discountRate > 0}"
+                              th:text="${group.discountRate} + '%'">0%</span>
+                        <span class="cart-prod-meta__price"
+                              th:text="|₩${#numbers.formatInteger(group.finalPrice, 0, 'COMMA')}원|">₩0원</span>
+                        <span class="cart-prod-meta__origin"
+                              th:if="${group.discountRate != null and group.discountRate > 0}"
+                              th:text="|₩${#numbers.formatInteger(group.price, 0, 'COMMA')}원|">₩0원</span>
+                        <div class="cart-tier-wrap"
+                             th:if="${group.quantityPriceTiers != null and !#lists.isEmpty(group.quantityPriceTiers)}">
+                          <div class="cart-tier-sep"></div>
+                          <button type="button" class="cart-tier-btn" aria-label="수량별 단가 보기">
+                            <i class="fas fa-info-circle" aria-hidden="true"></i>
+                            <span class="cart-tier-label">수량별단가</span>
+                          </button>
+                          <div class="cart-tier-tooltip" role="tooltip">
+                            <p class="cart-tier-tooltip__title">수량별 단가</p>
+                            <table class="cart-tier-table">
+                              <thead>
+                              <tr><th>수량 범위</th><th>단가</th></tr>
+                              </thead>
+                              <tbody>
+                              <tr th:each="tier : ${group.quantityPriceTiers}">
+                                <td th:text="|${tier.minQty}${tier.maxQty != null ? '~' + tier.maxQty + '개' : '개 이상'}|">-</td>
+                                <td th:text="|₩${#numbers.formatInteger(tier.unitPrice, 0, 'COMMA')}원|">-</td>
+                              </tr>
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                          <span class="min-qty" th:if="${group.moq != null}">
+                            최소수량 : <span th:text="|${group.moq + '개'}|">개</span>
+                          </span>
+                      </div>
+
+                    </div>
+                  </div>
+
+                  <!-- 옵션 헤더 (고정) -->
+                  <div class="cart-opt-head">
+                    <span>옵션</span>
+                    <span>옵션 추가금</span>
+                    <span>수량</span>
+                    <span>합계</span>
+                  </div>
+
+                  <!-- 옵션 행 (스크롤) -->
+                  <div class="cart-opt-body">
+                    <div class="cart-opt-row cart-detail-table__option"
+                         th:each="item : ${group.items}"
+                         th:attr="data-cart-item-id=${item.cartItemId},
+                                  data-product-option-id=${item.productOptionId},
+                                  data-option-label=${item.optionLabel},
+                                  data-option-add-price=${item.optionAddPrice != null ? item.optionAddPrice : 0}">
+
+                      <div class="cart-opt-row__name">
+                        <span th:if="${item.optionLabel != null and !#strings.isEmpty(item.optionLabel)}"
+                              th:text="${item.optionLabel}">옵션명</span>
+                        <span th:unless="${item.optionLabel != null and !#strings.isEmpty(item.optionLabel)}"
+                              class="cart-opt-row__no-opt">기본</span>
+                      </div>
+
+                      <div class="cart-opt-row__add cart-detail-table__add-price">
+                        <span th:if="${item.optionAddPrice != null and item.optionAddPrice > 0}"
+                              th:text="|+₩${#numbers.formatInteger(item.optionAddPrice, 0, 'COMMA')}원|">+₩0원</span>
+                        <span th:unless="${item.optionAddPrice != null and item.optionAddPrice > 0}"
+                              class="cart-detail-table__muted">+₩0원</span>
+                      </div>
+
+                      <div class="cart-opt-row__qty">
+                        <div class="cart-qty-ctrl"
+                             th:attr="data-cart-item-id=${item.cartItemId},
+                                      data-product-id=${group.productId}">
+                          <button type="button" class="cart-qty-ctrl__btn"
+                                  data-role="qty-minus" aria-label="수량 감소">−</button>
+                          <input type="number"
+                                 class="cart-qty-ctrl__input"
+                                 th:value="${item.quantity}"
+                                 min="1"
+                                 aria-label="수량">
+                          <button type="button" class="cart-qty-ctrl__btn"
+                                  data-role="qty-plus" aria-label="수량 증가">+</button>
+                        </div>
+                      </div>
+
+                      <div class="cart-opt-row__sub cart-detail-table__row-sub"
+                           th:attr="data-option-add-price=${item.optionAddPrice != null ? item.optionAddPrice : 0}">
+                        <span th:text="|₩${#numbers.formatInteger(item.rowSubtotalPrice, 0, 'COMMA')}원|">₩0원</span>
+                      </div>
+                    </div>
+
+                    <!-- 빈 행 (항상 3행 유지) -->
+                    <th:block th:if="${group.items.size() < 3}"
+                              th:each="i : ${#numbers.sequence(group.items.size() + 1, 3)}">
+                      <div class="cart-opt-row cart-opt-row--empty">
+                        <div></div><div></div><div></div><div></div>
+                      </div>
+                    </th:block>
+                  </div>
+
+                </div>
+                <!-- /cart-left -->
+
+                <!-- ══ 우측: 가격 요약 ══ -->
+                <div class="cart-right">
+
+                  <div class="cart-right__top">
+                    <button type="button"
+                            class="cart-card__del-btn"
+                            data-role="delete-product"
+                            th:attr="data-product-id=${group.productId}"
+                            aria-label="상품 삭제">
+                      <i class="fas fa-trash-alt" aria-hidden="true"></i>
+                    </button>
+                  </div>
+
+                  <div class="cart-right__rows">
+                    <div class="cart-right__row">
+                      <span class="cart-right__lbl">단가</span>
+                      <span class="cart-right__val" data-role="unit-price"
+                            th:text="|₩${#numbers.formatInteger(group.finalPrice, 0, 'COMMA')}원|">₩0원</span>
+                    </div>
+                    <div class="cart-right__row">
+                      <span class="cart-right__lbl">총 수량</span>
+                      <span class="cart-right__val cart-card__total-qty"
+                            th:text="${group.totalQuantity} + '개'">0개</span>
+                    </div>
+                    <div class="cart-right__row">
+                      <span class="cart-right__lbl">옵션 총액</span>
+                      <span class="cart-right__val cart-opt-total-val"
+                            th:text="|₩${#numbers.formatInteger(group.subtotalPrice - group.baseSubtotalPrice, 0, 'COMMA')}원|">₩0원</span>
+                    </div>
+                    <div class="cart-right__row cart-right__row--subtotal cart-detail-table__foot-subtotal">
+                      <span class="cart-right__lbl">소계
+                        <em class="cart-right__vat">(VAT 별도)</em>
+                      </span>
+                      <span class="cart-right__val cart-detail-table__foot-val"
+                            th:text="|₩${#numbers.formatInteger(group.subtotalPrice, 0, 'COMMA')}원|">₩0원</span>
+                    </div>
+                  </div>
+
+                  <div class="cart-right__total cart-detail-table__foot-total">
+                    <span class="cart-right__total-lbl">총 구매금액
+                      <em class="cart-right__vat">(VAT 10% 포함)</em>
+                    </span>
+                    <span class="cart-right__total-val cart-detail-table__foot-val cart-detail-table__foot-total-val cart-card__total-price"
+                          th:text="|₩${#numbers.formatInteger(group.totalPrice, 0, 'COMMA')}원|">₩0원</span>
+                  </div>
+
+                </div>
+                <!-- /cart-right -->
+
+              </div>
+              <!-- /cart-layout -->
+
+              <!-- JS 재계산용 숨김 데이터 -->
+              <div hidden>
+                <div class="cart-detail-table__base">
+                  <span class="cart-detail-table__base-sub"
+                        th:text="|₩${#numbers.formatInteger(group.baseSubtotalPrice, 0, 'COMMA')}원|">₩0원</span>
+                  <span class="cart-detail-table__qty"
+                        th:text="${group.totalQuantity} + '개'">0개</span>
+                </div>
+              </div>
+
+            </li>
+          </ul>
+
+          <!-- ── 빈 상태 (초기 진입 + 동적 삭제 후) ── -->
+          <div class="cart-empty cart-empty--inline"
+               id="cartEmptyFallback"
+               th:classappend="${#lists.isEmpty(cartGroups)} ? ' is-visible is-animated'">
+            <i class="fas fa-shopping-cart" aria-hidden="true"></i>
+            <p class="cart-empty__title">장바구니가 비어 있습니다.</p>
+            <p class="cart-empty__desc">원하는 상품을 담아 보세요.</p>
+            <a th:href="@{/products}" class="cart-go-btn">상품 둘러보기</a>
+          </div>
+
+        </div>
+        <!-- /cart-list-area -->
+
+        <!-- ══ 주문 예상 금액 패널 (sticky) ══ -->
+        <div class="order-summary" id="orderSummary">
+          <div class="order-summary__title">주문 예상 금액</div>
+
+          <div class="order-summary__rows">
+            <div class="os-row">
+              <span class="os-row__lbl">총 상품 가격</span>
+              <span class="os-row__val" id="osProductPrice">₩0원</span>
+            </div>
+          </div>
+
+          <div class="order-summary__divider"></div>
+
+          <div class="order-summary__total">
+            <div class="order-summary__total-vat">VAT 10% 포함</div>
+            <div class="order-summary__total-val" id="osTotal">₩0원</div>
+          </div>
+
+          <div class="order-summary__btn-wrap">
+            <button type="button" class="order-summary__btn" id="cartOrderBtn" disabled>
+              총 <span id="osCount">0</span>개 상품 견적서 작성
+            </button>
+          </div>
+        </div>
+        <!-- /order-summary -->
+
+      </div>
+      <!-- /cart-content-layout -->
+
+      <!-- ══ 같이 보면 좋은 상품 캐러셀 ══ -->
+      <div class="ad-carousel-section"
+           th:unless="${#lists.isEmpty(productGroups)}"
+           th:classappend="${#lists.isEmpty(cartGroups)} ? ' is-hidden'"
+           id="adCarouselSection">
+
+        <div class="ad-carousel-header">
+          <h2 class="ad-carousel-title">같이 보면 좋은 상품</h2>
+          <div class="ad-tooltip-wrap">
+            <i class="fas fa-info-circle ad-ad-icon"></i>
+            <span class="ad-ad-label">광고</span>
+            <div class="ad-tooltip">광고 서비스를 구매한 제휴업체의 판매상품입니다.</div>
+          </div>
+        </div>
+
+        <div class="ad-carousel-track-wrap">
+          <button type="button" class="ad-carousel-arrow ad-carousel-arrow--prev"
+                  id="adCarouselPrev" aria-label="이전">
+            <i class="fas fa-chevron-left" aria-hidden="true"></i>
+          </button>
+
+          <div class="ad-carousel-track" id="adCarouselTrack">
+            <article class="ad-card"
+                     th:each="product : ${productGroups}"
+                     th:attr="data-id=${product.id}">
+
+              <div class="ad-card__media">
+                <a class="ad-card__img-wrap"
+                   th:href="@{/products/{id}(id=${product.id})}"
+                   aria-label="상품 상세 보기">
+                  <div class="ad-card__thumb">
+                    <img th:if="${product.mainImg != null and !#strings.isEmpty(product.mainImg)}"
+                         th:src="@{'/upload/' + ${product.mainImg}}"
+                         th:alt="${product.name}">
+                    <i class="fas fa-box-open" aria-hidden="true"
+                       th:unless="${product.mainImg != null and !#strings.isEmpty(product.mainImg)}"></i>
+                  </div>
+                </a>
+
+                <button type="button"
+                        class="ad-card__wish-btn"
+                        th:classappend="${product.wished} ? ' is-active'"
+                        th:attr="aria-label=${product.wished ? '관심 상품 해제' : '관심 상품 등록'}">
+                  <i th:class="${product.wished} ? 'fas fa-heart' : 'far fa-heart'" aria-hidden="true"></i>
+                </button>
+              </div>
+
+              <div class="ad-card__body">
+                <span class="ad-card__cat" th:text="${product.categoryName}">카테고리</span>
+                <h3 class="ad-card__name">
+                  <a th:href="@{/products/{id}(id=${product.id})}"
+                     th:text="${product.name}">상품명</a>
+                </h3>
+                <div class="ad-card__price-row">
+                  <th:block th:if="${product.discountRate != null and product.discountRate > 0}">
+                    <span class="ad-card__price-label" th:text="${'회원할인가 ' + product.discountRate + '%'}">회원할인가</span>
+                    <strong class="ad-card__price" th:text="'₩' + ${#numbers.formatInteger(product.finalPrice, 3, 'COMMA')}">₩0</strong>
+                    <del class="ad-card__price-original" th:text="'₩' + ${#numbers.formatInteger(product.price, 3, 'COMMA')}">₩0</del>
+                  </th:block>
+                  <th:block th:if="${product.discountRate == null or product.discountRate == 0}">
+                    <span class="ad-card__price-label">판매가</span>
+                    <strong class="ad-card__price" th:text="'₩' + ${#numbers.formatInteger(product.price, 3, 'COMMA')}">₩0</strong>
+                  </th:block>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <button type="button" class="ad-carousel-arrow ad-carousel-arrow--next"
+                  id="adCarouselNext" aria-label="다음">
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+      <!-- /ad-carousel-section -->
+
+    </section>
+  </div>
+
+  <!-- 토스트 -->
+  <div class="cart-toast" id="cartToast" role="alert" aria-live="polite" aria-atomic="true">
+    <i class="fas fa-check-circle" aria-hidden="true"></i>
+    <span class="cart-toast__msg"></span>
+  </div>
+
+  <!-- ══ 찜 폴더 선택 모달 ══ -->
+  <div id="adWishFolderModal" class="wish-modal">
+    <div class="wish-modal__dialog">
+      <div class="wish-modal__head">
+        <span id="adWishModalTitle">관심상품 그룹 선택</span>
+        <button type="button" class="wish-modal__close" id="adWishModalCloseBtn">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div id="adWishFolderList" class="wish-modal__list"></div>
+      <button type="button" class="wish-folder-new-btn" id="adWishFolderNewBtn">
+        <i class="fas fa-plus"></i>
+        <span>새 그룹 만들기</span>
+      </button>
+      <div class="wish-folder-create" id="adWishFolderCreate" style="display:none;">
+        <input type="text" id="adWishFolderNameInput"
+               class="wish-folder-create__input"
+               placeholder="그룹 이름 입력"
+               maxlength="100"/>
+        <div class="wish-folder-create__btns">
+          <button type="button" class="btn-primary" id="adWishFolderCreateConfirm">확인</button>
+          <button type="button" class="btn-ghost" id="adWishFolderCreateCancel">취소</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="quoteModal" class="estimate-detail-modal" aria-hidden="true">
+    <button type="button" class="ad-carousel-arrow ad-carousel-arrow--prev cart-quote-nav cart-quote-nav--prev" id="quoteNavPrev" aria-label="이전 상품 견적">
+      <i class="fas fa-chevron-left" aria-hidden="true"></i>
+    </button>
+
+    <div class="estimate-detail-modal__dialog">
+      <div class="estimate-detail-modal-header">
+        <span class="estimate-detail-modal-header__title">온라인 견적서</span>
+        <button type="button" class="estimate-detail-modal-header__close" id="quoteModalClose" aria-label="모달 닫기">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="estimate-detail-container">
+        <div class="estimate-title">
+          <div class="estimate-title__spacer"></div>
+          <h2 class="estimate-title__text">견적서</h2>
+          <div class="estimate-title__brand">
+            <i class="fas fa-building estimate-title__brand-icon"></i>
+            <span class="estimate-title__brand-name">Goodee B2B</span>
+          </div>
+        </div>
+
+        <div class="requester-wrapper">
+          <div class="requester-table">
+            <p class="requester-table__intro">이하와 같이 견적합니다.</p>
+            <table>
+              <tbody>
+              <tr>
+                <th>기업명</th>
+                <td><input type="text" class="est-input" id="qmCompany" placeholder="기업명을 입력해주세요."
+                           th:value="${modal != null ? modal.bizName : ''}"></td>
+              </tr>
+              <tr>
+                <th>담당자명</th>
+                <td><input type="text" class="est-input" id="qmContact" placeholder="담당자명을 입력해주세요."
+                           th:value="${modal != null ? modal.name : ''}"></td>
+              </tr>
+              <tr>
+                <th>이메일</th>
+                <td><input type="email" class="est-input" id="qmEmail" placeholder="이메일을 입력해주세요."
+                           th:value="${modal != null ? modal.email : ''}"></td>
+              </tr>
+              <tr>
+                <th>연락처</th>
+                <td>
+                  <div class="est-tel-row"
+                       th:with="telParts=${modal != null && modal.bizTel != null ? #strings.arraySplit(modal.bizTel, '-') : null}">
+                    <input type="text" class="est-input est-input--tel" id="qmTel1" placeholder="010" maxlength="4" th:value="${telParts != null && telParts.length > 0 ? telParts[0] : ''}">
+                    <span>-</span>
+                    <input type="text" class="est-input est-input--tel" id="qmTel2" placeholder="0000" maxlength="4" th:value="${telParts != null && telParts.length > 1 ? telParts[1] : ''}">
+                    <span>-</span>
+                    <input type="text" class="est-input est-input--tel" id="qmTel3" placeholder="0000" maxlength="4" th:value="${telParts != null && telParts.length > 2 ? telParts[2] : ''}">
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <th>견적일자</th>
+                <td><span id="qmDate"></span></td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="requester-company-table">
+            <div class="requester-company-table__stamp">인<br>감</div>
+            <table>
+              <tbody>
+              <tr><th>사업자명</th><td>(주)구디비투비</td></tr>
+              <tr><th>대표자명</th><td>최지윤</td></tr>
+              <tr><th>업태</th><td>서비스</td></tr>
+              <tr><th>종목</th><td>소프트웨어 개발, 통신판매업 외</td></tr>
+              <tr><th>소재지</th><td>서울시 금천구 가산디지털2로 95 3층 305호 (08505)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="event-date-wrapper">
+          <p class="event-date-wrapper__label">
+            <span class="label-main">
+              정확한 가격 견적을 위해 사용 예정일을 선택해주세요
+              <span class="est-required">(필수)</span>
+              <span class="tooltip-wrap">
+                <i class="fas fa-info-circle tooltip-icon"></i>
+                <span class="tooltip-box">
+                  <strong>안내</strong>
+                  사용 예정일은 당일 제외 후 평일 3일이 지난 다음 영업일부터 선택 가능하며, 주말은 선택할 수 없습니다.<br>
+                  견적에 대한 안내가 필요할 경우 고객센터 및 1대1 채팅을 통해 문의 바랍니다.
+                </span>
+              </span>
+            </span>
+            <span class="label-sub">견적 열람기간은 발행일로부터 7일입니다.</span>
+          </p>
+          <div class="event-date-wrapper__input">
+            <i class="fas fa-calendar-alt"></i>
+            <input type="date" id="qmDeliveryDate">
+          </div>
+        </div>
+
+
+        <div class="estimate-text-group">
+          <span class="estimate-text-group__label">최종 견적금액</span>
+          <strong class="estimate-text-group__value" id="qmTotalVal">₩0</strong>
+          <span class="estimate-text-group__note">(공급가액 부가세 포함)</span>
+        </div>
+
+        <table class="estimate-product-table">
+          <colgroup>
+            <col style="width: 28%;">
+            <col style="width: 12%;">
+            <col style="width: 15%;">
+            <col style="width: 15%;">
+            <col style="width: 12%;">
+            <col style="width: 18%;">
+          </colgroup>
+          <thead>
+          <tr>
+            <th>품명</th>
+            <th>수량</th>
+            <th>단가</th>
+            <th>공급가액</th>
+            <th>부가세</th>
+            <th>합계금액 (부가세포함)</th>
+          </tr>
+          </thead>
+          <tbody id="qmTableBody"></tbody>
+          <tfoot>
+          <tr>
+            <td colspan="3">합계</td>
+            <td id="qmFootSupply">0원</td>
+            <td id="qmFootVat">0원</td>
+            <td class="tfoot-total" id="qmFootTotal">0원</td>
+          </tr>
+          </tfoot>
+        </table>
+
+        <div class="estimate-request-wrapper">
+          <p class="estimate-request-wrapper__label">요구사항</p>
+          <textarea class="estimate-request-textarea" id="qmRequest"
+                    placeholder="요구사항을 입력해주세요. (예: 인쇄 방식, 패키징 요청 등)"></textarea>
+        </div>
+
+        <div class="notify-header">
+          <p class="notify-title">Goodee B2B 판촉 구매안내</p>
+          <div class="notify-option">
+            <span class="notify-option__text">분할 배송 여부</span>
+            <span class="notify-option__required">(선택)</span>
+            <span class="tooltip-wrap notify-option__tooltip">
+              <i class="fas fa-info-circle tooltip-icon"></i>
+              <span class="tooltip-box tooltip-box--sm tooltip-box--right">
+                <strong>분할 배송 안내</strong>
+                분할 배송을 요청하시면 배송 일정이 나뉘거나 추가 비용이 발생할 수 있으며,
+                최종 배송 조건은 판매자 견적서 승인 확정 후 고객님께 안내드립니다.
+              </span>
+            </span>
+            <label class="notify-option__check" for="multiDelivery">
+              <input type="checkbox" id="multiDelivery" name="multiDelivery">
+              <span>신청</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="notification-box-container">
+          <ul>
+            <li>
+              본 견적은
+              <span class="discount-rate" id="qmDiscountRate">0%</span>
+              할인율이 반영된 견적입니다.
+            </li>
+            <li>견적의 세부 사항에 대한 문의는 고객센터 문의, 1대1 채팅을 이용해주세요.</li>
+            <li>기본 배송 외에 추가 요청이 포함된 경우, 추가 비용이 발생하며 견적 금액에 반영될 수 있습니다.</li>
+            <li>본 견적서는 입력하신 내용을 기준으로 작성된 미리보기입니다. 최종 금액은 접수 시 확인 후 확정됩니다.</li>
+          </ul>
+        </div>
+
+        <div class="cart-quote-confirm" id="cartQuoteConfirm"></div>
+      </div>
+
+      <div class="button-group cart-quote-wizard-actions">
+        <button type="button" class="btn-est btn-est--ghost" id="qmPdfBtn">
+          <i class="fas fa-file-pdf"></i> PDF 다운로드
+        </button>
+        <button type="button" class="btn-est btn-est--primary" id="qmOrderBtn">견적서 접수</button>
+      </div>
+    </div>
+
+    <button type="button" class="ad-carousel-arrow ad-carousel-arrow--next cart-quote-nav cart-quote-nav--next" id="quoteNavNext" aria-label="다음 상품 견적">
+      <i class="fas fa-chevron-right" aria-hidden="true"></i>
+    </button>
+  </div>
+
+</main>
+</body>
+</html>

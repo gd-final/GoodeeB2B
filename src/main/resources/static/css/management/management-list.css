@@ -1,0 +1,621 @@
+/* ═══════════════════════════════════════════════════════════
+   member-management.css
+   관리자 회원 관리 페이지 전용 스타일
+   ═══════════════════════════════════════════════════════════ */
+
+
+
+/* ══════════════════════════════════════════
+   레이아웃 (2컬럼)
+   ══════════════════════════════════════════ */
+.mgmt-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 16px;
+    align-items: flex-start;
+}
+
+.mgmt-main {
+    min-width: 0;
+}
+
+/* ══════════════════════════════════════════
+   필터 포커스 배너
+   ══════════════════════════════════════════ */
+.focus-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    margin-bottom: 16px;
+    background: #fff5f5;
+    border: 1px solid #fca5a5;
+    border-radius: var(--r8);
+    font-size: 13px;
+    color: #991b1b;
+}
+.focus-banner i { color: #dc2626; }
+.focus-banner strong { color: #dc2626; font-weight: 700; }
+.focus-banner .btn-ghost {
+    margin-left: auto;
+    color: #dc2626;
+    border-color: #fca5a5;
+}
+.focus-banner .btn-ghost:hover { background: #fee2e2; }
+
+/* ══════════════════════════════════════════
+   왼쪽 제재 피드 패널
+   ══════════════════════════════════════════ */
+.report-panel {
+    padding: 0;
+    overflow: hidden;
+    max-height: calc(100vh - 200px);
+    display: flex;
+    flex-direction: column;
+}
+
+.report-panel__head {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--p-border);
+    background: var(--p-surface);
+}
+
+.report-panel__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--p-text);
+}
+
+.report-panel__title i { color: #dc2626; }
+
+.report-badge {
+    margin-left: auto;
+    background: #dc2626;
+    color: white;
+    border-radius: 10px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* 제재 카드 리스트 */
+.report-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.report-empty {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--p-muted);
+    font-size: 13px;
+}
+.report-empty i {
+    font-size: 28px;
+    display: block;
+    margin-bottom: 8px;
+    opacity: 0.5;
+}
+
+/* 제재 카드 */
+.report-item {
+    background: var(--p-white);
+    border: 1px solid var(--p-border);
+    border-radius: var(--r8);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: all 0.15s ease;
+}
+
+.report-item:hover {
+    border-color: var(--p-border-h);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+
+.report-item.is-focused {
+    border-color: #dc2626;
+    background: #fff5f5;
+    box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.15);
+}
+
+.report-item.is-released {
+    opacity: 0.7;
+    background: #f9fafb;
+}
+
+/* 카드 상단 */
+.report-item__top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+/* 제재 수위 칩 */
+.sanction-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #e5e7eb;
+    color: #374151;
+}
+.sanction-chip.warn {
+    background: #fef3c7;
+    color: #92400e;
+}
+.sanction-chip.suspend {
+    background: #fee2e2;
+    color: #991b1b;
+}
+.sanction-chip.revoke {
+    background: #e0e7ff;
+    color: #3730a3;
+}
+
+/* 상태 칩 */
+.status-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-left: auto;
+}
+.status-chip.active {
+    background: #dbeafe;
+    color: #1e40af;
+}
+.status-chip.released {
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+/* 회원 링크 */
+.report-item__member {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    padding: 4px 0;
+    border-radius: 4px;
+    transition: color 0.15s;
+}
+.report-item__member:hover strong {
+    color: #2563eb;
+    text-decoration: underline;
+}
+.report-item__member strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--p-text);
+}
+.report-item__member span {
+    display: block;
+    font-size: 11px;
+    color: var(--p-muted);
+    margin-top: 2px;
+}
+
+/* 사유 */
+.report-item__reason {
+    font-size: 12px;
+    color: var(--p-sub);
+    margin: 0;
+    padding: 8px;
+    background: var(--p-surface);
+    border-radius: 4px;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* 메타 정보 */
+.report-item__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 11px;
+    color: var(--p-muted);
+}
+
+/* 액션 버튼 */
+.report-item__actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding-top: 6px;
+    border-top: 1px dashed var(--p-border);
+}
+
+.report-item__actions .btn-primary {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 12px;
+}
+
+.report-item__readonly {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: #9ca3af;
+}
+.report-item__readonly i { color: #10b981; }
+
+/* 페이저 */
+.report-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px;
+    border-top: 1px solid var(--p-border);
+    background: var(--p-surface);
+}
+
+.report-pager__info {
+    font-size: 12px;
+    color: var(--p-sub);
+}
+
+.report-pager .btn-ghost.is-disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* ══════════════════════════════════════════
+   오른쪽 테이블 영역
+   ══════════════════════════════════════════ */
+.tbl-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.empty-row {
+    text-align: center;
+    padding: 40px 20px !important;
+    color: var(--p-muted);
+}
+
+/* ══════════════════════════════════════════
+   모달
+   ══════════════════════════════════════════ */
+.mgmt-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ← 추가 */
+.mgmt-modal[hidden] {
+    display: none;
+}
+
+.mgmt-modal__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.mgmt-modal__dialog {
+    position: relative;
+    background: var(--p-white);
+    border-radius: var(--r8);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    width: 90%;
+    max-width: 500px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.mgmt-modal__dialog--lg {
+    max-width: 700px;
+}
+
+.mgmt-modal__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--p-border);
+}
+
+.mgmt-modal__title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.mgmt-modal__sub {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--p-muted);
+}
+
+.mgmt-modal__close {
+    background: none;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    color: var(--p-muted);
+    padding: 0;
+    margin-left: 12px;
+}
+.mgmt-modal__close:hover { color: var(--p-text); }
+
+.mgmt-modal__body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+}
+
+.mgmt-modal__foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 14px 20px;
+    border-top: 1px solid var(--p-border);
+    background: var(--p-surface);
+}
+
+/* 이력 리스트 */
+.history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.history-empty {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--p-muted);
+    font-size: 13px;
+}
+
+.history-item {
+    border: 1px solid var(--p-border);
+    border-radius: var(--r8);
+    padding: 12px;
+    background: var(--p-white);
+}
+
+.history-item__top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.history-item__level {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--p-text);
+}
+
+.history-item__status {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+}
+.history-item__status.active {
+    background: #dbeafe;
+    color: #1e40af;
+}
+.history-item__status.released {
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+.history-item__body {
+    font-size: 12px;
+    color: var(--p-sub);
+    padding: 8px;
+    background: var(--p-surface);
+    border-radius: 4px;
+    margin-bottom: 8px;
+    line-height: 1.5;
+}
+
+.history-item__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--p-muted);
+}
+.history-item__meta strong {
+    color: var(--p-sub);
+    font-weight: 600;
+}
+
+/* ══════════════════════════════════════════
+   토스트
+   ══════════════════════════════════════════ */
+.preg-toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #10b981;
+    color: white;
+    padding: 12px 20px;
+    border-radius: var(--r8);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 1001;
+    pointer-events: none;
+}
+.preg-toast.is-show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+.preg-toast.error {
+    background: #dc2626;
+}
+
+/* ══════════════════════════════════════════
+   반응형
+   ══════════════════════════════════════════ */
+@media (max-width: 1024px) {
+    .mgmt-layout {
+        grid-template-columns: 1fr;
+    }
+    .report-panel {
+        max-height: 400px;
+    }
+}
+
+/* ══════════════════════════════════════════
+   검색 필터 한 줄 정렬
+   ══════════════════════════════════════════ */
+/* ══════════════════════════════════════════
+   검색 필터 한 줄 정렬
+   .mgmt-layout .mgmt-main 이라는 구체적인 경로로
+   다른 페이지에는 영향 안 줌
+   ══════════════════════════════════════════ */
+.mgmt-layout .mgmt-main .prod-filter {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.mgmt-layout .mgmt-main .prod-filter > div:first-child {
+    flex: 0 1 380px;
+    min-width: 220px;
+}
+
+.mgmt-layout .mgmt-main #statusFilter {
+    flex: 0 0 auto;
+    min-width: 110px;
+}
+
+.mgmt-layout .mgmt-main .prod-filter > button.btn-primary {
+    margin-left: auto;
+}
+
+/* ══════════════════════════════════════════
+   회원 상태 배지 (페이지 전용)
+   ══════════════════════════════════════════ */
+.mgmt-layout .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* 활성 - 초록 */
+.mgmt-layout .status-badge--active {
+    background: #dcfce7;
+    color: #166534;
+}
+/* 정지 - 빨강 */
+.mgmt-layout .status-badge--suspended {
+    background: #fee2e2;
+    color: #991b1b;
+}
+/* 휴면 - 회색 */
+.mgmt-layout .status-badge--dormant {
+    background: #f3f4f6;
+    color: #4b5563;
+}
+/* 이메일 미인증 - 주황 */
+.mgmt-layout .status-badge--pending_email {
+    background: #fed7aa;
+    color: #9a3412;
+}
+/* 승인 대기 - 파랑 */
+.mgmt-layout .status-badge--pending_approval {
+    background: #dbeafe;
+    color: #1e40af;
+}
+/* 반려 - 진한 빨강 */
+.mgmt-layout .status-badge--rejected {
+    background: #fecaca;
+    color: #7f1d1d;
+}
+/* 기본 */
+.mgmt-layout .status-badge--none {
+    background: #f3f4f6;
+    color: #9ca3af;
+}
+
+/* ══════════════════════════════════════════
+   권한 탭 (구매자/판매자 필터)
+   ══════════════════════════════════════════ */
+.mgmt-layout .tab-bar {
+    border-bottom: 1px solid var(--p-border);
+    margin-bottom: 14px;
+}
+
+.mgmt-layout .tab-group {
+    display: flex;
+    gap: 4px;
+}
+
+.mgmt-layout .tab-btn {
+    position: relative;
+    background: transparent;
+    border: none;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--p-muted);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    border-radius: 6px 6px 0 0;
+}
+
+.mgmt-layout .tab-btn:hover {
+    color: var(--p-text);
+    background: var(--p-surface);
+}
+
+/* 활성 탭 */
+.mgmt-layout .tab-btn.active {
+    color: #2563eb;
+    font-weight: 700;
+}
+
+/* 활성 탭 아래 밑줄 */
+.mgmt-layout .tab-btn.active::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: -1px;
+    height: 2px;
+    background: #2563eb;
+    border-radius: 2px;
+}

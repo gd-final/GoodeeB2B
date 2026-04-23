@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+    <title>Goodee B2B</title>
+
+    <th:block th:fragment="extraHead">
+        <meta name="_csrf" th:content="${_csrf.token}"/>
+        <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+        <link rel="stylesheet" href="/css/product/product-best.css" th:href="@{/css/product/product-best.css}">
+        <script src="/js/product/product-best.js" th:src="@{/js/product/product-best.js}" defer></script>
+    </th:block>
+</head>
+<body>
+<main class="page-content">
+    <section class="product-best-page" aria-label="BEST100 인기 상품 목록">
+        <div class="main-product-carousel__inner">
+            <div class="main-product-carousel__header">
+                <h2 class="main-product-carousel__title">BEST100 인기 있는 상품!</h2>
+                <h2 class="main-product-carousel__title">많이 팔린 순서대로 골라봤어요</h2>
+            </div>
+
+            <div class="product-best-page__content" aria-label="BEST100 인기 상품 목록">
+                <ul class="product-best-page__grid" data-role="product-grid" role="list">
+                    <li class="main-product-card"
+                        th:attr="data-id=${product.id}"
+                        th:each="product, productStat : ${products}">
+                        <a th:href="@{/products/{id}(id=${product.id})}"
+                           class="main-product-card__img-wrap"
+                           th:attr="aria-label=${product.name}">
+                            <span class="main-product-card__rank main-product-card__rank--gold"
+                                  th:if="${productStat.count == 1}">
+                                <i class="fas fa-crown" aria-hidden="true"></i>
+                                <span>BEST 1</span>
+                            </span>
+                            <span class="main-product-card__rank main-product-card__rank--silver"
+                                  th:if="${productStat.count == 2}"
+                                  th:text="${productStat.count}">2</span>
+                            <span class="main-product-card__rank main-product-card__rank--bronze"
+                                  th:if="${productStat.count == 3}"
+                                  th:text="${productStat.count}">3</span>
+                            <span class="main-product-card__rank main-product-card__rank--basic"
+                                  th:if="${productStat.count > 3}"
+                                  th:text="${productStat.count}">4</span>
+
+                            <img th:if="${product.mainImg != null and !#strings.isEmpty(product.mainImg)}"
+                                 th:src="@{'/upload/' + ${product.mainImg}}"
+                                 th:alt="${product.name}"
+                                 loading="lazy">
+                            <div th:unless="${product.mainImg != null and !#strings.isEmpty(product.mainImg)}"
+                                 class="main-product-card__thumb">
+                                <i class="fas fa-box" aria-hidden="true"></i>
+                            </div>
+                        </a>
+
+                        <button type="button"
+                                class="main-product-card__wish-btn"
+                                th:classappend="${product.wished} ? ' is-active'"
+                                aria-label="관심상품 등록">
+                            <i th:class="${product.wished} ? 'fas fa-heart' : 'far fa-heart'" aria-hidden="true"></i>
+                        </button>
+
+                        <div class="main-product-card__body">
+                            <span class="main-product-card__cat"
+                                  th:text="${product.categoryName}">카테고리</span>
+
+                            <h3 class="main-product-card__name">
+                                <a th:href="@{/products/{id}(id=${product.id})}"
+                                   th:text="${product.name}">상품명</a>
+                            </h3>
+
+                            <div class="main-product-card__price-box">
+                                <p class="main-product-card__price-original"
+                                   th:text="${'₩' + #numbers.formatInteger(product.price, 3, 'COMMA')}">₩0</p>
+                                <p class="main-product-card__price-sale">
+                                    <span class="main-product-card__price-label"
+                                          th:text="${'회원할인가' + ((product.discountRate != null and product.discountRate > 0) ? ' ' + product.discountRate + '%' : '')}">
+                                        회원할인가
+                                    </span>
+                                    <strong th:text="${'₩' + #numbers.formatInteger((product.finalPrice != null ? product.finalPrice : product.price), 3, 'COMMA')}">
+                                        ₩0
+                                    </strong>
+                                </p>
+                            </div>
+                        </div>
+                    </li>
+
+                    <li class="main-product-card main-product-card--empty"
+                        th:if="${products == null or #lists.isEmpty(products)}">
+                        <div class="main-product-card__empty-text">BEST100 인기 상품이 아직 준비되지 않았습니다.</div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <div class="pl-toast" id="cartToast" role="alert" aria-live="polite" aria-atomic="true">
+        <i class="fas fa-check-circle" aria-hidden="true"></i>
+        <span class="pl-toast__msg"></span>
+    </div>
+
+    <div id="wishFolderModal" class="wish-modal">
+        <div class="wish-modal__dialog">
+            <div class="wish-modal__head">
+                <span id="wishModalTitle">관심상품 그룹 선택</span>
+                <button type="button" class="wish-modal__close" id="wishModalCloseBtn">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div id="wishFolderList" class="wish-modal__list"></div>
+            <button type="button" class="wish-folder-new-btn" id="wishFolderNewBtn">
+                <i class="fas fa-plus" aria-hidden="true"></i>
+                <span>새 그룹 만들기</span>
+            </button>
+            <div class="wish-folder-create" id="wishFolderCreate" style="display:none;">
+                <input type="text"
+                       id="wishFolderNameInput"
+                       class="wish-folder-create__input"
+                       placeholder="그룹 이름 입력"
+                       maxlength="100">
+                <div class="wish-folder-create__btns">
+                    <button type="button" class="btn-primary" id="wishFolderCreateConfirm">확인</button>
+                    <button type="button" class="btn-ghost" id="wishFolderCreateCancel">취소</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

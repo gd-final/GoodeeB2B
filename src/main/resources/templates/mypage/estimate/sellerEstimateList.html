@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko" th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>판매자 견적서 조회 - Goodee B2B</title>
+
+    <th:block th:fragment="extraHead">
+        <link rel="stylesheet" th:href="@{/css/my/mypage.css}">
+        <link rel="stylesheet" th:href="@{/css/fragments/mypage-sidebar.css}">
+        <link rel="stylesheet" th:href="@{/css/fragments/pagination.css}">
+        <link rel="stylesheet" th:href="@{/css/mypage/estimate/list.css}">
+        <style>
+            .seller-quote-search-form .quote-search-form__fields {
+                grid-template-columns: minmax(340px, 420px) minmax(280px, 1fr);
+            }
+
+            .seller-quote-search-form .quote-search-form__actions {
+                align-self: flex-end;
+            }
+
+            @media (max-width: 860px) {
+                .seller-quote-search-form .quote-search-form__fields {
+                    grid-template-columns: 1fr;
+                }
+
+                .seller-quote-search-form .quote-search-form__actions {
+                    width: 100%;
+                    justify-content: flex-end;
+                }
+            }
+        </style>
+        <script defer th:src="@{/js/fragments/mypage-sidebar.js}"></script>
+    </th:block>
+</head>
+<body>
+<main class="page-content quote-page">
+    <nav aria-label="현재 위치" class="breadcrumb">
+        <ol class="breadcrumb__list">
+            <li><a href="/" th:href="@{/}">홈</a></li>
+            <li><a href="/mypage" th:href="@{/mypage}">마이페이지</a></li>
+            <li aria-current="page">판매자 견적서 조회</li>
+        </ol>
+    </nav>
+
+    <div class="mp-layout">
+        <div th:replace="~{fragments/mypage-sidebar :: mypageSidebar}"></div>
+
+        <div class="mp-body quote-page__body">
+            <div class="page-title-row">
+                <h1 class="page-title">판매자 견적서 조회</h1>
+                <p class="page-title-sub">내가 판매 중인 상품을 선택한 뒤, 해당 상품에 들어온 구매자 견적 요청 목록을 확인할 수 있습니다.</p>
+            </div>
+
+            <section class="panel quote-search-panel">
+                <form method="get" th:action="@{/mypage/seller/quotes}" class="quote-search-form seller-quote-search-form">
+                    <div class="quote-search-form__fields">
+                        <div class="quote-search-field">
+                            <label class="quote-search-field__label" for="createdAtFrom">상품 등록기간</label>
+                            <div class="quote-search-field__dates">
+                                <input id="createdAtFrom" name="createdAtFrom" type="date" class="field__input"
+                                       th:value="${searchDto != null ? searchDto.createdAtFrom : null}">
+                                <span>~</span>
+                                <input id="createdAtTo" name="createdAtTo" type="date" class="field__input"
+                                       th:value="${searchDto != null ? searchDto.createdAtTo : null}">
+                            </div>
+                        </div>
+
+                        <div class="quote-search-field quote-search-field--grow">
+                            <label class="quote-search-field__label" for="name">상품 이름</label>
+                            <input id="name" name="name" type="text" class="field__input"
+                                   th:value="${searchDto != null ? searchDto.name : null}"
+                                   placeholder="상품 이름으로 검색">
+                        </div>
+                    </div>
+
+                    <div class="quote-search-form__actions">
+                        <button type="submit" class="btn-primary">검색</button>
+                        <a th:href="@{/mypage/seller/quotes}" class="btn-ghost">초기화</a>
+                    </div>
+                </form>
+            </section>
+
+            <section aria-labelledby="productSelectTitle" class="panel quote-list-panel">
+                <div class="quote-list-panel__head">
+                    <div>
+                        <h2 class="panel__title" id="productSelectTitle">
+                            <i aria-hidden="true" class="fas fa-box-open"></i>
+                            견적 조회 상품 선택
+                        </h2>
+                        <p class="quote-list-panel__sub">상품을 클릭하면 해당 상품의 견적 요청 목록이 아래에 표시됩니다.</p>
+                    </div>
+                    <span class="quote-list-panel__count">총<strong th:text="${totalCount ?: 0}">0</strong>개</span>
+                </div>
+
+                <div class="quote-table-wrap" th:if="${products != null and !#lists.isEmpty(products)}">
+                    <table class="quote-table">
+                        <thead>
+                        <tr>
+                            <th>상품번호</th>
+                            <th>상품 정보</th>
+                            <th>판매 정보</th>
+                            <th>상태</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="product : ${products}">
+                            <td>
+                                <div class="quote-id">
+                                    <strong th:text="'#' + ${product.id}">#1</strong>
+                                    <span th:text="${product.categoryName != null ? '카테고리 : ' + product.categoryName : '카테고리 없음'}">카테고리 없음</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="quote-product">
+                                    <div class="quote-product__thumb"
+                                         th:with="filePath=${product.mainImg}">
+                                        <img th:if="${!#strings.isEmpty(filePath)}"
+                                             th:src="@{|/upload/${filePath}|}"
+                                             th:alt="${product.displayName ?: product.name}"
+                                             loading="lazy">
+
+                                        <i th:unless="${!#strings.isEmpty(filePath)}"
+                                           class="fas fa-box-open"
+                                           aria-hidden="true"></i>
+                                    </div>
+
+                                    <div class="quote-product__meta">
+                                        <a th:href="@{/products/{productId}(productId=${product.id})}"
+                                           th:text="${!#strings.isEmpty(product.displayName) ? product.displayName : (!#strings.isEmpty(product.name) ? product.name : '상품명 없음')}">상품명</a>
+                                        <span th:text="${product.price != null ? #numbers.formatInteger(product.price, 0, 'COMMA') + '원' : '-'}">-</span>
+                                        <span th:text="${!#strings.isEmpty(product.bizName) ? product.bizName : '판매자 정보 없음'}">판매자 정보 없음</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="quote-request">
+                                    <strong th:text="${!#strings.isEmpty(product.sellerName) ? product.sellerName : '-'}">담당자</strong>
+                                    <span th:text="${product.created != null ? '등록일: ' + #temporals.format(product.created, 'yyyy-MM-dd') : '-'}">등록일</span>
+                                    <p th:text="${product.categoryName != null ? '카테고리 : ' + product.categoryName : '카테고리 정보 없음'}">
+                                        카테고리 정보 없음</p>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="quote-status">
+                                    <div class="quote-status">
+                                        <div class="quote-status__counts">
+                                           <span class="quote-count-badge quote-count-badge--pending"
+                                                 th:if="${(product.requestedEstimateCount ?: 0) > 0}">
+                                             요청 견적서
+                                            <strong th:text="${product.requestedEstimateCount}">0</strong>
+                                           </span>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+                            </td>
+                            <td>
+                                <div class="quote-actions">
+                                    <a class="btn-ghost quote-actions__btn"
+                                       th:href="@{/mypage/seller/quotes/{productId}(productId=${product.id})}">
+                                        견적 요청서 보기
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="quote-empty" th:if="${products == null or #lists.isEmpty(products)}">
+                    <div class="quote-empty__icon">
+                        <i aria-hidden="true" class="fas fa-file-circle-xmark"></i>
+                    </div>
+                    <strong>조회할 상품이 없습니다.</strong>
+                    <p>판매 중인 상품이 있어야 견적 요청을 확인할 수 있습니다.</p>
+                    <a class="btn-primary" th:href="@{/mypage/products}">상품 관리로 이동</a>
+                </div>
+
+                <div id="pagination" th:if="${page != null and page.totalPages > 1}">
+                    <nav>
+                        <ul class="pagination"
+                            th:with="start=${T(java.lang.Math).floor(page.number / 5) * 5},
+                                     last=${start + 4 < page.totalPages ? start + 4 : page.totalPages - 1}">
+                            <li class="page-item"
+                                th:classappend="${page.first} ? 'disabled'">
+                                <a class="page-link"
+                                   th:href="${page.first} ? '#' : @{/mypage/seller/quotes(page=${page.number - 1}, name=${searchDto.name}, createdAtFrom=${searchDto.createdAtFrom}, createdAtTo=${searchDto.createdAtTo})}">&laquo;</a>
+                            </li>
+                            <li class="page-item"
+                                th:classappend="${pageNumber == page.number} ? 'active'"
+                                th:each="pageNumber : ${#numbers.sequence(start, last)}">
+                                <a class="page-link"
+                                   th:href="@{/mypage/seller/quotes(page=${pageNumber}, name=${searchDto.name}, createdAtFrom=${searchDto.createdAtFrom}, createdAtTo=${searchDto.createdAtTo})}"
+                                   th:text="${pageNumber + 1}">1</a>
+                            </li>
+                            <li class="page-item"
+                                th:classappend="${page.last} ? 'disabled'">
+                                <a class="page-link"
+                                   th:href="${page.last} ? '#' : @{/mypage/seller/quotes(page=${page.number + 1}, name=${searchDto.name}, createdAtFrom=${searchDto.createdAtFrom}, createdAtTo=${searchDto.createdAtTo})}">&raquo;</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+</body>
+</html>

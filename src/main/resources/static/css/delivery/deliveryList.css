@@ -1,0 +1,89 @@
+/* deliveryList.css */
+
+/* ── KPI 5열 ── */
+.kpi-grid--5 { grid-template-columns: repeat(5, 1fr); }
+@media (max-width:1000px) { .kpi-grid--5 { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width:640px)  { .kpi-grid--5 { grid-template-columns: 1fr 1fr; } }
+.kpi-card--sky { border-left: 4px solid var(--p-sky, #0284c7); }
+.kpi-card--sky .kpi-card__icon { background: #e0f2fe; color: var(--p-sky, #0284c7); }
+
+/* ── 배송 상태 탭 ── */
+.dlv-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 2px solid var(--p-border);
+  background: var(--p-white);
+  border-radius: var(--r10) var(--r10) 0 0;
+  padding: 0 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.dlv-tabs::-webkit-scrollbar { display: none; }
+.dlv-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 20px;
+  border: none;
+  background: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--p-sub);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  white-space: nowrap;
+  transition: color .15s, border-color .15s;
+}
+.dlv-tab:hover { color: var(--p-blue); }
+.dlv-tab.is-active { color: var(--p-blue); font-weight: 700; border-bottom-color: var(--p-blue); }
+
+.dlv-tab__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--p-surface);
+  color: var(--p-sub);
+}
+.dlv-tab__count--orange { background: #fff3e0; color: #e65100; }
+.dlv-tab__count--sky    { background: #e0f2fe; color: #0284c7; }
+.dlv-tab__count--green  { background: #e8f5e9; color: #2e7d32; }
+.dlv-tab__count--red    { background: #fdecea; color: #c62828; }
+.dlv-tab.is-active .dlv-tab__count { background: #e3f0fc; color: var(--p-blue); }
+
+/* 탭 + 필터 연결 */
+.dlv-tabs + .panel { border-radius: 0 0 var(--r10) var(--r10); }
+
+/* ── 검색 필터 가로 정렬 ── */
+.dlv-filter {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+}
+.dlv-filter__item { display: flex; flex-direction: column; gap: 6px; }
+.dlv-filter__label { font-size: 12px; font-weight: 600; color: var(--p-sub); }
+.dlv-filter__item .field__input  { height: 36px; font-size: 13px; width: 220px; }
+.dlv-filter__item .field__select { height: 36px; font-size: 13px; width: 140px; }
+.dlv-filter__item input[type="date"].field__input { width: 150px; }
+.dlv-filter__actions { display: flex; gap: 8px; align-items: flex-end; padding-bottom: 1px; }
+.dlv-filter__actions .btn-primary,
+.dlv-filter__actions .btn-ghost { height: 36px; padding: 0 16px; font-size: 13px; }
+.table-toolbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; gap:8px; flex-wrap:wrap; }
+.table-toolbar__left, .table-toolbar__right { display:flex; align-items:center; gap:8px; }
+.table-toolbar__count { font-size:14px; } .table-toolbar__count strong { color:var(--p-blue); font-weight:700; }
+.tbl-actions { display:flex; gap:4px; justify-content:center; }
+
+.status-ready    { display:inline-block; padding:2px 8px; border-radius:20px; font-size:12px; font-weight:600; background:#fff3e0; color:#e65100; }
+.status-shipping { display:inline-block; padding:2px 8px; border-radius:20px; font-size:12px; font-weight:600; background:#e3f2fd; color:#1565c0; }
+.status-done     { display:inline-block; padding:2px 8px; border-radius:20px; font-size:12px; font-weight:600; background:#e8f5e9; color:#2e7d32; }
+.status-return   { display:inline-block; padding:2px 8px; border-radius:20px; font-size:12px; font-weight:600; background:#fdecea; color:#c62828; }
+
+.tracking-num { font-family:monospace; font-size:12px; color:var(--p-blue); }

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+    <title>배너 삭제 관리 - Goodee B2B</title>
+    <th:block th:fragment="extraHead">
+        <link rel="stylesheet" th:href="@{/css/admin-mypage/banner.css}">
+        <link rel="stylesheet" th:href="@{/css/fragments/mypage-sidebar.css}">
+        <script th:src="@{/js/fragments/mypage-sidebar.js}" defer></script>
+        <script th:src="@{/js/admin-mypage/banner.js}" defer></script>
+        <script th:src="@{/js/admin-mypage/banner-delete.js}" defer></script>
+    </th:block>
+</head>
+<body>
+<main class="page-content banner-page">
+    <nav class="breadcrumb" aria-label="현재 위치">
+        <ol class="breadcrumb__list">
+            <li><a href="/" th:href="@{/}">홈</a></li>
+            <li><a href="/mypage" th:href="@{/mypage}">마이페이지</a></li>
+            <li aria-current="page">배너 관리</li>
+        </ol>
+    </nav>
+
+    <div class="mp-layout">
+        <aside th:replace="~{fragments/mypage-sidebar :: mypageSidebar}"></aside>
+
+        <section class="banner-section" id="bannerPageRoot" aria-label="배너 관리 메인 영역">
+            <div class="page-title-row">
+                <h1 class="page-title">배너 관리</h1>
+                <p class="page-title-sub">중지 및 만료 상태의 배너만 삭제할 수 있습니다.</p>
+            </div>
+
+            <section class="banner-main-panel" aria-label="배너 삭제 관리">
+                <div class="panel-head">
+                    <h2 class="panel-title">배너 삭제 관리</h2>
+                    <div class="page-actions" aria-label="배너 관리 바로가기">
+                        <a class="page-action" th:href="@{/mypage/banners}">목록</a>
+                        <a class="page-action" th:href="@{/mypage/banners/new}">등록</a>
+                        <a class="page-action" th:href="@{/mypage/banners/order}">순서</a>
+                        <a class="page-action page-action--current page-action--danger" th:href="@{/mypage/banners/delete}">삭제</a>
+                    </div>
+                </div>
+
+                <div class="banner-order-wrap">
+                    <div class="banner-order-toolbar">
+                        <button type="button" class="table-action banner-delete-submit-btn" id="bannerDeleteSubmitBtn">선택 삭제</button>
+                    </div>
+
+                    <div class="banner-delete-list" id="bannerDeleteList" th:if="${banners != null and !#lists.isEmpty(banners)}">
+                        <article class="banner-delete-item"
+                                 th:each="banner : ${banners}"
+                                 th:attr="data-banner-id=${banner.id}">
+                            <label class="banner-delete-check">
+                                <input type="checkbox" class="banner-delete-check__input" th:value="${banner.id}">
+                                <span class="banner-delete-check__box" aria-hidden="true"></span>
+                            </label>
+
+                            <div class="banner-delete-item__meta">
+                                <div class="banner-order-text">
+                                    <strong class="banner-order-title" th:text="${banner.title}">배너 제목</strong>
+                                    <p class="banner-order-period">
+                                        <span th:text="${#temporals.format(banner.startAt, 'yyyy-MM-dd')}">2026-04-16</span>
+                                        <span>~</span>
+                                        <span th:text="${#temporals.format(banner.endAt, 'yyyy-MM-dd')}">2026-04-30</span>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="banner-delete-item__actions">
+                                <span class="state-chip"
+                                      th:classappend="${banner.state.name() == 'STOPPED'} ? ' state-chip--stopped' : ' state-chip--expired'"
+                                      th:text="${banner.state.name() == 'STOPPED'} ? '중지' : '만료'">중지</span>
+                            </div>
+                        </article>
+                    </div>
+
+                    <p class="banner-order-empty" id="bannerDeleteEmpty" th:if="${banners == null or #lists.isEmpty(banners)}">
+                        삭제 가능한 배너가 없습니다.
+                    </p>
+                </div>
+            </section>
+        </section>
+    </div>
+</main>
+</body>
+</html>

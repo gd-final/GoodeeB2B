@@ -1,0 +1,126 @@
+:root {
+  --p-ink: #1c3d5a;
+  --p-blue: #0070c0;
+  --p-blue-dk: #005da0;
+  --p-teal: #00875a;
+  --p-amber: #b45309;
+  --p-sky: #0284c7;
+  --p-purple: #6d28d9;
+  --p-green: #15803d;
+  --p-red: #c0392b;
+  --p-text: #1e2a38;
+  --p-sub: #4a5568;
+  --p-muted: #8a95a3;
+  --p-bg: #f4f5f8;
+  --p-white: #ffffff;
+  --p-surface: #eef0f4;
+  --p-border: #dce0e8;
+  --p-border-h: #c5cad4;
+  --ff: 'Apple SD Gothic Neo', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+  --s-xs: 0 1px 3px rgba(28, 61, 90, 0.06);
+  --s-sm: 0 2px 8px rgba(28, 61, 90, 0.08);
+  --s-md: 0 6px 20px rgba(28, 61, 90, 0.11);
+  --r3: 3px;
+  --r5: 5px;
+  --r7: 7px;
+  --r10: 10px;
+  --pill: 999px;
+  --t: all 0.18s ease;
+  --gh-h: 68px;
+  --cat-h: 44px;
+}
+
+.faqw-form {
+  display: grid;
+  gap: 28px;
+}
+
+.faqw-form__grid {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  border-top: 2px solid var(--p-blue);
+  border-left: 1px solid var(--p-surface);
+  border-right: 1px solid var(--p-surface);
+}
+
+.faqw-form__grid > .faqw-form__label,
+.faqw-form__grid > .faqw-form__control {
+  border-bottom: 1px solid var(--p-surface);
+}
+
+.faqw-form__label {
+  padding: 28px 24px;
+  font-size: 18px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: var(--p-white);
+}
+
+.faqw-form__control {
+  padding: 20px 24px;
+}
+
+.faqw-form__control--type {
+  display: grid;
+  grid-template-columns: minmax(240px, 360px);
+}
+
+.faqw-form__textarea {
+  min-height: 320px;
+}
+
+.faqw-form__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.faqw-form__counter {
+  font-size: 12px;
+  color: var(--p-muted);
+  flex-shrink: 0;
+}
+
+.faqw-actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+@media (max-width: 768px) {
+  .faqw-form__grid {
+    grid-template-columns: 160px minmax(0, 1fr);
+  }
+
+  .faqw-form__control--type {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .faqw-form__grid {
+    grid-template-columns: 1fr;
+    border-left: 0;
+    border-right: 0;
+  }
+
+  .faqw-form__label {
+    justify-content: flex-start;
+    padding: 18px 0 10px;
+    background: transparent;
+  }
+
+  .faqw-form__control {
+    padding: 0 0 18px;
+  }
+
+  .faqw-form__meta,
+  .faqw-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{fragments/mypage-sidebar :: mypageSidebar})}">
+<head>
+
+    <title>상품 목록</title>
+
+    <th:block th:fragment="extraHead">
+        <link rel="stylesheet" href="/css/admin-common.css"/>
+        <link rel="stylesheet" href="/css/product/my-product-list.css"/>
+        <link rel="stylesheet" href="/css/fragments/mypage-sidebar.css"/>
+        <link rel="stylesheet" href="/css/fragments/pagination.css"/>
+
+        <script src="/js/admin-common.js"></script>
+        <script src="/js/product/my-product-list.js"></script>
+        <script src="/js/fragments/mypage-sidebar.js"></script>
+    </th:block>
+
+</head>
+<body>
+<main>
+
+    <section class="mypage-content">
+        <div class="page-hd">
+            <div>
+                <h2 class="page-hd__title">상품 목록</h2>
+                <p class="page-hd__sub"
+                   th:text="${member.parentsEmail == null} ? '전체 상품을 상태별로 확인하고 관리합니다.' : '내가 등록한 상품을 상태별로 확인하고 관리합니다.'">
+                </p>
+            </div>
+            <a th:href="@{/mypage/products/new}" class="btn-primary">
+                <i class="fas fa-plus"></i> 상품 등록
+            </a>
+        </div>
+
+        <!-- KPI -->
+        <div class="kpi-grid kpi-grid--5 mb-16">
+            <button type="button" class="kpi-card kpi-card--blue kpi-card-button" onclick="fetchFilter(0, '')">
+                <div class="kpi-card__icon"><i class="fas fa-box"></i></div>
+                <div class="kpi-card__body">
+                    <p class="kpi-card__label">전체</p>
+                    <p class="kpi-card__value" th:text="${statusCounts['total'] ?: 0}">0</p>
+                </div>
+            </button>
+            <button type="button" class="kpi-card kpi-card--green kpi-card-button"
+                    onclick="fetchFilter(0, 'SALE')">
+                <div class="kpi-card__icon"><i class="fas fa-check-circle"></i></div>
+                <div class="kpi-card__body">
+                    <p class="kpi-card__label">판매중</p>
+                    <p class="kpi-card__value" th:text="${statusCounts['SALE'] ?: 0}">0</p>
+                </div>
+            </button>
+            <button type="button" class="kpi-card kpi-card--orange kpi-card-button"
+                    onclick="fetchFilter(0, 'SUSPENDED')">
+                <div class="kpi-card__icon"><i class="fas fa-pause-circle"></i></div>
+                <div class="kpi-card__body">
+                    <p class="kpi-card__label">중지</p>
+                    <p class="kpi-card__value" th:text="${statusCounts['SUSPENDED'] ?: 0}">0</p>
+                </div>
+            </button>
+            <button type="button" class="kpi-card kpi-card--red kpi-card-button"
+                    onclick="fetchFilter(0, 'REJECTED')">
+                <div class="kpi-card__icon"><i class="fas fa-ban"></i></div>
+                <div class="kpi-card__body">
+                    <p class="kpi-card__label">반려</p>
+                    <p class="kpi-card__value" th:text="${statusCounts['REJECTED'] ?: 0}">0</p>
+                </div>
+            </button>
+            <button type="button" class="kpi-card kpi-card--purple kpi-card-button"
+                    onclick="fetchFilter(0, 'PENDING')">
+                <div class="kpi-card__icon"><i class="fas fa-clock"></i></div>
+                <div class="kpi-card__body">
+                    <p class="kpi-card__label">승인 대기</p>
+                    <p class="kpi-card__value" th:text="${statusCounts['PENDING'] ?: 0}">0</p>
+                </div>
+            </button>
+        </div>
+
+        <!-- 필터 -->
+        <div class="panel" style="padding: 14px 20px;">
+            <div class="prod-filter" style="flex-wrap:nowrap; gap:10px; padding:0; align-items:center;">
+
+                <!-- 검색타입 + 검색어 -->
+                <div style="display:flex; align-items:center; border:1.5px solid var(--p-border-h); border-radius:var(--r5); background:var(--p-white); overflow:hidden; flex:1; min-width:220px;">
+                    <select id="searchType"
+                            style="height:34px; padding:0 8px; font-size:13px; border:none; border-right:1.5px solid var(--p-border-h); background:var(--p-surface); color:var(--p-sub); min-width:90px; cursor:pointer; outline:none;">
+                        <option value="name"
+                                th:selected="${searchDto.name != null}">상품명</option>
+                        <option value="categoryName"
+                                th:selected="${searchDto.categoryName != null}">카테고리명</option>
+                        <option th:if="${member.parentsEmail == null}"
+                                value="sellerName"
+                                th:selected="${searchDto.sellerName != null}">등록자명</option>
+                    </select>
+                    <div style="position:relative; flex:1;">
+                        <i class="fas fa-search"
+                           style="position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--p-muted); font-size:12px; pointer-events:none;"></i>
+                        <input type="text" class="field__input" id="keyword" placeholder="검색어 입력"
+                               th:value="${searchDto.name != null ? searchDto.name : (searchDto.categoryName != null ? searchDto.categoryName : searchDto.sellerName)}"
+                               onclick="this.value=''"
+                               style="border:none; height:34px; font-size:13px; padding-left:30px; width:100%; background:transparent; outline:none;"/>
+                    </div>
+                </div>
+
+                <!-- 등록일 -->
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <input type="date" class="field__input" id="createdAtFrom" style="height:34px; font-size:13px;"
+                           th:value="${searchDto.createdAtFrom}"/>
+                    <span style="color:var(--p-muted); font-size:12px;">~</span>
+                    <input type="date" class="field__input" id="createdAtTo" style="height:34px; font-size:13px;"
+                           th:value="${searchDto.createdAtTo}"/>
+                </div>
+
+                <!-- 버튼 -->
+                <div style="display:flex; gap:6px; margin-left:auto;">
+                    <button class="btn-primary" type="button" onclick="fetchFilter(0)"
+                            style="height:34px; padding:0 16px; font-size:13px;">
+                        <i class="fas fa-search"></i> 검색
+                    </button>
+                    <button class="btn-ghost" type="button" onclick="resetFilter()"
+                            style="height:34px; width:34px; padding:0; justify-content:center;">
+                        <i class="fas fa-rotate-left"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 테이블 -->
+        <div class="panel mt-16">
+            <div class="table-toolbar">
+                <div class="table-toolbar__left">
+                    <span class="table-toolbar__count">
+                        총 <strong th:text="${products.totalElements}">0</strong>개
+                    </span>
+                </div>
+            </div>
+            <div class="data-table-wrap">
+                <table class="data-table" id="productTable">
+                    <thead>
+                    <tr>
+                        <th>상품</th>
+                        <th>카테고리</th>
+                        <th th:if="${member.parentsEmail == null}">등록자</th>
+                        <th>판매가</th>
+                        <th>상태</th>
+                        <th>등록일</th>
+                        <th>관리</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${products.isEmpty()}">
+                        <td th:colspan="${member.parentsEmail == null ? 7 : 6}" class="empty-row">등록된 상품이 없습니다.</td>
+                    </tr>
+                    <tr th:each="product : ${products.content}" class="product-row">
+                        <td>
+                            <div class="prod-meta">
+                                <div class="prod-thumb">
+                                    <img th:if="${product.mainImg != null and !#strings.isEmpty(product.mainImg)}"
+                                         th:src="@{|/upload/${product.mainImg}|}"
+                                         th:alt="${product.displayName}"
+                                         class="prod-thumb__img"
+                                         loading="lazy"/>
+                                    <i th:unless="${product.mainImg != null and !#strings.isEmpty(product.mainImg)}"
+                                       class="fas fa-image"></i>
+                                </div>
+                                <div>
+                                    <a th:href="@{/mypage/products/{id}(id=${product.id})}"
+                                       class="prod-name"
+                                       th:text="${product.displayName}">상품명</a>
+                                    <p class="prod-num">상품번호 <span th:text="${product.id}">1</span></p>
+                                </div>
+                            </div>
+                        </td>
+                        <td th:text="${product.categoryName ?: '-'}">카테고리</td>
+                        <td th:if="${member.parentsEmail == null}"
+                            th:text="${product.sellerName ?: '-'}">등록자</td>
+                        <td th:text="${#numbers.formatInteger(product.price, 1, 'COMMA')} + '원'">10,000원</td>
+                        <td>
+                            <span th:class="${product.productStatus?.name() == 'SALE'}      ? 'status-sale'    :
+                                            (${product.productStatus?.name() == 'PENDING'}  ? 'status-pending' :
+                                            (${product.productStatus?.name() == 'REJECTED'} ? 'status-soldout' : 'status-stop'))"
+                                  th:text="${product.productStatus?.name() == 'SALE'}      ? '판매중'    :
+                                           (${product.productStatus?.name() == 'PENDING'}  ? '승인 대기' :
+                                           (${product.productStatus?.name() == 'REJECTED'} ? '반려'      : '중지'))">
+                                상태
+                            </span>
+                        </td>
+                        <td th:text="${product.created != null ? #temporals.format(product.created, 'yyyy-MM-dd') : '-'}">
+                            2026-03-27
+                        </td>
+                        <td>
+                            <div class="tbl-actions">
+                                <a th:href="@{/mypage/products/{id}(id=${product.id})}"
+                                   class="btn-ghost btn-sm">상세</a>
+                                <a th:if="${product.productStatus?.name() != 'FORCE_SUSPENDED'}"
+                                   th:href="@{/mypage/products/{id}/edit(id=${product.id})}"
+                                   class="btn-ghost btn-sm">수정</a>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 페이지네이션 -->
+            <div th:replace="~{pagination/pagination :: pagination}"></div>
+
+        </div>
+
+
+        <div class="preg-toast" id="listToast" role="alert" aria-live="polite" aria-atomic="true">
+            <i class="fas fa-check-circle"></i>
+            <span class="preg-toast__msg" id="listToastMsg"></span>
+        </div>
+
+
+    </section>
+
+</main>
+</body>
+</html>

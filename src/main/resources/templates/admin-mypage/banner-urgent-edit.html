@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+    <title>배너 긴급 수정 - Goodee B2B</title>
+    <th:block th:fragment="extraHead">
+        <link rel="stylesheet" th:href="@{/css/admin-mypage/banner.css}">
+        <link rel="stylesheet" th:href="@{/css/admin-mypage/banner-detail.css}">
+        <link rel="stylesheet" th:href="@{/css/admin-mypage/banner-edit.css}">
+        <link rel="stylesheet" th:href="@{/css/admin-mypage/banner-urgent-edit.css}">
+        <link rel="stylesheet" th:href="@{/css/fragments/mypage-sidebar.css}">
+        <script th:src="@{/js/fragments/mypage-sidebar.js}" defer></script>
+        <script th:src="@{/js/admin-mypage/banner.js}" defer></script>
+        <script th:src="@{/js/admin-mypage/banner-urgent-edit.js}" defer></script>
+    </th:block>
+</head>
+<body>
+<main class="page-content banner-page">
+    <nav class="breadcrumb" aria-label="현재 위치">
+        <ol class="breadcrumb__list">
+            <li><a href="/" th:href="@{/}">홈</a></li>
+            <li><a href="/mypage" th:href="@{/mypage}">마이페이지</a></li>
+            <li aria-current="page">배너 관리</li>
+        </ol>
+    </nav>
+
+    <div class="mp-layout">
+        <aside th:replace="~{fragments/mypage-sidebar :: mypageSidebar}"></aside>
+
+        <section class="banner-section" aria-label="배너 관리 메인 영역">
+            <div class="page-title-row">
+                <h1 class="page-title">배너 관리</h1>
+                <p class="page-title-sub">배너 노출중인 경우 삭제가 불가능합니다.</p>
+            </div>
+
+            <section class="banner-main-panel" aria-label="배너 긴급 수정">
+                <div class="panel-head">
+                    <h2 class="panel-title">배너 긴급 수정</h2>
+                    <div class="page-actions" aria-label="배너 관리 바로가기">
+                        <a class="page-action" th:href="@{/mypage/banners}">목록</a>
+                        <a class="page-action" th:href="@{/mypage/banners/new}">등록</a>
+                        <a class="page-action" th:href="@{/mypage/banners/order}">순서</a>
+                        <a class="page-action page-action--danger" th:href="@{/mypage/banners/delete}">삭제</a>
+                    </div>
+                </div>
+
+                <div class="banner-detail-wrap">
+                    <form class="banner-detail-form banner-edit-form banner-urgent-edit-form"
+                          id="bannerUrgentEditForm"
+                          th:attr="data-banner-id=${banner.id}">
+                        <div class="banner-detail-grid banner-detail-grid--two">
+                            <div class="detail-field">
+                                <label class="detail-label" for="bannerUrgentTitle">배너명</label>
+                                <input id="bannerUrgentTitle"
+                                       name="title"
+                                       class="detail-input detail-input--editable"
+                                       type="text"
+                                       th:value="${banner.title}">
+                            </div>
+
+                            <div class="detail-field">
+                                <label class="detail-label" for="bannerUrgentLinkUrl">링크URL</label>
+                                <input id="bannerUrgentLinkUrl"
+                                       name="linkUrl"
+                                       class="detail-input detail-input--editable"
+                                       type="text"
+                                       th:value="${banner.linkUrl}">
+                            </div>
+                        </div>
+
+                        <div class="detail-field">
+                            <label class="detail-label" for="bannerUrgentImgUrl">이미지URL</label>
+                            <input id="bannerUrgentImgUrl"
+                                   name="mainImg"
+                                   class="detail-input detail-input--editable"
+                                   type="text"
+                                   th:value="${banner.mainImg}">
+                        </div>
+
+                        <div class="banner-detail-grid banner-detail-grid--two">
+                            <div class="detail-field">
+                                <label class="detail-label" for="bannerUrgentStartAt">노출시작일</label>
+                                <input id="bannerUrgentStartAt"
+                                       name="startAt"
+                                       class="detail-input detail-input--editable"
+                                       type="date"
+                                       th:value="${#temporals.format(banner.startAt, 'yyyy-MM-dd')}">
+                            </div>
+
+                            <div class="detail-field">
+                                <label class="detail-label" for="bannerUrgentEndAt">노출종료일</label>
+                                <input id="bannerUrgentEndAt"
+                                       name="endAt"
+                                       class="detail-input detail-input--editable"
+                                       type="date"
+                                       th:value="${#temporals.format(banner.endAt, 'yyyy-MM-dd')}">
+                            </div>
+                        </div>
+
+                        <div class="banner-detail-grid banner-detail-grid--two">
+                            <div class="detail-field">
+                                <label class="detail-label" for="bannerUrgentState">상태</label>
+                                <select id="bannerUrgentState"
+                                        name="state"
+                                        class="detail-select detail-select--editable">
+                                    <option value="ACTIVE" th:selected="${banner.state.name() == 'ACTIVE'}">노출중</option>
+                                    <option value="PENDING" th:selected="${banner.state.name() == 'PENDING'}">대기중</option>
+                                    <option value="STOPPED" th:selected="${banner.state.name() == 'STOPPED'}">중지</option>
+                                    <option value="EXPIRED" th:selected="${banner.state.name() == 'EXPIRED'}">만료</option>
+                                </select>
+                            </div>
+                            <div class="detail-field detail-field--ghost" aria-hidden="true"></div>
+                        </div>
+
+                        <div class="banner-detail-grid banner-detail-grid--two">
+                            <div class="detail-field">
+                                <label class="detail-label" for="bannerUrgentCreated">생성일</label>
+                                <input id="bannerUrgentCreated"
+                                       class="detail-input"
+                                       type="text"
+                                       th:value="${#temporals.format(banner.created, 'yyyy-MM-dd HH:mm')}"
+                                       readonly>
+                            </div>
+
+                            <div class="detail-field">
+                                <label class="detail-label" for="bannerUrgentUpdated">수정일</label>
+                                <input id="bannerUrgentUpdated"
+                                       class="detail-input"
+                                       type="text"
+                                       th:value="${#temporals.format(banner.updated, 'yyyy-MM-dd HH:mm')}"
+                                       readonly>
+                            </div>
+                        </div>
+
+                        <div class="detail-field">
+                            <label class="detail-label" for="bannerUrgentDescription">배너설명메모</label>
+                            <textarea id="bannerUrgentDescription"
+                                      name="description"
+                                      class="detail-textarea detail-textarea--editable"
+                                      th:text="${banner.description != null and !#strings.isEmpty(banner.description) ? banner.description : ''}"></textarea>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="banner-detail-footer">
+                    <div class="banner-actions">
+                        <a class="table-action" th:href="@{/mypage/banners/{bannerId}(bannerId=${banner.id})}">상세</a>
+                        <button type="button" class="table-action table-action--primary" id="bannerUrgentEditSubmitBtn">저장</button>
+                    </div>
+                </div>
+            </section>
+        </section>
+    </div>
+</main>
+</body>
+</html>

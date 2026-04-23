@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+    <title>자주 묻는 질문 - TradeHub Supply</title>
+
+    <th:block th:fragment="extraHead">
+        <link href="../../css/cs/cs-common.css" rel="stylesheet" th:href="@{/css/cs/cs-common.css}">
+        <link href="../../css/cs/faq/faq.css" rel="stylesheet" th:href="@{/css/cs/faq/faq.css}">
+        <script defer src="../../js/cs/v3-common.js" th:src="@{/js/cs/v3-common.js}"></script>
+        <script defer src="../../js/cs/faq/faq.js" th:src="@{/js/cs/faq/faq.js}"></script>
+    </th:block>
+</head>
+<body>
+<main class="page-content">
+    <nav aria-label="현재 위치" class="breadcrumb">
+        <ol class="breadcrumb__list">
+            <li><a href="/test" th:href="@{/test}">홈</a></li>
+            <li><a href="/cs" th:href="@{/cs}">고객센터</a></li>
+            <li aria-current="page">FAQ</li>
+        </ol>
+    </nav>
+
+    <div class="page-title-row faq-title-row cs-list-title-row">
+        <div class="cs-list-title-row__text">
+            <h1 class="page-title faq-title">자주 묻는 질문 <span>FAQ</span></h1>
+            <p class="page-title-sub">자주 묻는 질문을 모아 빠르게 답변을 찾을 수 있도록 정리했습니다.</p>
+        </div>
+        <a class="btn-secondary cs-list-title-row__action" href="/cs" th:href="@{/cs}">
+            목록으로 가기
+        </a>
+    </div>
+
+    <form class="faq-search panel" method="get" role="search" th:action="@{/cs/faq}">
+        <input name="tag" th:value="${selectedTag}" type="hidden">
+        <input name="page" value="0" type="hidden">
+        <input name="searchType" value="all" type="hidden">
+        <div class="faq-search__inner">
+            <strong class="faq-search__label">키워드로 빠른 검색</strong>
+            <div class="faq-search__box">
+                <i aria-hidden="true" class="fas fa-search"></i>
+                <input aria-label="FAQ 검색어 입력"
+                       class="faq-search__input"
+                       name="keyword"
+                       placeholder="질문 키워드를 입력해 주세요."
+                       th:value="${keyword}"
+                       type="search">
+                <button class="btn-primary faq-search__button" type="submit">검색</button>
+            </div>
+        </div>
+    </form>
+
+    <section class="faq-cate panel">
+        <div aria-label="FAQ 카테고리" class="faq-cate__grid" role="tablist">
+            <button class="faq-cate__item" data-faq-tag="all"
+                    th:classappend="${selectedTag == 'all'} ? 'is-active'">
+                전체
+            </button>
+            <button class="faq-cate__item" data-faq-tag="PRODUCT"
+                    th:classappend="${selectedTag == 'PRODUCT'} ? 'is-active'">
+                상품
+            </button>
+            <button class="faq-cate__item" data-faq-tag="ORDER"
+                    th:classappend="${selectedTag == 'ORDER'} ? 'is-active'">
+                주문
+            </button>
+            <button class="faq-cate__item" data-faq-tag="PAYMENT"
+                    th:classappend="${selectedTag == 'PAYMENT'} ? 'is-active'">
+                결제
+            </button>
+            <button class="faq-cate__item" data-faq-tag="DELIVERY"
+                    th:classappend="${selectedTag == 'DELIVERY'} ? 'is-active'">
+                배송
+            </button>
+            <button class="faq-cate__item" data-faq-tag="SERVICE"
+                    th:classappend="${selectedTag == 'SERVICE'} ? 'is-active'">
+                쇼핑몰이용
+            </button>
+        </div>
+    </section>
+
+    <section class="faq-help panel">
+        <p class="faq-help__text">찾으시는 질문이 없으시면 1대1문의를 이용해주시기 바랍니다.</p>
+        <div class="faq-help__actions">
+            <a class="btn-primary" href="/cs-inquiry" th:href="@{/cs/qna}">1대1문의 바로가기</a>
+        </div>
+    </section>
+
+    <section class="faq-list panel">
+        <div class="faq-list__head">
+            <strong class="faq-list__summary")>FAQ</strong>
+        </div>
+
+        <div class="faq-list__items" th:if="${!#lists.isEmpty(faqList)}">
+            <details class="faq-item" th:each="faq : ${faqList}">
+                <summary class="faq-item__question">
+                    <span class="faq-item__q">Q.</span>
+                    <span class="faq-item__title" th:text="${'(' + faq.tag.label + ') ' + faq.question}">질문 제목</span>
+                    <span class="faq-item__admin" sec:authorize="hasAnyAuthority('ADMIN','MEMBER_APPROVAL','ORDER_MANAGER','PRODUCT_MANAGER','MASTER')">
+                        <a class="faq-item__edit" th:href="@{/cs/admin/faq/update/{id}(id=${faq.faqId})}">수정하기</a>
+                        <form method="post"
+                              onsubmit="return confirm('삭제하시겠습니까?');"
+                              th:action="@{/cs/admin/faq/delete/{id}(id=${faq.faqId})}">
+
+                    <!-- CSRF 필수 -->
+                    <input th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden"/>
+
+                    <button class="btn-danger" type="submit">삭제</button>
+                </form>
+                    </span>
+                    <span aria-hidden="true" class="faq-item__icon"><i class="fas fa-chevron-down"></i></span>
+                </summary>
+
+                <div class="faq-item__answer">
+                    <div class="faq-item__answer-inner">
+                        <span class="faq-item__a">A.</span>
+                        <div class="faq-item__body">
+                            <p th:text="${faq.description}">답변 내용이 여기에 표시됩니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <div class="faq-empty faq-empty--filtered" th:if="${#lists.isEmpty(faqList)}">
+            <i aria-hidden="true" class="fas fa-search"></i>
+            <strong>조건에 맞는 FAQ가 없습니다.</strong>
+            <p>다른 키워드로 검색하거나 카테고리를 변경해 주세요.</p>
+        </div>
+
+        <nav aria-label="페이지네이션" class="faq-pagination" th:if="${!#lists.isEmpty(pageNumbers)}">
+            <a aria-label="이전 페이지"
+               class="faq-pagination__btn"
+               th:classappend="${currentPage == 0} ? ' is-disabled'"
+               th:href="@{/cs/faq(page=${currentPage - 1}, tag=${selectedTag}, searchType=${searchType}, keyword=${keyword})}">
+                <i class="fas fa-chevron-left"></i>
+            </a>
+            <a class="faq-pagination__page"
+               th:classappend="${pageNumber - 1 == currentPage} ? ' is-active'"
+               th:each="pageNumber : ${pageNumbers}"
+               th:href="@{/cs/faq(page=${pageNumber - 1}, tag=${selectedTag}, searchType=${searchType}, keyword=${keyword})}"
+               th:text="${pageNumber}">1</a>
+            <a aria-label="다음 페이지"
+               class="faq-pagination__btn"
+               th:classappend="${currentPage + 1 >= totalPages} ? ' is-disabled'"
+               th:href="@{/cs/faq(page=${currentPage + 1}, tag=${selectedTag}, searchType=${searchType}, keyword=${keyword})}">
+                <i class="fas fa-chevron-right"></i>
+            </a>
+        </nav>
+
+        <div class="faq-list__actions" sec:authorize="hasAnyAuthority('ADMIN','MEMBER_APPROVAL','ORDER_MANAGER','PRODUCT_MANAGER','MASTER')">
+            <a class="faq-list__write-btn" href="/cs/admin/faq/write" th:href="@{/cs/admin/faq/write}">FAQ 글쓰기</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

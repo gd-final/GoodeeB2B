@@ -1,0 +1,567 @@
+/* ════════════════════════════════════════
+   my-product-register.css — Goodee B2B
+   ════════════════════════════════════════ */
+
+:root {
+  --p-ink:      #1c3d5a;
+  --p-blue:     #0070c0;
+  --p-blue-dk:  #005da0;
+  --p-teal:     #00875a;
+  --p-red:      #c0392b;
+  --p-text:     #1e2a38;
+  --p-sub:      #4a5568;
+  --p-muted:    #8a95a3;
+  --p-bg:       #f4f5f8;
+  --p-white:    #ffffff;
+  --p-surface:  #eef0f4;
+  --p-border:   #dce0e8;
+  --p-border-h: #c5cad4;
+  --ff: 'Apple SD Gothic Neo', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+  --s-xs: 0 1px 3px rgba(28,61,90,0.06);
+  --s-sm: 0 2px 8px rgba(28,61,90,0.08);
+  --s-md: 0 6px 20px rgba(28,61,90,0.11);
+  --r3:   3px;
+  --r5:   5px;
+  --r7:   7px;
+  --r10:  10px;
+  --pill: 999px;
+  --t: all 0.18s ease;
+  --gh-h:  68px;
+  --cat-h: 44px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--ff); font-size: 16px; color: var(--p-text); background: var(--p-bg); line-height: 1.5; }
+a { text-decoration: none; color: inherit; }
+ul, ol { list-style: none; }
+button { font-family: var(--ff); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+
+/* ══ 공통 레이아웃 ══ */
+.page-content { max-width: 1320px; margin: 0 auto; padding: 24px 20px 56px; }
+.breadcrumb { margin-bottom: 14px; }
+.breadcrumb__list { display: flex; align-items: center; gap: 5px; list-style: none; font-size: 14px; color: var(--p-muted); }
+.breadcrumb__list li + li::before { content: '/'; color: var(--p-border-h); margin-right: 5px; }
+.breadcrumb__list a { color: var(--p-sub); transition: var(--t); }
+.breadcrumb__list a:hover { color: var(--p-blue); }
+.breadcrumb__list [aria-current] { color: var(--p-text); font-weight: 600; }
+.page-title-row { margin-bottom: 18px; }
+.page-title { font-size: 19px; font-weight: 800; color: var(--p-text); letter-spacing: -0.3px; }
+.page-title-sub { font-size: 14px; color: var(--p-muted); margin-top: 3px; }
+
+/* ══ 마이페이지 레이아웃 ══ */
+.mypage-layout { display: grid; grid-template-columns: 200px 1fr; gap: 20px; align-items: start; }
+
+/* ══ 공통 버튼 ══ */
+.btn-primary {
+  background: var(--p-blue); color: var(--p-white);
+  height: 40px; padding: 0 20px;
+  border-radius: var(--r3); font-size: 16px; font-weight: 700;
+  border: none; cursor: pointer; transition: var(--t);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-primary:hover { background: var(--p-blue-dk); }
+.btn-ghost {
+  background: transparent; color: var(--p-sub);
+  height: 38px; padding: 0 16px;
+  border-radius: var(--r3); font-size: 15px; font-weight: 600;
+  border: 1.5px solid var(--p-border-h); cursor: pointer; transition: var(--t);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-ghost:hover { background: var(--p-surface); }
+
+/* ══ 필드 ══ */
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field__label { font-size: 15px; font-weight: 700; color: var(--p-sub); }
+.field__input, .field__select, .field__textarea {
+  height: 40px; border: 1.5px solid var(--p-border-h);
+  border-radius: var(--r5); padding: 0 13px;
+  font-size: 16px; font-family: var(--ff); color: var(--p-text);
+  background: var(--p-white); outline: none; transition: var(--t);
+}
+.field__textarea { height: auto; padding: 10px 13px; resize: vertical; }
+.field__input:focus, .field__select:focus, .field__textarea:focus {
+  border-color: var(--p-blue);
+  box-shadow: 0 0 0 3px rgba(0,112,192,0.10);
+}
+.field__input.is-error, .field__select.is-error { border-color: var(--p-red); }
+.field__hint  { font-size: 14px; color: var(--p-muted); }
+.field__error { font-size: 14px; color: var(--p-red); }
+
+/* ══ 상품 등록 영역 ══ */
+.preg-area { min-width: 0; }
+.preg-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+.preg-header__title { font-size: 19px; font-weight: 800; color: var(--p-text); letter-spacing: -0.3px; }
+.preg-header__sub { font-size: 13px; color: var(--p-muted); margin-top: 2px; }
+
+.preg-alert {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px; border-radius: var(--r5);
+  font-size: 15px; font-weight: 600; margin-bottom: 14px;
+}
+.preg-alert--error { background: #fef2f2; border: 1px solid #fca5a5; color: var(--p-red); }
+
+/* ══ 섹션 ══ */
+.preg-section {
+  background: var(--p-white); border: 1px solid var(--p-border);
+  border-radius: var(--r7); box-shadow: var(--s-xs);
+  margin-bottom: 14px; overflow: hidden;
+}
+.preg-section__head {
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--p-surface);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.preg-section__title {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 16px; font-weight: 800; color: var(--p-text);
+}
+.preg-section__num {
+  width: 24px; height: 24px;
+  background: var(--p-blue); color: #fff; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 800; flex-shrink: 0;
+}
+.preg-section__num--sm { width: 20px; height: 20px; font-size: 13px; background: var(--p-muted); }
+.preg-fields { padding: 4px 20px; display: flex; flex-direction: column; gap: 0; }
+
+/* ══ 필드 행/열 ══ */
+.preg-field-row { display: grid; gap: 12px; }
+.preg-field-row--2col { grid-template-columns: 1fr 1fr; }
+.preg-required { color: var(--p-red); margin-left: 2px; }
+
+/* ══ form-row: label 고정폭 + input 우측 ══ */
+.form-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 0 20px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--p-surface);
+}
+.form-row:last-child { border-bottom: none; }
+.form-row--top { align-items: start; }
+.form-row__label {
+  font-size: 15px; font-weight: 700; color: var(--p-sub);
+  padding-top: 2px; line-height: 1.4;
+  flex-shrink: 0;
+}
+.form-row__body {
+  display: flex; flex-direction: column; gap: 5px;
+  min-width: 0;
+}
+/* narrow: 입력창이 전체 너비를 안 먹도록 */
+.form-row__body--narrow .field__input,
+.form-row__body--narrow .field__select,
+.form-row__body--narrow .preg-price-input { max-width: 280px; }
+
+/* ══ form-row 인라인 2열 ══ */
+.form-row__body--inline {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: start;
+}
+.form-inline-item {
+  display: flex; flex-direction: column; gap: 5px; min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .form-row { grid-template-columns: 1fr; gap: 6px; padding: 12px 0; }
+  .form-row__body--narrow .field__input,
+  .form-row__body--narrow .field__select,
+  .form-row__body--narrow .preg-price-input { max-width: 100%; }
+  .form-row__body--inline { grid-template-columns: 1fr; }
+  .form-inline-item--fixed { max-width: 100%; }
+}
+
+/* ══ 가격 입력 ══ */
+.preg-price-input { position: relative; display: flex; align-items: center; }
+.preg-price-input__field { flex: 1; border-radius: var(--r5) 0 0 var(--r5) !important; }
+.preg-price-input__unit {
+  height: 40px; padding: 0 13px;
+  background: var(--p-surface); border: 1.5px solid var(--p-border-h);
+  border-left: none; border-radius: 0 var(--r5) var(--r5) 0;
+  font-size: 15px; color: var(--p-sub); font-weight: 600;
+  display: flex; align-items: center; white-space: nowrap;
+}
+
+/* ══ 카테고리 행 ══ */
+.preg-category-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.preg-category-row select:disabled { background: var(--p-surface); color: var(--p-muted); cursor: not-allowed; }
+
+/* ══ 태그 입력 ══ */
+.preg-tag-input-wrap {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+  min-height: 36px; padding: 5px 9px;
+  border: 1.5px solid var(--p-border-h); border-radius: var(--r5);
+  background: var(--p-white); transition: var(--t); cursor: text;
+}
+.preg-tag-input-wrap:focus-within { border-color: var(--p-blue); box-shadow: 0 0 0 3px rgba(0,112,192,0.10); }
+.preg-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.preg-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; background: #dbeafe; color: #1d4ed8;
+  border-radius: var(--pill); font-size: 13px; font-weight: 600;
+}
+.preg-tag__del { background: none; border: none; cursor: pointer; color: #1d4ed8; font-size: 12px; padding: 0; display: flex; align-items: center; transition: var(--t); }
+.preg-tag__del:hover { color: var(--p-red); }
+.preg-tag-input { border: none; outline: none; font-size: 15px; font-family: var(--ff); color: var(--p-text); flex: 1; min-width: 100px; background: transparent; }
+
+/* ══ 토글 필드 ══ */
+.preg-toggle-field {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; background: var(--p-surface);
+  border-radius: var(--r5); border: 1px solid var(--p-border);
+}
+.preg-toggle-field__info { flex: 1; }
+.preg-toggle-field__label { font-size: 16px; font-weight: 700; color: var(--p-text); display: block; margin-bottom: 2px; }
+.preg-toggle-field__desc { font-size: 14px; color: var(--p-muted); }
+.preg-toggle { display: flex; align-items: center; cursor: pointer; flex-shrink: 0; }
+.preg-toggle input { position: absolute; opacity: 0; width: 0; height: 0; }
+.preg-toggle__track {
+  width: 40px; height: 22px; background: var(--p-border-h);
+  border-radius: var(--pill); position: relative; transition: background 0.2s ease;
+}
+.preg-toggle__track::after {
+  content: ''; position: absolute; top: 3px; left: 3px;
+  width: 16px; height: 16px; background: #fff; border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2); transition: left 0.2s ease;
+}
+.preg-toggle input:checked ~ .preg-toggle__track { background: var(--p-blue); }
+.preg-toggle input:checked ~ .preg-toggle__track::after { left: calc(100% - 19px); }
+
+/* ══ 수량별 단가 테이블 ══ */
+.preg-spec-table-wrap { display: flex; flex-direction: column; gap: 10px; }
+.preg-spec-table { width: 100%; border-collapse: collapse; }
+.preg-spec-table th {
+  text-align: left; padding: 7px 10px;
+  font-size: 12px; font-weight: 700; color: var(--p-muted);
+  letter-spacing: 0.3px; text-transform: uppercase;
+  background: var(--p-surface); border-bottom: 1.5px solid var(--p-border-h);
+}
+.preg-spec-table td { padding: 5px 5px; border-bottom: 1px solid var(--p-surface); }
+.preg-spec-table td .field__input { height: 34px; font-size: 14px; }
+.preg-spec-table__del-col { width: 40px; text-align: center; }
+.preg-tier-no {
+  display: flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; margin: 0 auto;
+  background: var(--p-surface); border-radius: 50%;
+  font-size: 13px; font-weight: 800; color: var(--p-sub);
+}
+.preg-spec-row__del {
+  width: 26px; height: 26px; background: none;
+  border: 1.5px solid var(--p-border-h); border-radius: var(--r3);
+  cursor: pointer; color: var(--p-muted);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; transition: var(--t); margin: 0 auto;
+}
+.preg-spec-row__del:hover { border-color: var(--p-red); color: var(--p-red); }
+.preg-spec-add-btn { height: 32px; padding: 0 13px; font-size: 14px; width: fit-content; }
+
+/* ══ 옵션 그룹 ══ */
+.preg-option-groups { display: flex; flex-direction: column; gap: 10px; }
+.preg-option-group {
+  border: 1px solid var(--p-border); border-radius: var(--r5);
+  background: #fbfcfd; padding: 13px;
+}
+.preg-option-group__head {
+  display: flex; align-items: flex-start;
+  justify-content: space-between; gap: 10px; margin-bottom: 10px;
+}
+.preg-option-group__name { flex: 1; }
+.preg-option-group__remove {
+  width: 28px; height: 28px; border: 1.5px solid var(--p-border-h);
+  border-radius: var(--r5); background: #fff; color: var(--p-muted);
+  cursor: pointer; transition: var(--t);
+  display: flex; align-items: center; justify-content: center; font-size: 13px;
+}
+.preg-option-group__remove:hover { border-color: var(--p-red); color: var(--p-red); }
+.preg-option-values { display: flex; flex-direction: column; gap: 8px; }
+.preg-option-value {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) 30px 26px;
+  gap: 6px; align-items: end;
+}
+.preg-option-value .field { min-width: 0; }
+.preg-option-value .field__input  { height: 34px; font-size: 14px; }
+.preg-option-value .preg-price-input__unit { height: 34px; font-size: 14px; }
+.preg-option-value .field__label  { font-size: 12px; color: var(--p-muted); margin-bottom: 2px; }
+
+/* 활성화 토글 버튼 */
+.btn-opt-available {
+  width: 30px; height: 30px; align-self: end;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: none; background: none; cursor: pointer;
+  color: var(--p-blue); font-size: 22px;
+  border-radius: var(--r5); transition: color .15s, background .15s;
+  flex-shrink: 0;
+}
+.btn-opt-available:hover { background: #eef5fc; }
+.btn-opt-available--off { color: var(--p-muted); }
+.btn-opt-available--off:hover { background: #f3f4f6; color: var(--p-sub); }
+
+/* 비활성 옵션값 */
+.preg-option-value[data-available="false"] .field__input,
+.preg-option-value[data-available="false"] .preg-price-input__field {
+  background: var(--p-surface); color: var(--p-muted);
+  border-color: var(--p-border); cursor: not-allowed;
+}
+.preg-option-value .opt-value-del { align-self: end; }
+.preg-option-value__add { margin-top: 10px; }
+
+/* ══ 이미지 업로드 존 ══ */
+.preg-upload-zone {
+  border: 2px dashed var(--p-border-h); border-radius: var(--r7);
+  min-height: 120px; padding: 12px;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  cursor: pointer; transition: var(--t); position: relative; overflow: hidden; gap: 10px;
+}
+.preg-upload-zone:hover, .preg-upload-zone.is-drag { border-color: var(--p-blue); background: #f0f7ff; }
+.preg-upload-zone__placeholder {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 16px; text-align: center; width: 100%;
+}
+.preg-upload-zone__icon { font-size: 28px; color: var(--p-border-h); }
+.preg-upload-zone__text { font-size: 15px; font-weight: 600; color: var(--p-sub); }
+.preg-upload-zone__hint { font-size: 13px; color: var(--p-muted); }
+
+/* ══ 추가 이미지 ══ */
+.preg-extra-images { display: flex; flex-wrap: wrap; gap: 8px; }
+.preg-extra-images__list { display: flex; flex-wrap: wrap; gap: 8px; }
+.preg-extra-images__item {
+  width: 80px; height: 80px; border-radius: var(--r5);
+  overflow: hidden; border: 1px solid var(--p-border); position: relative;
+}
+.preg-extra-images__item img { width: 100%; height: 100%; object-fit: cover; }
+.preg-extra-images__item-del {
+  position: absolute; top: 3px; right: 3px;
+  width: 18px; height: 18px;
+  background: rgba(28,61,90,0.7); color: #fff;
+  border: none; border-radius: 50%; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; font-size: 9px;
+  transition: var(--t);
+}
+.preg-extra-images__item-del:hover { background: var(--p-red); }
+.preg-extra-images__add {
+  width: 80px; height: 80px;
+  border: 2px dashed var(--p-border-h); border-radius: var(--r5);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; font-size: 13px; color: var(--p-muted);
+  cursor: pointer; transition: var(--t);
+}
+.preg-extra-images__add:hover { border-color: var(--p-blue); color: var(--p-blue); }
+.preg-extra-images__add i { font-size: 18px; }
+
+/* ══ 상품 파일 드롭 존 ══ */
+.preg-file-drop-zone {
+  border: 2px dashed var(--p-border-h); border-radius: var(--r7);
+  background: var(--p-white); transition: var(--t); overflow: hidden;
+}
+.preg-file-drop-zone.is-drag { border-color: var(--p-blue); background: #f0f7ff; }
+.preg-file-drop-zone__body {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 5px; padding: 20px; text-align: center; cursor: pointer;
+}
+.preg-file-drop-zone__icon { font-size: 28px; color: var(--p-blue); opacity: 0.5; }
+.preg-file-drop-zone__text { font-size: 15px; font-weight: 600; color: var(--p-sub); }
+.preg-file-drop-zone__hint { font-size: 13px; color: var(--p-muted); }
+
+/* ══ 파일 목록 ══ */
+.preg-file-list { display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--p-surface); }
+.preg-file-list:empty { border-top: none; }
+.preg-file-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 16px; border-bottom: 1px solid var(--p-surface); transition: background 0.12s;
+}
+.preg-file-item:hover { background: var(--p-surface); }
+.preg-file-item__icon {
+  width: 32px; height: 32px; border-radius: var(--r5);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+}
+.preg-file-item__icon--pdf  { background: #fef2f2; color: #e53e3e; }
+.preg-file-item__icon--img  { background: #ebf8ff; color: #3182ce; }
+.preg-file-item__icon--xlsx { background: #f0fff4; color: #38a169; }
+.preg-file-item__icon--docx { background: #ebf8ff; color: #3182ce; }
+.preg-file-item__icon--pptx { background: #fff5f5; color: #e53e3e; }
+.preg-file-item__icon--txt  { background: var(--p-surface); color: var(--p-sub); }
+.preg-file-item__icon--etc  { background: var(--p-surface); color: var(--p-sub); }
+.preg-file-item__info { flex: 1; min-width: 0; }
+.preg-file-item__name {
+  font-size: 15px; font-weight: 600; color: var(--p-text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.preg-file-item__size { font-size: 14px; color: var(--p-muted); margin-top: 2px; }
+.preg-file-item__remove {
+  width: 26px; height: 26px; border: none; border-radius: 50%;
+  background: rgba(28,61,90,0.07); color: var(--p-sub);
+  cursor: pointer; transition: var(--t);
+  display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0;
+}
+.preg-file-item__remove:hover { background: rgba(192,57,43,0.12); color: var(--p-red); }
+
+/* ══ 노출 등급 카드 ══ */
+.preg-level-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.preg-level-card { position: relative; display: flex; cursor: pointer; }
+.preg-level-card input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+.preg-level-card__body {
+  flex: 1; display: flex; flex-direction: column; gap: 3px;
+  padding: 12px 14px; border: 2px solid var(--p-border-h);
+  border-radius: var(--r5); background: var(--p-white); transition: var(--t);
+}
+.preg-level-card:hover .preg-level-card__body { border-color: var(--p-blue); background: #f0f7ff; }
+.preg-level-card input:checked + .preg-level-card__body {
+  border-color: var(--p-blue); background: #e8f3fc;
+  box-shadow: 0 0 0 3px rgba(0,112,192,0.12);
+}
+.preg-level-card__name { font-size: 15px; font-weight: 700; color: var(--p-text); }
+.preg-level-card__desc { font-size: 13px; color: var(--p-muted); }
+.preg-level-card input:checked + .preg-level-card__body .preg-level-card__name { color: var(--p-blue); }
+
+/* ══ 하단 CTA ══ */
+.preg-form-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 18px; background: var(--p-white);
+  border: 1px solid var(--p-border); border-radius: var(--r7);
+  box-shadow: var(--s-xs); margin-top: 6px;
+}
+.preg-form-footer__right { display: flex; gap: 8px; }
+
+/* ══ 토스트 ══ */
+.preg-toast {
+  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(80px);
+  background: var(--p-ink); color: #fff;
+  padding: 10px 20px; border-radius: var(--pill);
+  font-size: 15px; font-weight: 600;
+  display: flex; align-items: center; gap: 7px;
+  box-shadow: var(--s-md); z-index: 9000;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+  opacity: 0; pointer-events: none;
+}
+.preg-toast.is-show { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
+.preg-toast--warn { background: var(--p-red) !important; }
+
+/* ══ 반응형 ══ */
+@media (max-width: 900px) {
+  .preg-category-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .mypage-layout { grid-template-columns: 1fr; }
+  .preg-field-row--2col { grid-template-columns: 1fr; }
+  .preg-fields { padding: 13px; }
+  .preg-section__head { padding: 11px 14px; }
+  .preg-form-footer { flex-direction: column; gap: 10px; align-items: stretch; }
+  .preg-form-footer__right { justify-content: flex-end; }
+  .preg-level-group { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .page-content { padding: 16px 13px 40px; }
+  .preg-option-value { grid-template-columns: 1fr 80px 30px 26px; }
+}
+
+/* ══ 유효성 오류 ══ */
+.field__input.is-error,
+.field__select.is-error,
+.preg-tag-input-wrap.is-error {
+  border-color: var(--p-red) !important;
+  background-color: #fff8f8 !important;
+  box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.1) !important;
+}
+
+.field__error {
+  font-size: 14px;
+  color: var(--p-red);
+  display: none;          /* 기본 숨김 */
+}
+
+.field__error:not([hidden]) {
+  display: inline-block;  /* hidden 없을 때만 보이기 */
+}
+
+/* 비활성화된 업로드 존 */
+.preg-upload-zone.is-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* 비활성화된 ghost 버튼 (구간 추가, 옵션 추가, 옵션값 추가) */
+.btn-ghost:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: var(--p-surface);
+  color: var(--p-muted);
+  border-color: var(--p-border);
+}
+.btn-ghost:disabled:hover {
+  background: var(--p-surface);
+}
+
+/* ══════════════════════════════════════
+   기존 이미지/파일 — 삭제 예약 상태
+   ══════════════════════════════════════ */
+
+/* 삭제 예약된 이미지 (메인/상세 공용) */
+.preg-extra-images__item.existing-img-item.will-delete {
+  opacity: 0.35;
+  filter: grayscale(0.8);
+  transition: opacity 0.2s ease, filter 0.2s ease;
+}
+
+/* 삭제 예약 라벨 — 이미지 중앙에 빨간 배지 */
+.preg-extra-images__item.existing-img-item.will-delete::before {
+  content: '삭제 예약';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-15deg);
+  background: rgba(192, 57, 43, 0.9);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--r3);
+  z-index: 2;
+  white-space: nowrap;
+  pointer-events: none;
+  letter-spacing: 0.3px;
+}
+
+/* 삭제 예약된 이미지의 삭제 버튼 → 복원 버튼 스타일 */
+.preg-extra-images__item.existing-img-item.will-delete .preg-extra-images__item-del {
+  background: var(--p-teal);
+  z-index: 3;
+}
+.preg-extra-images__item.existing-img-item.will-delete .preg-extra-images__item-del:hover {
+  background: #00694a;
+}
+
+/* 삭제 예약된 파일 행 */
+.preg-file-item.existing-file-item.will-delete {
+  opacity: 0.55;
+  background: #fef2f2;
+  transition: opacity 0.2s ease, background 0.2s ease;
+}
+.preg-file-item.existing-file-item.will-delete:hover {
+  background: #fee2e2;
+}
+
+/* 삭제 예약된 파일명 — 취소선 */
+.preg-file-item.existing-file-item.will-delete .preg-file-item__name,
+.preg-file-item.existing-file-item.will-delete .preg-file-item__size {
+  text-decoration: line-through;
+}
+.preg-file-item.existing-file-item.will-delete .preg-file-item__name {
+  color: var(--p-red);
+}
+
+/* 삭제 예약된 파일의 X 버튼 → 복원 버튼 스타일 */
+.preg-file-item.existing-file-item.will-delete .preg-file-item__remove {
+  background: rgba(0, 135, 90, 0.15);
+  color: var(--p-teal);
+}
+.preg-file-item.existing-file-item.will-delete .preg-file-item__remove:hover {
+  background: rgba(0, 135, 90, 0.28);
+  color: var(--p-teal);
+}

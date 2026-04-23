@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+    <title>1:1 문의 목록 - TradeHub Supply</title>
+
+    <th:block th:fragment="extraHead">
+        <link href="../../css/cs/qna/qna-common.css" rel="stylesheet" th:href="@{/css/cs/qna/qna-common.css}">
+        <link href="../../css/cs/qna/qna_answer_list_user.css" rel="stylesheet" th:href="@{/css/cs/qna/qna_answer_list_user.css}">
+        <script defer src="../../js/cs/v3-common.js" th:src="@{/js/cs/v3-common.js}"></script>
+    </th:block>
+</head>
+<body>
+<main class="page-content">
+    <nav aria-label="현재 위치" class="breadcrumb">
+        <ol class="breadcrumb__list">
+            <li><a href="/" th:href="@{/}">홈</a></li>
+            <li><a href="/cs" th:href="@{/cs}">고객센터</a></li>
+            <li aria-current="page">1:1 문의 목록</li>
+        </ol>
+    </nav>
+
+    <div class="page-title-row cs-list-title-row">
+        <div class="cs-list-title-row__text">
+            <h1 class="page-title">1:1 문의 목록</h1>
+            <p class="page-title-sub">내가 등록한 문의를 확인하고 상태별로 조회할 수 있습니다.</p>
+        </div>
+        <a class="btn-secondary cs-list-title-row__action" href="/cs" th:href="@{/cs}">
+            목록으로 가기
+        </a>
+    </div>
+
+    <!-- 유저 qna 상태 필터 -->
+    <section class="qnau-toolbar panel">
+        <div class="qnau-toolbar__top">
+            <div aria-label="답변 상태" class="qnau-toolbar__status" role="tablist">
+                <a class="qnau-toolbar__chip" th:classappend="${status == 'all' ? ' is-active' : ''}" th:href="@{/cs/qna(type=${type},status='all',searchType=${searchType},keyword=${keyword})}">전체</a>
+                <a class="qnau-toolbar__chip" th:classappend="${status == 'PENDING' ? ' is-active' : ''}" th:href="@{/cs/qna(type=${type},status='PENDING',searchType=${searchType},keyword=${keyword})}">대기</a>
+                <a class="qnau-toolbar__chip" th:classappend="${status == 'COMPLETED' ? ' is-active' : ''}" th:href="@{/cs/qna(type=${type},status='COMPLETED',searchType=${searchType},keyword=${keyword})}">답변 완료</a>
+                <a class="qnau-toolbar__chip" th:classappend="${status == 'CLOSED' ? ' is-active' : ''}" th:href="@{/cs/qna(type=${type},status='CLOSED',searchType=${searchType},keyword=${keyword})}">마감</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 유저 qna 목록/검색/페이지네이션 -->
+    <section class="panel qnau-board">
+        <div class="panel__header">
+            <h2 class="panel__title">문의 목록</h2>
+            <p class="qnau-board__meta">문의 유형과 상태로 검색할 수 있습니다.</p>
+        </div>
+
+        <div class="qnau-table">
+            <div class="qnau-table__row qnau-table__row--head">
+                <div class="qnau-table__cell">No</div>
+                <div class="qnau-table__cell">문의 유형</div>
+                <div class="qnau-table__cell">문의자</div>
+                <div class="qnau-table__cell">제목</div>
+                <div class="qnau-table__cell">답변 상태</div>
+            </div>
+
+            <a class="qnau-table__row"
+               th:classappend="${inquiry.inquiryStatus == 'REQUESTION' ? ' qnau-table__row--requestion' : ''}"
+               th:each="inquiry, stat : ${list}"
+               th:href="@{/cs/qna/detail/{id}(id=${inquiry.inquiryId})}">
+                <div class="qnau-table__cell qnau-table__cell--no" th:text="${currentPage * 10 + stat.count}">1</div>
+                <div class="qnau-table__cell" th:text="${inquiry.typeLabel}">주문</div>
+                <div class="qnau-table__cell qnau-table__cell--user">본인</div>
+                <div class="qnau-table__cell">
+                    <strong class="qnau-table__title" th:text="${inquiry.title}">문의 제목</strong>
+                </div>
+                <div class="qnau-table__cell">
+                    <span class="badge"
+                          th:classappend="${inquiry.inquiryStatus == 'COMPLETED' ? ' qnau-badge--done' : (inquiry.inquiryStatus == 'REQUESTION' ? ' qnau-badge--requestion' : (inquiry.inquiryStatus == 'CLOSED' ? ' qnau-badge--closed' : ' qnau-badge--waiting'))}"
+                          th:text="${inquiry.inquiryStatusLabel}">대기</span>
+                </div>
+            </a>
+        </div>
+
+        <div class="qnau-empty" th:if="${#lists.isEmpty(list)}">
+            <i aria-hidden="true" class="fas fa-inbox"></i>
+            <strong>작성한 문의가 없습니다.</strong>
+            <p>문의를 등록하면 여기에서 상태를 확인할 수 있습니다.</p>
+        </div>
+
+        <div class="qnau-bottom">
+            <form class="qnau-search" method="get" role="search" th:action="@{/cs/qna}">
+                <div class="field qnau-search__tag">
+                    <label class="field__label" for="userQnaTag">문의 유형</label>
+                    <select class="field__select" id="userQnaTag" name="type">
+                        <option th:selected="${type == 'all'}" value="all">전체</option>
+                        <option th:each="typeItem : ${inquiryTypes}" th:selected="${type == typeItem.name()}" th:text="${typeItem.label}" th:value="${typeItem.name()}">주문</option>
+                    </select>
+                </div>
+                <div class="field qnau-search__tag">
+                    <label class="field__label" for="userQnaSearchType">검색 기준</label>
+                    <select class="field__select" id="userQnaSearchType" name="searchType">
+                        <option th:selected="${searchType == 'all'}" value="all">전체</option>
+                        <option th:selected="${searchType == 'title'}" value="title">제목</option>
+                        <option th:selected="${searchType == 'content'}" value="content">내용</option>
+                    </select>
+                </div>
+                <div class="field qnau-search__field">
+                    <label class="field__label" for="userQnaKeyword">문의글 검색</label>
+                    <input class="field__input" id="userQnaKeyword" name="keyword" placeholder="검색어를 입력해 주세요." th:value="${keyword}" type="search">
+                </div>
+                <div class="qnau-search__actions">
+                    <input name="status" th:value="${status}" type="hidden">
+                    <button class="btn-primary" type="submit">검색</button>
+                </div>
+            </form>
+
+            <a class="btn-primary qnau-write" th:href="@{/cs/qna/write}">글쓰기</a>
+        </div>
+
+        <nav aria-label="페이지네이션" class="qnau-pagination" th:if="${totalPages > 0}">
+            <a aria-label="이전 페이지"
+               class="qnau-pagination__btn"
+               th:classappend="${currentPage == 0 ? ' is-disabled' : ''}"
+               th:href="@{/cs/qna(page=${currentPage - 1},type=${type},status=${status},searchType=${searchType},keyword=${keyword})}">
+                <i class="fas fa-chevron-left"></i>
+            </a>
+            <a class="qnau-pagination__page"
+               th:classappend="${pageNum - 1 == currentPage ? ' is-active' : ''}"
+               th:each="pageNum : ${pageNumbers}"
+               th:href="@{/cs/qna(page=${pageNum - 1},type=${type},status=${status},searchType=${searchType},keyword=${keyword})}"
+               th:text="${pageNum}">1</a>
+            <a aria-label="다음 페이지"
+               class="qnau-pagination__btn"
+               th:classappend="${currentPage + 1 >= totalPages ? ' is-disabled' : ''}"
+               th:href="@{/cs/qna(page=${currentPage + 1},type=${type},status=${status},searchType=${searchType},keyword=${keyword})}">
+                <i class="fas fa-chevron-right"></i>
+            </a>
+        </nav>
+    </section>
+</main>
+</body>
+</html>

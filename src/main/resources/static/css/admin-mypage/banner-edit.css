@@ -1,0 +1,64 @@
+.detail-input--editable,
+.detail-select--editable,
+.detail-textarea--editable {
+  background: var(--p-white);
+}
+
+.detail-input--editable:focus,
+.detail-select--editable:focus,
+.detail-textarea--editable:focus {
+  border-color: var(--p-blue);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 112, 192, 0.12);
+}
+
+.detail-select--editable {
+  cursor: pointer;
+}
+
+.detail-inline-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.detail-inline-actions .detail-select--editable {
+  flex: 1 1 auto;
+}
+
+.detail-inline-actions .table-action {
+  flex: 0 0 auto;
+  min-width: 92px;
+  height: 48px;
+}
+
+.detail-inline-actions .table-action--warn {
+  margin-left: 200px;
+  border-color: #efb6b3;
+  background: #fff0ef;
+  color: var(--p-danger);
+}
+
+.detail-inline-actions .table-action--warn:hover {
+  border-color: var(--p-danger);
+  background: #fde2e0;
+  color: var(--p-danger);
+}
+
+.detail-input--editable:disabled {
+  cursor: not-allowed;
+  background: var(--p-surface);
+  color: var(--p-muted);
+}
+
+.table-action--primary {
+  border-color: var(--p-blue);
+  background: var(--p-blue);
+  color: var(--p-white);
+}
+
+.table-action--primary:hover {
+  border-color: var(--p-blue-deep);
+  background: var(--p-blue-deep);
+  color: var(--p-white);
+}

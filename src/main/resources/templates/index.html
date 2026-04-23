@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/base-layout :: base-layout(~{::title}, ~{::main}, ~{::extraHead}, ~{})}">
+<head>
+    <title>Goodee B2B</title>
+
+    <th:block th:fragment="extraHead">
+        <link rel="stylesheet" href="/css/index.css" th:href="@{/css/index.css}">
+        <script src="/js/index.js" th:src="@{/js/index.js}" defer></script>
+    </th:block>
+</head>
+<body>
+<main class="page-content">
+    <input type="hidden" id="indexAlertMessage" th:value="${errorMessage != null ? errorMessage : message}">
+    <section class="main-carousel" aria-roledescription="carousel" aria-label="메인 배너">
+        <div class="main-carousel__inner">
+            <button type="button" class="main-carousel__btn main-carousel__btn--prev" aria-label="이전 슬라이드" id="carouselPrevBtn">
+                <i class="fas fa-chevron-left" aria-hidden="true"></i>
+            </button>
+
+            <div class="main-carousel__viewport">
+                <div class="main-carousel__track" id="carouselTrack">
+                    <th:block th:if="${banners != null and !#lists.isEmpty(banners)}">
+                        <div class="main-carousel__slide" th:each="banner : ${banners}">
+                            <a class="main-carousel__link"
+                               th:href="${banner.linkUrl}"
+                               th:aria-label="${banner.title}">
+                                <div class="main-carousel__img">
+                                    <img th:if="${banner.mainImg != null and !#strings.isEmpty(banner.mainImg)}"
+                                         th:src="@{'/upload/' + ${banner.mainImg}}"
+                                         th:alt="${banner.title}">
+                                    <div th:unless="${banner.mainImg != null and !#strings.isEmpty(banner.mainImg)}"
+                                         class="main-carousel__placeholder-wrap">
+                                        <span class="main-carousel__placeholder" th:text="${banner.title}">배너</span>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </th:block>
+
+                    <div class="main-carousel__slide" th:if="${banners == null or #lists.isEmpty(banners)}">
+                        <div class="main-carousel__img">
+                            <div class="main-carousel__placeholder-wrap">
+                                <span class="main-carousel__placeholder">현재 노출중인 배너가 없습니다.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" class="main-carousel__btn main-carousel__btn--next" aria-label="다음 슬라이드" id="carouselNextBtn">
+                <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            </button>
+
+            <div class="main-carousel__controls">
+                <div class="main-carousel__indicator" id="carouselIndicator" role="tablist" aria-label="슬라이드 탐색"></div>
+                <div class="main-carousel__controls-right">
+                    <span class="main-carousel__page" aria-live="polite">
+                        <span id="carouselCurrentPage">1</span>/<span id="carouselTotalPages">2</span>
+                    </span>
+                    <button type="button" class="main-carousel__toggle" id="carouselToggleBtn" aria-label="자동 재생 멈춤">
+                        <i class="fas fa-pause" aria-hidden="true"></i>
+                        <span class="main-carousel__toggle-text">멈춤</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="main-product-carousel main-product-carousel--home"
+             aria-label="추천 상품 캐러셀"
+             th:attr="data-api-url=@{/api/index/home-products},data-discount-rate=${discountRate != null ? discountRate : 0}">
+        <div class="main-product-carousel__inner">
+            <div class="main-product-carousel__header">
+                <h2 class="main-product-carousel__title">파트너가 직접 추천하는 상품이에요!</h2>
+                <h2 class="main-product-carousel__title">검증된 셀러의 특별 제안을 만나보세요.</h2>
+            </div>
+
+            <div class="main-product-carousel__toolbar" aria-label="추천 상품 카테고리 선택">
+                <div class="main-product-carousel__filters" role="tablist" aria-label="추천 상품 카테고리">
+                    <button type="button"
+                            class="main-product-carousel__filter-btn is-active"
+                            data-category-code=""
+                            aria-pressed="true">
+                        전체
+                    </button>
+                    <button type="button"
+                            class="main-product-carousel__filter-btn"
+                            data-category-code="10"
+                            aria-pressed="false">
+                        USB/디지털/가전
+                    </button>
+                    <button type="button"
+                            class="main-product-carousel__filter-btn"
+                            data-category-code="20"
+                            aria-pressed="false">
+                        가방/의류
+                    </button>
+                    <button type="button"
+                            class="main-product-carousel__filter-btn"
+                            data-category-code="30"
+                            aria-pressed="false">
+                        가정/생활용품
+                    </button>
+                    <button type="button"
+                            class="main-product-carousel__filter-btn"
+                            data-category-code="40"
+                            aria-pressed="false">
+                        텀블러/주방용품
+                    </button>
+                    <button type="button"
+                            class="main-product-carousel__filter-btn"
+                            data-category-code="50"
+                            aria-pressed="false">
+                        사무용품
+                    </button>
+                </div>
+
+                <a th:href="@{/products/ad}"
+                   class="main-product-carousel__view-all"
+                   aria-label="전체보기">
+                    전체보기
+                </a>
+            </div>
+
+            <div class="main-product-carousel__content">
+                <button type="button"
+                        class="main-product-carousel__btn main-product-carousel__btn--prev"
+                        data-role="product-prev"
+                        aria-label="이전 추천 상품"
+                        th:disabled="${homeProducts == null or #lists.size(homeProducts) <= 5}">
+                    <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                </button>
+
+                <div class="main-product-carousel__track-wrap" aria-label="추천 상품 목록">
+                    <ul class="main-product-carousel__track" data-role="product-track" role="list">
+                        <li class="main-product-card"
+                            th:each="homeProduct, homeProductStat : ${homeProducts}">
+                            <a th:href="@{/products/{id}(id=${homeProduct.id})}"
+                               class="main-product-card__img-wrap"
+                               th:attr="aria-label=${homeProduct.displayName}">
+                                <span class="main-product-card__rank main-product-card__rank--gold"
+                                      th:if="${homeProductStat.count == 1}">
+                                    <i class="fas fa-crown" aria-hidden="true"></i>
+                                    <span>BEST 1</span>
+                                </span>
+                                <span class="main-product-card__rank main-product-card__rank--silver"
+                                      th:if="${homeProductStat.count == 2}"
+                                      th:text="${homeProductStat.count}">2</span>
+                                <span class="main-product-card__rank main-product-card__rank--bronze"
+                                      th:if="${homeProductStat.count == 3}"
+                                      th:text="${homeProductStat.count}">3</span>
+                                <span class="main-product-card__rank main-product-card__rank--basic"
+                                      th:if="${homeProductStat.count > 3}"
+                                      th:text="${homeProductStat.count}">4</span>
+
+                                <img th:if="${homeProduct.mainImg != null and !#strings.isEmpty(homeProduct.mainImg)}"
+                                     th:src="@{'/upload/' + ${homeProduct.mainImg}}"
+                                     th:alt="${homeProduct.displayName}">
+                                <div th:unless="${homeProduct.mainImg != null and !#strings.isEmpty(homeProduct.mainImg)}"
+                                     class="main-product-card__thumb">
+                                    <i class="fas fa-box" aria-hidden="true"></i>
+                                </div>
+                            </a>
+
+                            <div class="main-product-card__body">
+                                <span class="main-product-card__cat"
+                                      th:text="${homeProduct.categoryName}">카테고리</span>
+
+                                <h3 class="main-product-card__name">
+                                    <a th:href="@{/products/{id}(id=${homeProduct.id})}"
+                                       th:text="${homeProduct.displayName}">상품명</a>
+                                </h3>
+
+                                <div class="main-product-card__price-box">
+                                    <p class="main-product-card__price-original"
+                                       th:text="'₩' + ${#numbers.formatInteger(homeProduct.price, 3, 'COMMA')}">₩0</p>
+                                    <p class="main-product-card__price-sale">
+                                        <span class="main-product-card__price-label"
+                                              th:text="${'회원할인가' + ((discountRate != null and discountRate > 0) ? ' ' + discountRate + '%' : '')}">
+                                            회원할인가
+                                        </span>
+                                        <strong th:text="'₩' + ${#numbers.formatInteger(T(java.lang.Math).round(homeProduct.price * (1 - ((discountRate != null ? discountRate : 0) / 100.0))), 3, 'COMMA')}">
+                                            ₩0
+                                        </strong>
+                                    </p>
+                                </div>
+                            </div>
+                        </li>
+
+                        <li class="main-product-card main-product-card--empty"
+                            th:if="${homeProducts == null or #lists.isEmpty(homeProducts)}">
+                            <div class="main-product-card__empty-text">추천 상품이 아직 준비되지 않았습니다.</div>
+                        </li>
+                    </ul>
+                </div>
+
+                <button type="button"
+                        class="main-product-carousel__btn main-product-carousel__btn--next"
+                        data-role="product-next"
+                        aria-label="다음 추천 상품"
+                        th:disabled="${homeProducts == null or #lists.size(homeProducts) <= 5}">
+                    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <section class="main-trust" aria-label="회사 소개">
+        <div class="main-trust__inner">
+            <div class="main-trust__header">
+                <h2 class="main-trust__title">GoodeeB2B를<br>믿고 선택하는 이유</h2>
+            </div>
+
+            <div class="main-trust__grid">
+                <div class="main-trust__row main-trust__row--primary">
+                    <article class="main-trust__card">
+                        <div class="main-trust__icon" aria-hidden="true">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h3 class="main-trust__card-title">검증된 판매사</h3>
+                        <p class="main-trust__card-text">신뢰할 수 있는 판매사만 엄선해 안심하고 거래할 수 있습니다.</p>
+                    </article>
+
+                    <article class="main-trust__card">
+                        <div class="main-trust__icon" aria-hidden="true">
+                            <i class="fas fa-file-signature"></i>
+                        </div>
+                        <h3 class="main-trust__card-title">빠른 견적 요청</h3>
+                        <p class="main-trust__card-text">복잡한 문의 없이 필요한 상품을 빠르게 비교하고 요청할 수 있습니다.</p>
+                    </article>
+
+                    <article class="main-trust__card">
+                        <div class="main-trust__icon" aria-hidden="true">
+                            <i class="fas fa-truck"></i>
+                        </div>
+                        <h3 class="main-trust__card-title">안정적인 거래</h3>
+                        <p class="main-trust__card-text">주문부터 배송까지 체계적인 흐름으로 관리되는 B2B 구매 환경을 제공합니다.</p>
+                    </article>
+                </div>
+
+                <div class="main-trust__row main-trust__row--secondary">
+                    <article class="main-trust__card">
+                        <div class="main-trust__icon" aria-hidden="true">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <h3 class="main-trust__card-title">기업 맞춤 구매</h3>
+                        <p class="main-trust__card-text">대량 구매와 반복 발주에 맞는 기업 전용 프로세스로 효율을 높일 수 있습니다.</p>
+                    </article>
+
+                    <article class="main-trust__card">
+                        <div class="main-trust__icon" aria-hidden="true">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <h3 class="main-trust__card-title">고객 지원</h3>
+                        <p class="main-trust__card-text">고객센터 문의 및 비즈니스 전문 상담사가 1:1 채팅 맞춤지원을 제공합니다.</p>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="main-product-carousel main-product-carousel--monthly"
+             aria-label="시즌 HOT 인기 상품 캐러셀"
+             th:attr="data-discount-rate=${discountRate != null ? discountRate : 0}">
+        <div class="main-product-carousel__inner">
+            <div class="main-product-carousel__header main-product-carousel__header--with-action">
+                <h2 class="main-product-carousel__title">시즌 HOT 인기 상품!</h2>
+                <div class="main-product-carousel__title-row">
+                    <h2 class="main-product-carousel__title">최근 많이 팔린 순서대로 골라봤어요</h2>
+                    <a th:href="@{/products/popular-best}"
+                       class="main-product-carousel__view-all"
+                       aria-label="전체보기">
+                        전체보기
+                    </a>
+                </div>
+            </div>
+
+            <div class="main-product-carousel__content">
+                <button type="button"
+                        class="main-product-carousel__btn main-product-carousel__btn--prev"
+                        data-role="product-prev"
+                        aria-label="이전 시즌 HOT 인기 상품"
+                        th:disabled="${homeMonthlyPopularProducts == null or #lists.size(homeMonthlyPopularProducts) <= 5}">
+                    <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                </button>
+
+                <div class="main-product-carousel__track-wrap" aria-label="시즌 HOT 인기 상품 목록">
+                    <ul class="main-product-carousel__track" data-role="product-track" role="list">
+                        <li class="main-product-card"
+                            th:each="homeMonthlyPopularProduct, homeMonthlyPopularProductStat : ${homeMonthlyPopularProducts}">
+                            <a th:href="@{/products/{id}(id=${homeMonthlyPopularProduct.id})}"
+                               class="main-product-card__img-wrap"
+                               th:attr="aria-label=${homeMonthlyPopularProduct.displayName}">
+                                <span class="main-product-card__rank main-product-card__rank--gold"
+                                      th:if="${homeMonthlyPopularProductStat.count == 1}">
+                                    <i class="fas fa-crown" aria-hidden="true"></i>
+                                    <span>BEST 1</span>
+                                </span>
+                                <span class="main-product-card__rank main-product-card__rank--silver"
+                                      th:if="${homeMonthlyPopularProductStat.count == 2}"
+                                      th:text="${homeMonthlyPopularProductStat.count}">2</span>
+                                <span class="main-product-card__rank main-product-card__rank--bronze"
+                                      th:if="${homeMonthlyPopularProductStat.count == 3}"
+                                      th:text="${homeMonthlyPopularProductStat.count}">3</span>
+                                <span class="main-product-card__rank main-product-card__rank--basic"
+                                      th:if="${homeMonthlyPopularProductStat.count > 3}"
+                                      th:text="${homeMonthlyPopularProductStat.count}">4</span>
+
+                                <img th:if="${homeMonthlyPopularProduct.mainImg != null and !#strings.isEmpty(homeMonthlyPopularProduct.mainImg)}"
+                                     th:src="@{'/upload/' + ${homeMonthlyPopularProduct.mainImg}}"
+                                     th:alt="${homeMonthlyPopularProduct.displayName}"
+                                     loading="lazy">
+                                <div th:unless="${homeMonthlyPopularProduct.mainImg != null and !#strings.isEmpty(homeMonthlyPopularProduct.mainImg)}"
+                                     class="main-product-card__thumb">
+                                    <i class="fas fa-box" aria-hidden="true"></i>
+                                </div>
+                            </a>
+
+                            <div class="main-product-card__body">
+                                <span class="main-product-card__cat"
+                                      th:text="${homeMonthlyPopularProduct.categoryName}">카테고리</span>
+
+                                <h3 class="main-product-card__name">
+                                    <a th:href="@{/products/{id}(id=${homeMonthlyPopularProduct.id})}"
+                                       th:text="${homeMonthlyPopularProduct.displayName}">상품명</a>
+                                </h3>
+
+                                <div class="main-product-card__price-box">
+                                    <p class="main-product-card__price-original"
+                                       th:text="'₩' + ${#numbers.formatInteger(homeMonthlyPopularProduct.price, 3, 'COMMA')}">₩0</p>
+                                    <p class="main-product-card__price-sale">
+                                        <span class="main-product-card__price-label"
+                                              th:text="${'회원할인가' + ((discountRate != null and discountRate > 0) ? ' ' + discountRate + '%' : '')}">
+                                            회원할인가
+                                        </span>
+                                        <strong th:text="'₩' + ${#numbers.formatInteger(T(java.lang.Math).round(homeMonthlyPopularProduct.price * (1 - ((discountRate != null ? discountRate : 0) / 100.0))), 3, 'COMMA')}">
+                                            ₩0
+                                        </strong>
+                                    </p>
+                                </div>
+                            </div>
+                        </li>
+
+                        <li class="main-product-card main-product-card--empty"
+                            th:if="${homeMonthlyPopularProducts == null or #lists.isEmpty(homeMonthlyPopularProducts)}">
+                            <div class="main-product-card__empty-text">시즌 HOT 인기 상품이 아직 준비되지 않았습니다.</div>
+                        </li>
+                    </ul>
+                </div>
+
+                <button type="button"
+                        class="main-product-carousel__btn main-product-carousel__btn--next"
+                        data-role="product-next"
+                        aria-label="다음 시즌 HOT 인기 상품"
+                        th:disabled="${homeMonthlyPopularProducts == null or #lists.size(homeMonthlyPopularProducts) <= 5}">
+                    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <section class="main-product-carousel main-product-carousel--best"
+             data-product-layout="double-row"
+             aria-label="BEST100 인기 상품 캐러셀"
+             th:attr="data-discount-rate=${discountRate != null ? discountRate : 0}">
+        <div class="main-product-carousel__inner">
+            <div class="main-product-carousel__header main-product-carousel__header--with-action">
+                <h2 class="main-product-carousel__title">BEST100 인기 있는 상품!</h2>
+                <div class="main-product-carousel__title-row">
+                    <h2 class="main-product-carousel__title">가장 많이 팔린 순서대로 골라봤어요</h2>
+                    <a th:href="@{/products/best}"
+                       class="main-product-carousel__view-all"
+                       aria-label="전체보기">
+                        전체보기
+                    </a>
+                </div>
+            </div>
+
+            <div class="main-product-carousel__content">
+                <button type="button"
+                        class="main-product-carousel__btn main-product-carousel__btn--prev"
+                        data-role="product-prev"
+                        aria-label="이전 BEST100 인기 상품"
+                        th:disabled="${homeBestProducts == null or #lists.size(homeBestProducts) <= 10}">
+                    <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                </button>
+
+                <div class="main-product-carousel__track-wrap" aria-label="BEST100 인기 상품 목록">
+                    <ul class="main-product-carousel__track" data-role="product-track" role="list">
+                        <li class="main-product-card"
+                            th:each="homeBestProduct, homeBestProductStat : ${homeBestProducts}">
+                            <a th:href="@{/products/{id}(id=${homeBestProduct.id})}"
+                               class="main-product-card__img-wrap"
+                               th:attr="aria-label=${homeBestProduct.displayName}">
+                                <span class="main-product-card__rank main-product-card__rank--gold"
+                                      th:if="${homeBestProductStat.count == 1}">
+                                    <i class="fas fa-crown" aria-hidden="true"></i>
+                                    <span>BEST 1</span>
+                                </span>
+                                <span class="main-product-card__rank main-product-card__rank--silver"
+                                      th:if="${homeBestProductStat.count == 2}"
+                                      th:text="${homeBestProductStat.count}">2</span>
+                                <span class="main-product-card__rank main-product-card__rank--bronze"
+                                      th:if="${homeBestProductStat.count == 3}"
+                                      th:text="${homeBestProductStat.count}">3</span>
+                                <span class="main-product-card__rank main-product-card__rank--basic"
+                                      th:if="${homeBestProductStat.count > 3}"
+                                      th:text="${homeBestProductStat.count}">4</span>
+
+                                <img th:if="${homeBestProduct.mainImg != null and !#strings.isEmpty(homeBestProduct.mainImg)}"
+                                     th:src="@{'/upload/' + ${homeBestProduct.mainImg}}"
+                                     th:alt="${homeBestProduct.displayName}"
+                                     loading="lazy">
+                                <div th:unless="${homeBestProduct.mainImg != null and !#strings.isEmpty(homeBestProduct.mainImg)}"
+                                     class="main-product-card__thumb">
+                                    <i class="fas fa-box" aria-hidden="true"></i>
+                                </div>
+                            </a>
+
+                            <div class="main-product-card__body">
+                                <span class="main-product-card__cat"
+                                      th:text="${homeBestProduct.categoryName}">카테고리</span>
+
+                                <h3 class="main-product-card__name">
+                                    <a th:href="@{/products/{id}(id=${homeBestProduct.id})}"
+                                       th:text="${homeBestProduct.displayName}">상품명</a>
+                                </h3>
+
+                                <div class="main-product-card__price-box">
+                                    <p class="main-product-card__price-original"
+                                       th:text="'₩' + ${#numbers.formatInteger(homeBestProduct.price, 3, 'COMMA')}">₩0</p>
+                                    <p class="main-product-card__price-sale">
+                                        <span class="main-product-card__price-label"
+                                              th:text="${'회원할인가' + ((discountRate != null and discountRate > 0) ? ' ' + discountRate + '%' : '')}">
+                                            회원할인가
+                                        </span>
+                                        <strong th:text="'₩' + ${#numbers.formatInteger(T(java.lang.Math).round(homeBestProduct.price * (1 - ((discountRate != null ? discountRate : 0) / 100.0))), 3, 'COMMA')}">
+                                            ₩0
+                                        </strong>
+                                    </p>
+                                </div>
+                            </div>
+                        </li>
+
+                        <li class="main-product-card main-product-card--empty"
+                            th:if="${homeBestProducts == null or #lists.isEmpty(homeBestProducts)}">
+                            <div class="main-product-card__empty-text">BEST100 인기 상품이 아직 준비되지 않았습니다.</div>
+                        </li>
+                    </ul>
+                </div>
+
+                <button type="button"
+                        class="main-product-carousel__btn main-product-carousel__btn--next"
+                        data-role="product-next"
+                        aria-label="다음 BEST100 인기 상품"
+                        th:disabled="${homeBestProducts == null or #lists.size(homeBestProducts) <= 10}">
+                    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>
